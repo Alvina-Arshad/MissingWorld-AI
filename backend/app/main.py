@@ -1,0 +1,487 @@
+"""MissingWorld AI — FastAPI application."""
+from __future__ import annotations
+
+import csv
+import io
+import logging
+import os
+import uuid
+from pathlib import Path
+from typing import Any, Optional
+
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from .ai.agent import AgentContext, run_agent, run_planner
+from .ai.explain import explain
+from .ai.extract import disclosure, extract_claims
+from .ai.provider import ProviderError, get_provider
+from .data.ingest import (DOCUMENT_TYPES, MAX_FILE_BYTES, TABULAR_TYPES, IngestError, build_dataset, build_document,
+                          file_type_of, load_document, load_table)
+from .data.store import STORE, StoredDataset
+from .demos import DEMOS, load_builtins, uci_truth
+from .engines.analysis import run_analysis
+from .engines.population import AnalysisError, resolve
+from .engines.solver import GroupSpec, allocate_total
+from .models import ENGINE_VERSION, AnalysisRequest, AnalysisResult, DatasetRole
+from .report import build_report, to_markdown, worlds_csv, _safe_cell
+
+log = logging.getLogger("missingworld")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+
+AI_SESSION_LIMIT = int(os.environ.get("MW_AI_SESSION_LIMIT", "25"))
+ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("MW_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
+
+app = FastAPI(title="MissingWorld AI", version=ENGINE_VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST", "PATCH", "DELETE"],
+                   allow_headers=["Content-Type", "X-MW-Session"], allow_credentials=False)
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    load_builtins()
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    if request.headers.get("content-length") and int(request.headers["content-length"]) > MAX_FILE_BYTES + 1024 * 64:
+        return JSONResponse({"error": "payload_too_large", "message": f"Uploads are limited to {MAX_FILE_BYTES // 1048576} MB."}, status_code=413)
+    resp = await call_next(request)
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    resp.headers["X-Frame-Options"] = "SAMEORIGIN"
+    return resp
+
+
+@app.exception_handler(IngestError)
+async def _ingest_err(_, e: IngestError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
+
+
+@app.exception_handler(AnalysisError)
+async def _analysis_err(_, e: AnalysisError):
+    return JSONResponse({"error": "analysis_error", "message": str(e)}, status_code=422)
+
+
+@app.exception_handler(ProviderError)
+async def _provider_err(_, e: ProviderError):
+    return JSONResponse({"error": e.kind, "message": e.message}, status_code=e.status)
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_err(_, e: RequestValidationError):
+    msgs = [f"{'.'.join(str(p) for p in err['loc'][1:])}: {err['msg']}" for err in e.errors()[:5]]
+    return JSONResponse({"error": "validation_error", "message": "; ".join(msgs)}, status_code=422)
+
+
+@app.exception_handler(Exception)
+async def _unhandled(_, e: Exception):
+    log.exception("unhandled error")  # message is logged server-side only; no raw content is returned
+    return JSONResponse({"error": "internal_error", "message": "An internal error occurred. No details are exposed."}, status_code=500)
+
+
+def sid_of(x_mw_session: Optional[str]) -> str:
+    if not x_mw_session or len(x_mw_session) > 64 or not x_mw_session.replace("-", "").isalnum():
+        return "anonymous"
+    return x_mw_session
+
+
+# ---------------------------------------------------------------------------
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "engine_version": ENGINE_VERSION, "builtin_datasets": len(STORE.builtin_datasets)}
+
+
+@app.get("/api/config")
+def config():
+    p = get_provider()
+    return {"engine_version": ENGINE_VERSION, "ai": {"provider": p.name, "configured": p.configured, "model": p.model,
+            "allowed_models": getattr(p, "allowed_models", []), "session_limit": AI_SESSION_LIMIT},
+            "limits": {"max_file_mb": MAX_FILE_BYTES // 1048576, "tabular_types": sorted(TABULAR_TYPES), "document_types": sorted(DOCUMENT_TYPES)},
+            "retention": "Uploads are held in server memory only, per browser session, and deleted after 2 hours of inactivity or on 'Clear investigation data'."}
+
+
+@app.post("/api/ai/check")
+def ai_check():
+    return get_provider().check()
+
+
+@app.get("/api/demos")
+def demos():
+    return [{k: v for k, v in d.items() if k not in ("claim", "mapping")} for d in DEMOS.values()]
+
+
+@app.get("/api/demos/{demo_id}")
+def demo(demo_id: str):
+    d = DEMOS.get(demo_id)
+    if not d:
+        raise HTTPException(404, "Unknown demo")
+    return {"id": d["id"], "title": d["title"], "synthetic": d["synthetic"], "summary": d["summary"], "document_id": d["document_id"],
+            "dictionary_id": d["dictionary_id"], "claim": d["claim"]().model_dump(mode="json"), "mapping": d["mapping"].model_dump(mode="json"),
+            "has_ground_truth": d["ground_truth"] is not None}
+
+
+@app.get("/api/demos/{demo_id}/ground-truth")
+def demo_truth(demo_id: str):
+    d = DEMOS.get(demo_id)
+    if not d or not d["ground_truth"]:
+        raise HTTPException(404, "No ground truth for this demo")
+    t = uci_truth()
+    if t is None:
+        raise HTTPException(404, "Ground truth file missing")
+    return {"N": t["N"], "true_positive": t["true_pass"], "true_rate": t["true_rate"], "mask": d["ground_truth"],
+            "mask_details": t["masks"][d["ground_truth"]], "outcome_definition": t["outcome_definition"], "seeds": t["seeds"],
+            "note": "Hidden evaluation ground truth from the complete public dataset; never used by the analysis."}
+
+
+# ---- datasets ---------------------------------------------------------------
+@app.get("/api/datasets")
+def list_datasets(x_mw_session: Optional[str] = Header(None)):
+    return [d.model_dump(mode="json") for d in STORE.list_datasets(sid_of(x_mw_session))]
+
+
+@app.post("/api/datasets")
+async def upload_dataset(file: UploadFile = File(...), role: str = Form("observed"), label: Optional[str] = Form(None),
+                         x_mw_session: Optional[str] = Header(None)):
+    data = await file.read(MAX_FILE_BYTES + 1)
+    name = os.path.basename(file.filename or "upload")
+    if file_type_of(name) not in TABULAR_TYPES:
+        raise IngestError(f"Unsupported dataset type '.{file_type_of(name)}'. Use CSV, TSV, XLSX or JSON.")
+    try:
+        r = DatasetRole(role)
+    except ValueError:
+        raise IngestError("Role must be observed, reference, dictionary or other.") from None
+    table = load_table(name, data)
+    meta = build_dataset(id=f"ds-{uuid.uuid4().hex[:10]}", label=(label or name)[:80], role=r, filename=name, data=data, table=table)
+    try:
+        STORE.add_dataset(sid_of(x_mw_session), StoredDataset(meta, table.df))
+    except ValueError as e:
+        raise IngestError(str(e)) from None
+    return meta.model_dump(mode="json")
+
+
+@app.get("/api/datasets/{did}")
+def get_dataset(did: str, offset: int = 0, limit: int = 50, x_mw_session: Optional[str] = Header(None)):
+    d = STORE.get_dataset(sid_of(x_mw_session), did)
+    if d is None:
+        raise HTTPException(404, "Dataset not found (it may have expired).")
+    limit = max(1, min(limit, 200))
+    rows = d.df.iloc[max(0, offset): max(0, offset) + limit]
+    return {"meta": d.meta.model_dump(mode="json"), "offset": offset, "rows": rows.to_dict(orient="records"),
+            "row_indices": [int(i) for i in rows.index]}
+
+
+class LabelPatch(BaseModel):
+    label: str
+
+
+@app.patch("/api/datasets/{did}")
+def patch_dataset(did: str, body: LabelPatch, x_mw_session: Optional[str] = Header(None)):
+    if did in STORE.builtin_datasets:
+        raise HTTPException(403, "Built-in demonstration datasets are read-only.")
+    lab = body.label.strip()[:80]
+    if not lab:
+        raise IngestError("Label cannot be empty.")
+    m = STORE.update_label(sid_of(x_mw_session), did, lab)
+    if m is None:
+        raise HTTPException(404, "Dataset not found.")
+    return m.model_dump(mode="json")
+
+
+@app.delete("/api/datasets/{did}")
+def delete_dataset(did: str, x_mw_session: Optional[str] = Header(None)):
+    if did in STORE.builtin_datasets:
+        raise HTTPException(403, "Built-in demonstration datasets cannot be removed.")
+    if not STORE.remove_dataset(sid_of(x_mw_session), did):
+        raise HTTPException(404, "Dataset not found.")
+    return {"deleted": did}
+
+
+@app.get("/api/datasets/{did}/coverage")
+def dataset_coverage(did: str, reference_id: str, observed_key: str, reference_key: str, group: Optional[str] = None,
+                     x_mw_session: Optional[str] = Header(None)):
+    sid = sid_of(x_mw_session)
+    o, r = STORE.get_dataset(sid, did), STORE.get_dataset(sid, reference_id)
+    if o is None or r is None:
+        raise HTTPException(404, "Dataset not found.")
+    for df, col, nm in ((o.df, observed_key, "observed"), (r.df, reference_key, "reference")):
+        if col not in df.columns:
+            raise AnalysisError(f"Column '{col}' not in {nm} dataset.")
+    ok = set(o.df[observed_key].str.strip())
+    rk = r.df[reference_key].str.strip()
+    rset = set(rk)
+    out = {"reference_records": len(rk), "observed_unique": len(ok - {""}), "matched": len(ok & rset),
+           "unmatched_observed": len((ok - {""}) - rset), "unobserved_reference": len(rset - ok),
+           "duplicate_observed_ids": int(o.df[observed_key].str.strip().duplicated().sum())}
+    if group and group in r.df.columns:
+        by = []
+        for g, sub in r.df.groupby(group):
+            keys = set(sub[reference_key].str.strip())
+            by.append({"group": str(g), "reference": len(keys), "observed": len(keys & ok)})
+        out["groups"] = by
+    return out
+
+
+# ---- documents --------------------------------------------------------------
+@app.get("/api/documents")
+def list_documents(x_mw_session: Optional[str] = Header(None)):
+    return [d.model_dump(mode="json", exclude={"text"}) for d in STORE.list_documents(sid_of(x_mw_session))]
+
+
+@app.post("/api/documents")
+async def upload_document(file: UploadFile = File(...), label: Optional[str] = Form(None), x_mw_session: Optional[str] = Header(None)):
+    data = await file.read(MAX_FILE_BYTES + 1)
+    name = os.path.basename(file.filename or "document")
+    text, warnings = load_document(name, data)
+    doc = build_document(id=f"doc-{uuid.uuid4().hex[:10]}", label=(label or name)[:80], filename=name, data=data, text=text, warnings=warnings)
+    try:
+        STORE.add_document(sid_of(x_mw_session), doc)
+    except ValueError as e:
+        raise IngestError(str(e)) from None
+    return doc.model_dump(mode="json")
+
+
+class TextDoc(BaseModel):
+    text: str
+    label: str = "Pasted text"
+
+
+@app.post("/api/documents/text")
+def paste_document(body: TextDoc, x_mw_session: Optional[str] = Header(None)):
+    data = body.text.encode()
+    text, warnings = load_document("pasted.txt", data)
+    doc = build_document(id=f"doc-{uuid.uuid4().hex[:10]}", label=body.label[:80] or "Pasted text", filename="pasted.txt", data=data, text=text, warnings=warnings)
+    try:
+        STORE.add_document(sid_of(x_mw_session), doc)
+    except ValueError as e:
+        raise IngestError(str(e)) from None
+    return doc.model_dump(mode="json")
+
+
+@app.get("/api/documents/{doc_id}")
+def get_document(doc_id: str, x_mw_session: Optional[str] = Header(None)):
+    d = STORE.get_document(sid_of(x_mw_session), doc_id)
+    if d is None:
+        raise HTTPException(404, "Document not found.")
+    return d.model_dump(mode="json")
+
+
+@app.delete("/api/documents/{doc_id}")
+def delete_document(doc_id: str, x_mw_session: Optional[str] = Header(None)):
+    if doc_id in STORE.builtin_documents:
+        raise HTTPException(403, "Built-in documents cannot be removed.")
+    if not STORE.remove_document(sid_of(x_mw_session), doc_id):
+        raise HTTPException(404, "Document not found.")
+    return {"deleted": doc_id}
+
+
+@app.delete("/api/session")
+def clear_session(x_mw_session: Optional[str] = Header(None)):
+    return {"cleared_items": STORE.clear(sid_of(x_mw_session))}
+
+
+# ---- AI --------------------------------------------------------------------
+class ExtractRequest(BaseModel):
+    document_id: str
+    observed_dataset_id: Optional[str] = None
+    reference_dataset_id: Optional[str] = None
+    consent: bool = False
+    model: Optional[str] = None
+
+
+def _ai_guard(sid: str, consent: bool):
+    if not consent:
+        raise ProviderError("consent_required", "Explicit consent is required before content is sent to the external AI provider.", 400)
+    if not get_provider().configured:
+        raise ProviderError("missing_credentials", "No AI provider is configured on this server. Use manual claim specification or the saved reference extraction.", 503)
+    if not STORE.count_ai_call(sid, AI_SESSION_LIMIT):
+        raise ProviderError("quota_exceeded", f"This session reached its limit of {AI_SESSION_LIMIT} AI requests.", 429)
+
+
+def _extract_inputs(sid, body: ExtractRequest):
+    doc = STORE.get_document(sid, body.document_id)
+    if doc is None:
+        raise HTTPException(404, "Document not found.")
+    ds = []
+    for role, did in (("observed", body.observed_dataset_id), ("reference", body.reference_dataset_id)):
+        if did:
+            d = STORE.get_dataset(sid, did)
+            if d is None:
+                raise HTTPException(404, f"{role} dataset not found.")
+            ds.append((role, d.meta))
+    return doc, ds
+
+
+@app.post("/api/ai/extract/disclosure")
+def extract_disclosure(body: ExtractRequest, x_mw_session: Optional[str] = Header(None)):
+    doc, ds = _extract_inputs(sid_of(x_mw_session), body)
+    p = get_provider()
+    return {**disclosure(doc, ds), "provider": p.name, "model": body.model or p.model, "configured": p.configured}
+
+
+@app.post("/api/ai/extract")
+def ai_extract(body: ExtractRequest, x_mw_session: Optional[str] = Header(None)):
+    sid = sid_of(x_mw_session)
+    doc, ds = _extract_inputs(sid, body)
+    _ai_guard(sid, body.consent)
+    log.info("ai_extract doc_chars=%d datasets=%d", doc.char_count, len(ds))  # no content logged
+    return extract_claims(get_provider(), doc, ds, body.model)
+
+
+def _datasets_for(sid: str, req: AnalysisRequest):
+    m = req.mapping
+    if not m.observed_dataset_id:
+        raise AnalysisError("Select an observed outcome dataset.")
+    o = STORE.get_dataset(sid, m.observed_dataset_id)
+    if o is None:
+        raise AnalysisError("The observed dataset is no longer available (it may have expired). Re-upload it.")
+    r = None
+    if m.reference_dataset_id:
+        r = STORE.get_dataset(sid, m.reference_dataset_id)
+        if r is None:
+            raise AnalysisError("The reference dataset is no longer available.")
+    return o, r
+
+
+@app.post("/api/analysis")
+def analysis(req: AnalysisRequest, x_mw_session: Optional[str] = Header(None)):
+    o, r = _datasets_for(sid_of(x_mw_session), req)
+    res = run_analysis(req, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    return res.model_dump(mode="json")
+
+
+class AgentRequest(BaseModel):
+    analysis: AnalysisRequest
+    document_id: Optional[str] = None
+    consent: bool = False
+    use_ai: bool = True
+    model: Optional[str] = None
+
+
+@app.post("/api/agent/run")
+def agent_run(body: AgentRequest, x_mw_session: Optional[str] = Header(None)):
+    sid = sid_of(x_mw_session)
+    req = body.analysis
+    if req.claim.status != "confirmed":
+        raise AnalysisError("Confirm the claim specification before running the investigation agent.")
+    o, r = _datasets_for(sid, req)
+    doc = STORE.get_document(sid, body.document_id) if body.document_id else None
+    ctx = AgentContext(req, o.df, None if r is None else r.df, doc, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    if not body.use_ai or not get_provider().configured:
+        return run_planner(ctx)
+    _ai_guard(sid, body.consent)
+    return run_agent(get_provider(), ctx, body.model)
+
+
+class ExplainRequest(BaseModel):
+    analysis: AnalysisRequest
+    consent: bool = False
+    model: Optional[str] = None
+
+
+@app.post("/api/ai/explain")
+def ai_explain(body: ExplainRequest, x_mw_session: Optional[str] = Header(None)):
+    sid = sid_of(x_mw_session)
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    _ai_guard(sid, body.consent)
+    return explain(get_provider(), res, body.model)
+
+
+# ---- reports & exports -------------------------------------------------------
+class ReportRequest(BaseModel):
+    analysis: AnalysisRequest
+    document_id: Optional[str] = None
+    demo_id: Optional[str] = None
+    ai_info: dict[str, Any] = {}
+
+
+def _report(sid, body: ReportRequest):
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    dsinfo = [{k: d.meta.model_dump(mode="json").get(k) for k in ("id", "label", "role", "filename", "sha256", "row_count", "synthetic", "source_url", "license", "transformations", "warnings")}
+              for d in (o, r) if d is not None]
+    doc = STORE.get_document(sid, body.document_id) if body.document_id else None
+    docinfo = None if doc is None else {"id": doc.id, "label": doc.label, "filename": doc.filename, "sha256": doc.sha256, "synthetic": doc.synthetic, "injection_flags": doc.injection_flags}
+    gt = None
+    if body.demo_id and DEMOS.get(body.demo_id, {}).get("ground_truth"):
+        t = uci_truth()
+        if t:
+            gt = {"true_rate": t["true_rate"], "true_positive": t["true_pass"], "N": t["N"],
+                  "within_bounds": res.bounds.available and res.bounds.lower <= t["true_rate"] <= res.bounds.upper,
+                  "note": "Controlled masking experiment on public data; ground truth hidden from the analysis."}
+    p = get_provider()
+    ai = {"provider": p.name, "configured": p.configured, "default_model": p.model, **{k: v for k, v in body.ai_info.items() if k in ("extraction_model", "extraction_live", "agent_mode", "agent_model", "explanation_model", "claim_provenance")}}
+    ai["claim_provenance"] = res.claim.provenance.value
+    return res, build_report(res, dsinfo, docinfo, ai, gt)
+
+
+@app.post("/api/report")
+def report(body: ReportRequest, x_mw_session: Optional[str] = Header(None)):
+    _, rep = _report(sid_of(x_mw_session), body)
+    return rep.model_dump(mode="json")
+
+
+@app.post("/api/report/markdown")
+def report_md(body: ReportRequest, x_mw_session: Optional[str] = Header(None)):
+    _, rep = _report(sid_of(x_mw_session), body)
+    return PlainTextResponse(to_markdown(rep), media_type="text/markdown",
+                             headers={"Content-Disposition": f'attachment; filename="{rep.report_id}.md"'})
+
+
+@app.post("/api/export/worlds.csv")
+def export_worlds(req: AnalysisRequest, x_mw_session: Optional[str] = Header(None)):
+    o, r = _datasets_for(sid_of(x_mw_session), req)
+    res = run_analysis(req, o.df, None if r is None else r.df, [])
+    return Response(worlds_csv(res), media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="missingworld_worlds.csv"'})
+
+
+@app.post("/api/export/world/{world_id}.csv")
+def export_world_records(world_id: str, req: AnalysisRequest, x_mw_session: Optional[str] = Header(None)):
+    """Record-level export of one hypothetical world: every reference individual with an observed or HYPOTHETICAL outcome."""
+    o, r = _datasets_for(sid_of(x_mw_session), req)
+    res = run_analysis(req, o.df, None if r is None else r.df, [])
+    world = next((w for w in res.worlds if w.id == world_id), None)
+    if world is None:
+        raise HTTPException(404, "World not available for this investigation.")
+    pop = resolve(req.claim, req.mapping, o.df, None if r is None else r.df)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["record_id", "group", "outcome", "status", "note"])
+    for k in pop.positive_keys:
+        w.writerow([_safe_cell(k), "", "positive", "observed", ""])
+    for k in pop.negative_keys:
+        w.writerow([_safe_cell(k), "", "negative", "observed", ""])
+    alloc = {g.group: g.hypothetical_positive for g in world.groups} if world.groups else None
+    if pop.reference_keys is not None:
+        if alloc is not None:
+            for g, gc in pop.groups.items():
+                keys = sorted(gc.unknown_keys)
+                for i, k in enumerate(keys):
+                    w.writerow([_safe_cell(k), _safe_cell(g), "positive" if i < alloc.get(g, 0) else "negative", "HYPOTHETICAL", "not observed; constructed to satisfy constraints"])
+        else:
+            for i, k in enumerate(sorted(pop.unknown_keys)):
+                w.writerow([_safe_cell(k), "", "positive" if i < world.hypothetical_positive else "negative", "HYPOTHETICAL", "not observed; constructed to satisfy constraints"])
+    else:
+        for i in range(world.hypothetical_positive + world.hypothetical_negative):
+            w.writerow([f"UNOBSERVED-{i + 1:05d}", "", "positive" if i < world.hypothetical_positive else "negative", "HYPOTHETICAL", "identity unknown (manual population total)"])
+    return Response(buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="world_{world_id}.csv"'})
+
+
+# ---- static frontend --------------------------------------------------------
+STATIC = Path(os.environ.get("MW_STATIC_DIR", Path(__file__).resolve().parents[2] / "frontend" / "dist"))
+if STATIC.exists():
+    app.mount("/assets", StaticFiles(directory=STATIC / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path.startswith("api/"):
+            raise HTTPException(404, "Not found")
+        f = (STATIC / path).resolve()
+        if path and f.is_file() and STATIC.resolve() in f.parents:
+            return FileResponse(f)
+        return FileResponse(STATIC / "index.html")

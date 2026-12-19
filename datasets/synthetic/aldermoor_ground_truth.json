@@ -1,0 +1,45 @@
+{
+  "synthetic": true,
+  "seed": 20260101,
+  "reference_population_N": 1000,
+  "survey_rows": 203,
+  "unique_matched_respondents_n": 200,
+  "observed_positive_y": 196,
+  "observed_negative": 4,
+  "unknown_outcomes_m": 800,
+  "observed_rate": "196/200",
+  "coverage": "200/1000",
+  "lower_bound": "196/1000",
+  "upper_bound": "996/1000",
+  "threshold": "4/5",
+  "operator": ">=",
+  "required_positive_missing": 604,
+  "required_rate_among_missing": "604/800",
+  "max_failing_positive_missing": 603,
+  "data_quality": {
+    "identical_duplicate_rows": 2,
+    "unmatched_observations": 1
+  },
+  "faculties": {
+    "Engineering": {
+      "enrolled": 300,
+      "respondents": 80,
+      "satisfied": 79
+    },
+    "Science": {
+      "enrolled": 250,
+      "respondents": 60,
+      "satisfied": 59
+    },
+    "Arts": {
+      "enrolled": 250,
+      "respondents": 35,
+      "satisfied": 34
+    },
+    "Business": {
+      "enrolled": 200,
+      "respondents": 25,
+      "satisfied": 24
+    }
+  }
+}

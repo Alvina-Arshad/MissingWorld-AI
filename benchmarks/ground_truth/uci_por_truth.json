@@ -1,0 +1,22 @@
+{
+  "N": 649,
+  "true_pass": 549,
+  "true_rate": 0.8459167950693375,
+  "masks": {
+    "random": {
+      "observed_n": 261,
+      "observed_pass": 213,
+      "observed_rate": 0.8160919540229885
+    },
+    "mnar": {
+      "observed_n": 253,
+      "observed_pass": 238,
+      "observed_rate": 0.9407114624505929
+    }
+  },
+  "seeds": {
+    "random": 320,
+    "mnar": 649
+  },
+  "outcome_definition": "pass = G3 >= 10"
+}

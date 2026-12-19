@@ -1,0 +1,7 @@
+CONTROLLED EXPERIMENT BRIEF — UCI Student Performance (Portuguese course)
+[Developer-authored claim for a controlled missing-data experiment. The schools in the UCI dataset did not publish this claim.]
+
+A follow-up survey reached 253 of the 649 students enrolled in the Portuguese course across both schools.
+Of those who responded, 94.1% passed the final assessment (final grade of 10 or more).
+
+The course coordinators conclude that at least 85% of all enrolled students passed the course this year.
