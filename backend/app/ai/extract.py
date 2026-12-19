@@ -253,7 +253,7 @@ def convert(raw: _RawExtraction, doc: Document, observed_meta=None) -> tuple[lis
             denominator_text=rc.denominator_text, time_period=rc.time_period, group_column=group_col, threshold=thr,
             generalizes_to_population=rc.generalizes_to_population or rc.scope in (ClaimScope.reference_population, ClaimScope.subgroup),
             causal_language=rc.causal_language or rc.scope == ClaimScope.causal,
-            uncertainty_flags=list(dict.fromkeys(flags)), unsupported_reason=rc.unsupported_reason, evidence=ev,
+            uncertainty_flags=list(dict.fromkeys(flags)), unsupported_reason=rc.unsupported_reason, assumptions=assumptions, evidence=ev,
             field_evidence=fe, provenance=Provenance.ai_extracted, status="proposed",
         )
         if rc.suggested_key_column and (not cols or rc.suggested_key_column in cols):

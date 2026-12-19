@@ -187,6 +187,7 @@ class Claim(BaseModel):
     causal_language: bool = False
     uncertainty_flags: list[str] = []
     unsupported_reason: Optional[str] = None
+    assumptions: list[Assumption] = []
     evidence: Optional[EvidenceReference] = None
     field_evidence: dict[str, EvidenceReference] = {}
     provenance: Provenance = Provenance.manual

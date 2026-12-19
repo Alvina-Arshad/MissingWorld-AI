@@ -1,0 +1,53 @@
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import Layout from "./components/Layout";
+import { TourProvider } from "./components/Tour";
+import { Card, Empty, Spinner } from "./components/ui";
+import { InvestigationProvider } from "./state/Investigation";
+import Overview from "./pages/Overview";
+
+const DataWorkspace = lazy(() => import("./pages/DataWorkspace"));
+const ClaimInvestigator = lazy(() => import("./pages/ClaimInvestigator"));
+const EvidenceGraph = lazy(() => import("./pages/EvidenceGraph"));
+const Verification = lazy(() => import("./pages/Verification"));
+const Population = lazy(() => import("./pages/Population"));
+const RealitySplit = lazy(() => import("./pages/RealitySplit"));
+const TippingLab = lazy(() => import("./pages/TippingLab"));
+const Robustness = lazy(() => import("./pages/Robustness"));
+const Reports = lazy(() => import("./pages/Reports"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Methodology = lazy(() => import("./pages/Methodology"));
+
+function NotFound() {
+  return <Card><Empty title="Page not found" action={<Link className="btn-primary" to="/">Back to Overview</Link>}>The page you requested does not exist.</Empty></Card>;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <InvestigationProvider>
+        <TourProvider>
+          <Suspense fallback={<div className="p-8"><Spinner /></div>}>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route index element={<Overview />} />
+                <Route path="data" element={<DataWorkspace />} />
+                <Route path="investigator" element={<ClaimInvestigator />} />
+                <Route path="graph" element={<EvidenceGraph />} />
+                <Route path="verification" element={<Verification />} />
+                <Route path="population" element={<Population />} />
+                <Route path="reality" element={<RealitySplit />} />
+                <Route path="tipping" element={<TippingLab />} />
+                <Route path="robustness" element={<Robustness />} />
+                <Route path="reports" element={<Reports />} />
+                <Route path="settings" element={<Settings />} />
+                <Route path="methodology" element={<Methodology />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </TourProvider>
+      </InvestigationProvider>
+    </BrowserRouter>
+  );
+}

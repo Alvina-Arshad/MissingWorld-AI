@@ -13,7 +13,7 @@ from typing import Optional
 from .data.ingest import build_dataset, build_document, load_document, load_table
 from .data.store import STORE, StoredDataset
 from .models import (
-    Claim, ClaimScope, ClaimType, ComparisonOp, DataMapping, DatasetRole, DecisionThreshold, EvidenceReference,
+    Assumption, Claim, ClaimScope, ClaimType, ComparisonOp, DataMapping, DatasetRole, DecisionThreshold, EvidenceReference,
     OutcomeDefinition, Provenance,
 )
 
@@ -77,6 +77,11 @@ def aldermoor_claim() -> Claim:
         uncertainty_flags=["Respondent statistic generalised to all enrolled students",
                            "Voluntary survey; non-respondents were not followed up"],
         evidence=ground(d, "98% of respondents reported being satisfied with their overall university experience."),
+        assumptions=[
+            Assumption(id="a1", text="Survey respondents are representative of all enrolled students.", kind="scope", provenance=Provenance.reference_fixture),
+            Assumption(id="a2", text="Participation was voluntary and non-respondents were not followed up.", kind="explicit_in_source",
+                       provenance=Provenance.reference_fixture, evidence=ground(d, "Students who did not respond were not contacted again.")),
+        ],
         field_evidence={
             "reported_value": ground(d, "98% of respondents"),
             "target_population": ground(d, "the overwhelming majority of Aldermoor students are satisfied"),
