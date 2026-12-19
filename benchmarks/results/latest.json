@@ -1,0 +1,153 @@
+{
+  "engine_version": "1.0.0",
+  "python": "3.13.7",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "generated_at": "2026-12-19T23:19:03Z",
+  "eval_seed": 20261219,
+  "binary_exact": {
+    "cases": 1000,
+    "passed": 1000,
+    "failed": 0,
+    "failures": [],
+    "case_mix": {
+      "guaranteed": 239,
+      "impossible": 252,
+      "contingent": 453,
+      "no_missing": 56,
+      "restricted": 276,
+      "equality_boundary": 336
+    },
+    "execution_ms": 29.43,
+    "reference": "exhaustive enumeration of all completions"
+  },
+  "binary_large": {
+    "cases": 250,
+    "passed": 250,
+    "failed": 0,
+    "failures": [],
+    "execution_ms": 2.3,
+    "reference": "exact integer boundary certificates (k satisfies, neighbour fails)"
+  },
+  "solver": {
+    "cases": 500,
+    "agree": 500,
+    "verified": 184,
+    "optimal_claimed": 184,
+    "infeasible_detected": 316,
+    "failures": [],
+    "failed": 0,
+    "median_ms": 0.395,
+    "p95_ms": 0.909,
+    "reference": "exhaustive enumeration of every subgroup allocation"
+  },
+  "masking": {
+    "dataset": "UCI Student Performance (student-por.csv), CC BY 4.0, outcome pass = G3 >= 10",
+    "N": 649,
+    "true_pass": 549,
+    "true_rate": 0.8459,
+    "decision": "population pass rate >= 85%",
+    "true_decision": false,
+    "mechanisms": {
+      "MCAR p=0.40": {
+        "replications": 500,
+        "identification_bound_coverage": 1.0,
+        "mean_bound_width": 0.6002,
+        "naive_generalisation_wrong_decision_rate": 0.394,
+        "mean_abs_error_observed_vs_true_rate": 0.0134,
+        "wilson_ci_coverage_of_true_rate": 0.97,
+        "missingworld_decision_contingent_rate": 1.0,
+        "missingworld_definitive_but_wrong": 0
+      },
+      "MCAR p=0.20": {
+        "replications": 500,
+        "identification_bound_coverage": 1.0,
+        "mean_bound_width": 0.8004,
+        "naive_generalisation_wrong_decision_rate": 0.422,
+        "mean_abs_error_observed_vs_true_rate": 0.0222,
+        "wilson_ci_coverage_of_true_rate": 0.95,
+        "missingworld_decision_contingent_rate": 1.0,
+        "missingworld_definitive_but_wrong": 0
+      },
+      "MNAR pass 0.45 / fail 0.15": {
+        "replications": 500,
+        "identification_bound_coverage": 1.0,
+        "mean_bound_width": 0.5962,
+        "naive_generalisation_wrong_decision_rate": 1.0,
+        "mean_abs_error_observed_vs_true_rate": 0.0978,
+        "wilson_ci_coverage_of_true_rate": 0.0,
+        "missingworld_decision_contingent_rate": 1.0,
+        "missingworld_definitive_but_wrong": 0
+      },
+      "MNAR pass 0.30 / fail 0.60": {
+        "replications": 500,
+        "identification_bound_coverage": 1.0,
+        "mean_bound_width": 0.6531,
+        "naive_generalisation_wrong_decision_rate": 0.0,
+        "mean_abs_error_observed_vs_true_rate": 0.114,
+        "wilson_ci_coverage_of_true_rate": 0.0,
+        "missingworld_decision_contingent_rate": 1.0,
+        "missingworld_definitive_but_wrong": 0
+      }
+    },
+    "note": "Masks are simulated non-response applied to a complete public dataset (controlled experiment)."
+  },
+  "end_to_end": {
+    "cases": 3,
+    "passed": 3,
+    "details": [
+      {
+        "demo": "aldermoor",
+        "http": 200,
+        "counts_match_ground_truth": true,
+        "engines_agree": true,
+        "required_matches": true,
+        "all_worlds_verified": true,
+        "worlds_preserve_population": true,
+        "verdict": "Not established by supplied evidence",
+        "report_ok": true,
+        "markdown_ok": true,
+        "worlds_csv_ok": true,
+        "passed": true
+      },
+      {
+        "demo": "uci-mnar",
+        "http": 200,
+        "counts_match_ground_truth": true,
+        "engines_agree": true,
+        "required_matches": true,
+        "all_worlds_verified": true,
+        "worlds_preserve_population": true,
+        "verdict": "Not established by supplied evidence",
+        "true_rate_inside_bounds": true,
+        "report_ok": true,
+        "markdown_ok": true,
+        "worlds_csv_ok": true,
+        "passed": true
+      },
+      {
+        "demo": "uci-random",
+        "http": 200,
+        "counts_match_ground_truth": true,
+        "engines_agree": true,
+        "required_matches": true,
+        "all_worlds_verified": true,
+        "worlds_preserve_population": true,
+        "verdict": "Not established by supplied evidence",
+        "true_rate_inside_bounds": true,
+        "report_ok": true,
+        "markdown_ok": true,
+        "worlds_csv_ok": true,
+        "passed": true
+      }
+    ],
+    "execution_ms": 640.44
+  },
+  "extraction": {
+    "documents": 12,
+    "gold_claims": 13,
+    "authorship": "Developer-authored evaluation documents written for this benchmark (fictional organisations). They were not used in prompt development, which used only the Aldermoor report. Labels were written before any model run. This is a small, non-independent evaluation set.",
+    "status": "not_run",
+    "reason": "Run with --ai and GEMINI_API_KEY set to evaluate a live model."
+  },
+  "total_ms": 1874.81
+}
