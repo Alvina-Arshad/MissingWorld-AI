@@ -2,7 +2,7 @@
   "engine_version": "1.0.0",
   "python": "3.13.7",
   "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-  "generated_at": "2026-12-19T23:19:03Z",
+  "generated_at": "2026-12-19T23:33:36Z",
   "eval_seed": 20261219,
   "binary_exact": {
     "cases": 1000,
@@ -17,7 +17,7 @@
       "restricted": 276,
       "equality_boundary": 336
     },
-    "execution_ms": 29.43,
+    "execution_ms": 27.58,
     "reference": "exhaustive enumeration of all completions"
   },
   "binary_large": {
@@ -25,7 +25,7 @@
     "passed": 250,
     "failed": 0,
     "failures": [],
-    "execution_ms": 2.3,
+    "execution_ms": 2.96,
     "reference": "exact integer boundary certificates (k satisfies, neighbour fails)"
   },
   "solver": {
@@ -36,8 +36,8 @@
     "infeasible_detected": 316,
     "failures": [],
     "failed": 0,
-    "median_ms": 0.395,
-    "p95_ms": 0.909,
+    "median_ms": 0.439,
+    "p95_ms": 0.97,
     "reference": "exhaustive enumeration of every subgroup allocation"
   },
   "masking": {
@@ -140,7 +140,7 @@
         "passed": true
       }
     ],
-    "execution_ms": 640.44
+    "execution_ms": 664.26
   },
   "extraction": {
     "documents": 12,
@@ -149,5 +149,5 @@
     "status": "not_run",
     "reason": "Run with --ai and GEMINI_API_KEY set to evaluate a live model."
   },
-  "total_ms": 1874.81
+  "total_ms": 1763.94
 }

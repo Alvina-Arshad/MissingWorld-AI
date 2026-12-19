@@ -311,16 +311,17 @@ def load_document(filename: str, data: bytes) -> tuple[str, list[str]]:
         text, w = _decode(data)
         warnings += w
     elif ft == "pdf":
-        import fitz  # PyMuPDF
+        from pypdf import PdfReader  # BSD-licensed; text extraction only, no scripts or forms are executed
 
         try:
-            pdf = fitz.open(stream=data, filetype="pdf")
+            pdf = PdfReader(io.BytesIO(data))
+            if pdf.is_encrypted:
+                raise IngestError("Password-protected PDFs are not supported.")
+            pages = [(p.extract_text() or "") for p in pdf.pages]
+        except IngestError:
+            raise
         except Exception:
             raise IngestError("The file is not a readable PDF.") from None
-        if pdf.needs_pass:
-            raise IngestError("Password-protected PDFs are not supported.")
-        pages = [p.get_text("text") for p in pdf]
-        pdf.close()
         text = "\n\n".join(f"[Page {i + 1}]\n{t}" for i, t in enumerate(pages))
         if sum(len(t.strip()) for t in pages) < 20:
             raise IngestError("No extractable text was found. Scanned/image-only PDFs are not supported.")

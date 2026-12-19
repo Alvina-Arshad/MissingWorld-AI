@@ -109,3 +109,10 @@ def test_errors_are_sanitised():
                                                     "outcome": {"column": "nope", "positive_values": ["Yes"]}},
                                           "mapping": {"observed_dataset_id": "demo-aldermoor-survey"}}, headers=H)
         assert r.status_code == 422 and "does not exist" in r.json()["message"]
+
+
+def test_csv_cells_cannot_start_formulas():
+    from app.report import _safe_cell
+    for bad in ("=SUM(A1)", "+1", "-2+3", "@cmd", "\t=1"):
+        assert not _safe_cell(bad).startswith(("=", "+", "-", "@", "\t"))
+    assert _safe_cell("Engineering") == "Engineering"

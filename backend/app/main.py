@@ -80,7 +80,10 @@ async def _validation_err(_, e: RequestValidationError):
 
 @app.exception_handler(Exception)
 async def _unhandled(_, e: Exception):
-    log.exception("unhandled error")  # message is logged server-side only; no raw content is returned
+    # Log the exception type and code location only: exception messages can contain uploaded values.
+    import traceback
+    where = "".join(traceback.format_tb(e.__traceback__, limit=-3)).strip().replace("\n", " | ")
+    log.error("unhandled %s at %s", type(e).__name__, where)
     return JSONResponse({"error": "internal_error", "message": "An internal error occurred. No details are exposed."}, status_code=500)
 
 

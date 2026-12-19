@@ -358,6 +358,11 @@ def _counterexample(claim, pop: PopulationData, specs, op, t, is_binary, has_gro
         explanation.append("There are no unknown outcomes; the population rate is fully determined.")
     else:
         explanation.append("Some feasible worlds satisfy the threshold and others do not: the supplied evidence does not determine the decision.")
+    if min_sat_k is not None and status == "contingent":
+        base = "every unknown outcome negative" if upward else "every unknown outcome positive"
+        flips = min_sat_k if upward else (m - min_sat_k)
+        explanation.append(f"Baseline: the hypothetical world with {base}. Distance: number of unknown records whose hypothetical value differs "
+                           f"from the baseline. The minimum counterexample changes {flips} of {m} unknown records.")
     msw = mfw = None
     if min_sat_k is not None:
         msw = _world("boundary_satisfy", "Minimally sufficient world", f"Fewest hypothetical positives ({min_sat_k}) for which the threshold holds." if upward else f"Most hypothetical positives ({min_sat_k}) for which the threshold holds.", pop, specs, min_sat_k, op, t, has_groups)
