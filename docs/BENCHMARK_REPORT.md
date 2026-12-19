@@ -2,7 +2,7 @@
 
 - **Command:** `backend/.venv/bin/python benchmarks/run_benchmarks.py`. The script exits non-zero if any deterministic case fails.
 - **Raw output:** `benchmarks/results/latest.json`
-- **Run:** engine 1.0.0 · Python 3.13.7 · macOS (arm64) · evaluation seed 20261219 · local run on 2026-12-19 · 1.9 s in total
+- **Run:** engine 1.0.0 · Python 3.13.7 · macOS (arm64) · evaluation seed 20261219 · local run on 2026-12-19 · about 2 s in total
 
 All numbers below are copied from that file. No case was edited or removed after it was run.
 
