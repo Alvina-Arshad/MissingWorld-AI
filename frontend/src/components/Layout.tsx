@@ -134,9 +134,9 @@ export default function Layout() {
               <li className="text-ink font-medium truncate" aria-current="page">{current?.label ?? "Page"}</li>
             </ol>
           </nav>
-          <div className="flex-1" />
+          <div className="hidden sm:block flex-1" />
           <label className="sr-only" htmlFor="inv-select">Investigation</label>
-          <select id="inv-select" className="select h-8 min-w-0 w-[136px] sm:w-[220px] text-[0.75rem]" value={selectValue}
+          <select id="inv-select" className="select h-8 min-w-0 flex-1 sm:flex-none sm:w-[220px] text-[0.75rem]" value={selectValue}
             onChange={(e) => { const v = e.target.value; if (!v || v === "custom") return; if (inv.hasUserWork) setSwitchTo(v); else doSwitch(v); }}>
             <option value="" disabled>Select investigation…</option>
             {inv.claim && !inv.demoId && <option value="custom">Custom investigation</option>}

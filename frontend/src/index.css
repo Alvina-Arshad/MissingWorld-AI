@@ -56,3 +56,10 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0ms !impor
 .tinted .text-muted, .tinted .label, .tbl th { color: var(--c-ink2); }
 .react-flow__attribution { background: rgba(255,255,255,0.9) !important; }
 .react-flow__attribution a { color: var(--c-ink2) !important; }
+
+/* Grid items default to min-width:auto, which lets a wide table push the whole page sideways. */
+.grid > * { min-width: 0; }
+/* On narrow screens every data table scrolls inside its own box instead of the document. */
+@media (max-width: 767px) {
+  .tbl { display: block; max-width: 100%; overflow-x: auto; }
+}
