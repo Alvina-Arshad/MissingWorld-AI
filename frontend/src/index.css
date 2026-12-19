@@ -49,3 +49,10 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0ms !impor
   .print-area { position: absolute; left: 0; top: 0; width: 100%; border: none !important; padding: 0 !important; }
   @page { margin: 16mm; }
 }
+
+/* Muted text (#64748B) meets 4.5:1 only on white. On tinted surfaces it is raised to the
+   secondary-text colour (#526174) so small labels keep WCAG AA contrast. */
+.bg-subtle .text-muted, .bg-subtle.text-muted, .bg-subtle .label, .bg-subtle.label,
+.tinted .text-muted, .tinted .label, .tbl th { color: var(--c-ink2); }
+.react-flow__attribution { background: rgba(255,255,255,0.9) !important; }
+.react-flow__attribution a { color: var(--c-ink2) !important; }

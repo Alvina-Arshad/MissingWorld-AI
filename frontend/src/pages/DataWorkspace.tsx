@@ -211,7 +211,7 @@ export default function DataWorkspace() {
               {preview && (
                 <>
                   <h3 className="h-sec mt-5 mb-2">Preview <span className="text-muted font-normal text-[0.8125rem]">(first {preview.rows.length} of {int(sel.row_count)} rows)</span></h3>
-                  <div className="overflow-auto max-h-[340px] border border-line rounded-md">
+                  <div className="overflow-auto max-h-[340px] border border-line rounded-md" tabIndex={0} role="region" aria-label="Dataset preview rows">
                     <table className="tbl">
                       <thead className="sticky top-0"><tr><th className="text-right">#</th>{sel.columns.map((c) => <th key={c.name}>{c.name}</th>)}</tr></thead>
                       <tbody>{preview.rows.map((r, i) => (

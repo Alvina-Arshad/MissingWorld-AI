@@ -83,7 +83,7 @@ export function VerdictBanner({ verdict, reason, compact = false }: { verdict?: 
     <div role="status" className={`rounded-card border ${cls} ${compact ? "px-3 py-2" : "px-4 py-3"} flex gap-3 items-start`}>
       <Icon className="shrink-0 mt-0.5" size={compact ? 16 : 20} aria-hidden />
       <div className="min-w-0">
-        <div className="text-[0.6875rem] uppercase tracking-wide font-semibold opacity-80">Decision verdict</div>
+        <div className="text-[0.6875rem] uppercase tracking-wide font-semibold">Decision verdict</div>
         <div className={`font-semibold ${compact ? "text-[0.875rem]" : "text-[1.0625rem]"}`}>{verdict ?? "No verdict yet"}</div>
         {reason && <p className="text-[0.8125rem] text-ink2 mt-0.5">{reason}</p>}
       </div>

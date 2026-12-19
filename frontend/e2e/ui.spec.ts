@@ -1,0 +1,80 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { fresh, loadConfirmedDemo, nav } from "./helpers";
+
+test("guided demo runs all ten steps on live state", async ({ page }) => {
+  await fresh(page);
+  await page.getByRole("button", { name: "Guided demo" }).click();
+  const panel = page.getByRole("complementary", { name: "Guided demo" });
+  await expect(panel).toContainText("step 1 of 10");
+  for (let i = 2; i <= 10; i++) {
+    await panel.getByRole("button", { name: "Next" }).click();
+    await expect(panel).toContainText(`step ${i} of 10`);
+  }
+  await expect(panel).toContainText("Export the findings");
+  await expect(page).toHaveURL(/\/reports$/);
+  await panel.getByRole("button", { name: "Back" }).click();
+  await expect(panel).toContainText("Qualified conclusion");
+  await expect(panel).toContainText("Not established by supplied evidence");
+  await panel.getByRole("button", { name: "Restart guided demo" }).click();
+  await expect(panel).toContainText("step 1 of 10");
+  await panel.getByRole("button", { name: "Exit guided demo" }).click();
+  await expect(panel).toBeHidden();
+});
+
+test("settings toggles accessibility preferences", async ({ page }) => {
+  await fresh(page);
+  await nav(page, "Settings");
+  await page.getByRole("switch", { name: "High-contrast mode" }).click();
+  await expect(page.locator("html")).toHaveClass(/hc/);
+  await page.getByRole("switch", { name: "Reduce motion" }).click();
+  await expect(page.locator("html")).toHaveClass(/rm/);
+  await page.getByLabel("Text size").selectOption("1.25");
+  const fs = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+  expect(fs).toBe("20px");
+});
+
+test("mobile navigation drawer works without horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loadConfirmedDemo(page);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("dialog", { name: "Navigation" }).getByRole("link", { name: "Reality Split" }).click();
+  await expect(page.getByRole("heading", { name: "Two worlds. One dataset." })).toBeVisible();
+  for (const w of [390, 320, 768]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `overflow at ${w}px`).toBeLessThanOrEqual(0);
+  }
+});
+
+const PAGES: [string, string][] = [["Overview", "/"], ["Data Workspace", "/data"], ["AI Claim Investigator", "/investigator"], ["Evidence Graph", "/graph"],
+  ["Statistical Verification", "/verification"], ["Population Explorer", "/population"], ["Reality Split", "/reality"], ["Tipping Point Lab", "/tipping"],
+  ["Decision Robustness", "/robustness"], ["Integrity Reports", "/reports"], ["Settings", "/settings"], ["Help & Methodology", "/methodology"]];
+
+test("axe: no serious or critical violations on any page", async ({ page }) => {
+  await loadConfirmedDemo(page);
+  const report: string[] = [];
+  for (const [label, path] of PAGES) {
+    await page.goto(path);
+    await page.waitForTimeout(900);
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    for (const v of bad) report.push(`${label}: ${v.id} (${v.impact}) ×${v.nodes.length} — ${v.nodes[0]?.target.join(" ")}`);
+  }
+  expect(report, report.join("\n")).toEqual([]);
+});
+
+test("keyboard: skip link and modal focus trap", async ({ page }) => {
+  await fresh(page);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.getByRole("button", { name: /Open the Aldermoor investigation/ }).click();
+  await nav(page, "Settings");
+  await page.getByRole("button", { name: "Reset demonstration" }).click();
+  const dlg = page.getByRole("dialog");
+  await expect(dlg).toBeVisible();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Tab");
+  expect(await dlg.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dlg).toBeHidden();
+});

@@ -97,7 +97,7 @@ export default function Overview() {
               {a && a.worlds.length >= 2 ? (
                 <div className="grid sm:grid-cols-2 gap-3">
                   {a.worlds.filter((w) => w.id === "upper" || w.id === "lower").map((w) => (
-                    <div key={w.id} className={`rounded-md border p-3 ${w.satisfies_threshold ? "border-[#C3DDD3] bg-[#F3F9F6]" : "border-[#F1CACA] bg-[#FDF6F6]"}`}>
+                    <div key={w.id} className={`rounded-md border p-3 ${w.satisfies_threshold ? "tinted border-[#C3DDD3] bg-[#F3F9F6]" : "tinted border-[#F1CACA] bg-[#FDF6F6]"}`}>
                       <div className="label">{w.id === "upper" ? "World A" : "World B"} · {w.name}</div>
                       <div className={`num text-[1.75rem] font-semibold ${w.satisfies_threshold ? "text-pos" : "text-neg"}`}>{pct(w.population_rate)}</div>
                       <div className="text-[0.75rem] text-ink2">{w.population_positive.toLocaleString()} of {w.population_total.toLocaleString()} positive · threshold {w.satisfies_threshold ? "met" : "not met"}</div>

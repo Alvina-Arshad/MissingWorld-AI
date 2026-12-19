@@ -132,7 +132,7 @@ export default function ClaimInvestigator() {
             <>
               {doc.synthetic && <div className="mb-2"><Badge tone="warn">Synthetic / fictional document</Badge></div>}
               {doc.injection_flags.length > 0 && <div className="mb-3"><Note tone="crit"><b>Embedded instructions detected.</b> This text is treated as untrusted data; it cannot change the agent's tools, rules or results.<ul className="list-disc ml-4 mt-1">{doc.injection_flags.slice(0, 3).map((f) => <li key={f}>{f}</li>)}</ul></Note></div>}
-              <div className="max-h-[560px] overflow-auto pr-1"><Highlighted doc={doc} spans={spans} active={activeField} /></div>
+              <div className="max-h-[560px] overflow-auto pr-1" tabIndex={0} role="region" aria-label="Document text with highlighted claims"><Highlighted doc={doc} spans={spans} active={activeField} /></div>
               <p className="text-[0.6875rem] text-muted mt-2">Highlights mark verbatim source spans for the selected claim. Hover a field on the right to locate it.</p>
             </>
           ) : <Empty title="No document selected">Choose a report above or add one in the Data Workspace.</Empty>}

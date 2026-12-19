@@ -2,7 +2,7 @@ import {
   BookOpen, ChevronsLeft, ChevronsRight, Database, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, LayoutDashboard,
   Menu, Network, PlayCircle, Scale, Settings as SettingsIcon, ShieldCheck, Users, X,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useInv } from "../state/Investigation";
 import { Logo } from "./Logo";
@@ -79,7 +79,14 @@ export default function Layout() {
   const inv = useInv();
   const tour = useTour();
   useEffect(() => localStorage.setItem("mw.nav", collapsed ? "1" : "0"), [collapsed]);
-  useEffect(() => { setDrawer(false); document.getElementById("main")?.focus({ preventScroll: true }); window.scrollTo(0, 0); }, [loc.pathname]);
+  const firstRoute = useRef(true);
+  useEffect(() => {
+    setDrawer(false);
+    // Move focus to the content on navigation, but not on first load, so "Skip to content" stays the first Tab stop.
+    if (firstRoute.current) { firstRoute.current = false; return; }
+    document.getElementById("main")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [loc.pathname]);
 
   const current = ALL.find((i) => (i.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(i.to)));
   const section = NAV.find((s) => s.items.includes(current!))?.section;
@@ -118,7 +125,7 @@ export default function Layout() {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-[60px] sticky top-0 z-30 bg-surface border-b border-line flex items-center gap-3 px-3 md:px-5">
+        <header className="h-[60px] sticky top-0 z-30 bg-surface border-b border-line flex items-center gap-2 sm:gap-3 px-2 sm:px-3 md:px-5">
           <button className="lg:hidden btn-ghost btn-sm" onClick={() => setDrawer(true)} aria-label="Open navigation"><Menu size={18} /></button>
           <nav aria-label="Breadcrumb" className="min-w-0 hidden sm:block">
             <ol className="flex items-center gap-1.5 text-[0.8125rem] text-muted">
@@ -129,7 +136,7 @@ export default function Layout() {
           </nav>
           <div className="flex-1" />
           <label className="sr-only" htmlFor="inv-select">Investigation</label>
-          <select id="inv-select" className="select h-8 w-[150px] sm:w-[220px] text-[0.75rem]" value={selectValue}
+          <select id="inv-select" className="select h-8 min-w-0 w-[136px] sm:w-[220px] text-[0.75rem]" value={selectValue}
             onChange={(e) => { const v = e.target.value; if (!v || v === "custom") return; if (inv.hasUserWork) setSwitchTo(v); else doSwitch(v); }}>
             <option value="" disabled>Select investigation…</option>
             {inv.claim && !inv.demoId && <option value="custom">Custom investigation</option>}

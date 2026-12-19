@@ -87,7 +87,7 @@ export default function Verification() {
           </Card>
           <Card title="Excluded or reclassified records" id="v-exc" pad={false}>
             {v.excluded.length ? (
-              <div className="overflow-auto max-h-[320px]">
+              <div className="overflow-auto max-h-[320px]" tabIndex={0} role="region" aria-label="Excluded and transformed records">
                 <table className="tbl">
                   <thead className="sticky top-0"><tr><th className="text-right">Row</th><th>Record ID</th><th>Reason</th><th>Value</th></tr></thead>
                   <tbody>{v.excluded.map((e, i) => <tr key={i}><td className="text-right num text-muted">{e.row_index + 2}</td><td className="font-mono text-[0.75rem]">{e.record_id ?? "—"}</td><td>{e.reason}</td><td>{e.value ?? "—"}</td></tr>)}</tbody>
