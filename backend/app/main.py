@@ -11,7 +11,7 @@ import logging
 import os
 import uuid
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -23,6 +23,7 @@ from pydantic import BaseModel
 from .ai.agent import AgentContext, run_agent, run_planner
 from .ai.explain import explain
 from .ai.extract import disclosure, extract_claims
+from .ai.extract_v2 import extract_claims_v2
 from .ai.provider import ProviderError, get_provider
 from .data.ingest import (DOCUMENT_TYPES, MAX_FILE_BYTES, TABULAR_TYPES, IngestError, build_dataset, build_document,
                           file_type_of, load_document, load_table)
@@ -309,6 +310,7 @@ class ExtractRequest(BaseModel):
     reference_dataset_id: Optional[str] = None
     consent: bool = False
     model: Optional[str] = None
+    pipeline: Literal["v1", "v2"] = "v2"
 
 
 def _ai_guard(sid: str, consent: bool):
@@ -348,8 +350,10 @@ def ai_extract(body: ExtractRequest, x_mw_session: Optional[str] = Header(None))
     sid = sid_of(x_mw_session)
     doc, ds = _extract_inputs(sid, body)
     _ai_guard(sid, body.consent)
-    log.info("ai_extract doc_chars=%d datasets=%d", doc.char_count, len(ds))  # no content logged
-    return extract_claims(get_provider(), doc, ds, body.model)
+    log.info("ai_extract pipeline=%s doc_chars=%d datasets=%d", body.pipeline, doc.char_count, len(ds))  # no content logged
+    if body.pipeline == "v1":
+        return {"pipeline": "v1", **extract_claims(get_provider(), doc, ds, body.model)}
+    return extract_claims_v2(get_provider(), doc, ds, body.model)
 
 
 def _datasets_for(sid: str, req: AnalysisRequest):

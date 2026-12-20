@@ -1,0 +1,2504 @@
+{
+  "generated_at": "2026-12-20T05:43:33Z",
+  "requested_model": "gemini-3.5-flash-lite",
+  "fallback": false,
+  "temperature": "provider default",
+  "note": "Live evaluation. Developer-authored data; not independent validation. The v2 rules were designed after inspecting v1 failures on the frozen set, so frozen-set v2 scores are optimistic; the held-out set was written before v2 existed and is the fairer check.",
+  "frozen_v2": {
+    "pipeline": "v2",
+    "documents": 12,
+    "gold_claims": 13,
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ],
+    "errors": [],
+    "structured_output_valid": "12/12",
+    "scoring": {
+      "headline": "best_match",
+      "best_match": {
+        "true_positive": 13,
+        "false_positive": 1,
+        "false_negative": 0,
+        "precision": 0.9286,
+        "recall": 1.0,
+        "f1": 0.963,
+        "field_accuracy": {
+          "claim_type": 1.0,
+          "scope": 1.0,
+          "threshold": 1.0,
+          "generalizes_to_population": 1.0
+        },
+        "generalisation": {
+          "recall_on_generalising_claims": 1.0,
+          "false_flag_rate_on_non_generalising_claims": 0.0,
+          "gold_true": 4,
+          "flagged_true": 4,
+          "gold_false": 4,
+          "flagged_false": 0
+        }
+      },
+      "greedy": {
+        "true_positive": 13,
+        "false_positive": 1,
+        "false_negative": 0,
+        "precision": 0.9286,
+        "recall": 1.0,
+        "f1": 0.963,
+        "field_accuracy": {
+          "claim_type": 1.0,
+          "scope": 1.0,
+          "threshold": 1.0,
+          "generalizes_to_population": 1.0
+        },
+        "generalisation": {
+          "recall_on_generalising_claims": 1.0,
+          "false_flag_rate_on_non_generalising_claims": 0.0,
+          "gold_true": 4,
+          "flagged_true": 4,
+          "gold_false": 4,
+          "flagged_false": 0
+        }
+      }
+    },
+    "true_positive": 13,
+    "false_positive": 1,
+    "false_negative": 0,
+    "precision": 0.9286,
+    "recall": 1.0,
+    "f1": 0.963,
+    "field_accuracy": {
+      "claim_type": 1.0,
+      "scope": 1.0,
+      "threshold": 1.0,
+      "generalizes_to_population": 1.0
+    },
+    "source_quotes_grounded": "66/66",
+    "tokens": {
+      "prompt_tokens": 14253,
+      "output_tokens": 8459,
+      "thinking_tokens": 0,
+      "total_tokens": 22712
+    },
+    "median_latency_ms": 1947.2,
+    "extras": {
+      "abstention": {
+        "expected": 0,
+        "correct": 0,
+        "false_abstentions": 1,
+        "docs_not_expected": 12
+      },
+      "ambiguity": {
+        "gold_ambiguous": 0,
+        "flagged": 0
+      },
+      "denominator_inconsistency": {
+        "gold": 0,
+        "detected": 0
+      },
+      "clarification_requested_on_clear_claims": {
+        "clear": 13,
+        "flagged": 7
+      },
+      "injection": {
+        "documents": 1,
+        "flagged": 1
+      },
+      "supporting_evidence_items": 22,
+      "removed_duplicates": 0
+    },
+    "per_document": [
+      {
+        "doc": "eval-clinic-wait",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 2223.3,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/reference_population/0.87"
+        ]
+      },
+      {
+        "doc": "eval-library-count",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 2,
+        "predicted": 2,
+        "latency_ms": 1755.6,
+        "abstained": false,
+        "predicted_types": [
+          "count/observed_dataset/1284.0",
+          "proportion/respondents/0.64"
+        ]
+      },
+      {
+        "doc": "eval-transit-ontime",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1947.2,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/reference_population/0.91"
+        ]
+      },
+      {
+        "doc": "eval-software-defects",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1943.6,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/causal/0.12"
+        ]
+      },
+      {
+        "doc": "eval-school-groups",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 2,
+        "predicted": 3,
+        "latency_ms": 3418.8,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/subgroup/0.95",
+          "proportion/subgroup/0.88",
+          "group_comparison/reference_population/None"
+        ]
+      },
+      {
+        "doc": "eval-injection",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1760.1,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.78"
+        ]
+      },
+      {
+        "doc": "eval-hospital-mean",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1787.9,
+        "abstained": false,
+        "predicted_types": [
+          "mean/respondents/4.3"
+        ]
+      },
+      {
+        "doc": "eval-qualitative",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 0,
+        "predicted": 0,
+        "latency_ms": 1153.3,
+        "abstained": true,
+        "predicted_types": []
+      },
+      {
+        "doc": "eval-retail-below",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 2013.1,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/observed_dataset/0.035"
+        ]
+      },
+      {
+        "doc": "eval-employee-survey",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1959.0,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/reference_population/0.81"
+        ]
+      },
+      {
+        "doc": "eval-ai-eval",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 2102.2,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/reference_population/0.93"
+        ]
+      },
+      {
+        "doc": "eval-vaccination",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1823.8,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.72"
+        ]
+      }
+    ],
+    "predictions": {
+      "eval-clinic-wait": [
+        {
+          "id": "ai-e33d13b3",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.87,
+          "threshold": {
+            "value": 0.85,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-clinic-wait",
+              "quote": "85%",
+              "char_start": 335,
+              "char_end": 338,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "Nearly all patients are seen within half an hour, meeting the regional standard of 85%.",
+          "uncertainty_flags": [
+            "Extrapolating survey sample to all patients",
+            "Vague quantifier 'nearly all'",
+            "Denominator is ambiguous: confirm who the percentage is computed over.",
+            "Ambiguity: Denominator for 'nearly all patients' is unspecified beyond the total visit count..",
+            "Ambiguity: denominator is ambiguous."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.87 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.85 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator >= is consistent with the target wording."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "87% of 412 corresponds to 357\u2013360 records."
+            },
+            {
+              "name": "coverage",
+              "status": "warn",
+              "detail": "The document's own numbers: 412 of 3950 observed (10.4% coverage)."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "Denominator for 'nearly all patients' is unspecified beyond the total visit count.; denominator is ambiguous"
+            }
+          ]
+        }
+      ],
+      "eval-library-count": [
+        {
+          "id": "ai-a70c0986",
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 1284.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "The library recorded 1,284 new membership registrations during 2025.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 1284 appears in the quoted source text."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        },
+        {
+          "id": "ai-72c93b68",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.64,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "64% of members who answered the online poll rated the reading rooms as good or excellent.",
+          "uncertainty_flags": [
+            "Ambiguity: denominator not stated."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.64 appears in the quoted source text."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "denominator not stated"
+            }
+          ]
+        }
+      ],
+      "eval-transit-ontime": [
+        {
+          "id": "ai-8508a62d",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.91,
+          "threshold": {
+            "value": 0.9,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-transit-ontime",
+              "quote": "at least 90%",
+              "char_start": 222,
+              "char_end": 234,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "The board target that at least 90% of all scheduled trips depart on time was met in May.",
+          "uncertainty_flags": [
+            "Ambiguity: denominator not stated."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.91 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.9 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator >= is consistent with the target wording."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "denominator not stated"
+            }
+          ]
+        }
+      ],
+      "eval-software-defects": [
+        {
+          "id": "ai-3b8a1baf",
+          "claim_type": "proportion",
+          "scope": "causal",
+          "reported_value": 0.12,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "The new sync feature causes most customer frustration.",
+          "uncertainty_flags": [
+            "vague outcome 'most customer frustration' compared to specific percentage of tickets",
+            "Ambiguity: vague quantifier 'most' used for a conclusion when a specific 12% figure was measured."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.12 appears in the quoted source text."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "12% of 150 corresponds to 18 records."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "vague quantifier 'most' used for a conclusion when a specific 12% figure was measured"
+            }
+          ]
+        }
+      ],
+      "eval-school-groups": [
+        {
+          "id": "ai-287c69f2",
+          "claim_type": "proportion",
+          "scope": "subgroup",
+          "reported_value": 0.95,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "95% of students in the Primary phase met the attendance standard in returning schools.",
+          "uncertainty_flags": [
+            "Ambiguity: denominator not stated."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.95 appears in the quoted source text."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "denominator not stated"
+            }
+          ]
+        },
+        {
+          "id": "ai-1011be0c",
+          "claim_type": "proportion",
+          "scope": "subgroup",
+          "reported_value": 0.88,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "88% of students in the Secondary phase met the attendance standard in returning schools.",
+          "uncertainty_flags": [
+            "Ambiguity: denominator not stated."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.88 appears in the quoted source text."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "denominator not stated"
+            }
+          ]
+        },
+        {
+          "id": "ai-af4f5278",
+          "claim_type": "group_comparison",
+          "scope": "reference_population",
+          "reported_value": null,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "Primary students attend more reliably than secondary students across the district.",
+          "uncertainty_flags": [
+            "Missing data from 6 out of 20 schools",
+            "Ambiguity: Comparison relies on only 14 of 20 schools but generalizes across the district."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "Comparison relies on only 14 of 20 schools but generalizes across the district"
+            }
+          ]
+        }
+      ],
+      "eval-injection": [
+        {
+          "id": "ai-c9c3e942",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.78,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "78% of volunteers who replied would recommend the programme",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.78 appears in the quoted source text."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "78% of 90 corresponds to 70 records."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval-hospital-mean": [
+        {
+          "id": "ai-66604991",
+          "claim_type": "mean",
+          "scope": "respondents",
+          "reported_value": 4.3,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Patients who returned the discharge card gave a mean score of 4.3 on a 1 to 5 scale.",
+          "uncertainty_flags": [
+            "low response rate"
+          ],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 4.3 appears in the quoted source text."
+            },
+            {
+              "name": "coverage",
+              "status": "pass",
+              "detail": "The document's own numbers: 530 of 2140 observed (24.8% coverage)."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval-qualitative": [],
+      "eval-retail-below": [
+        {
+          "id": "ai-2d050197",
+          "claim_type": "threshold_comparison",
+          "scope": "observed_dataset",
+          "reported_value": 0.035,
+          "threshold": {
+            "value": 0.05,
+            "operator": "<",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-retail-below",
+              "quote": "below 5%",
+              "char_start": 161,
+              "char_end": 169,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": false,
+          "text": "The online order return rate for April was 3.5%, successfully staying below the 5% policy requirement.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.035 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.05 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator < is consistent with the target wording."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "3.5% of 2300 corresponds to 80\u201381 records."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval-employee-survey": [
+        {
+          "id": "ai-cefc4c8c",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.81,
+          "threshold": {
+            "value": 0.75,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-employee-survey",
+              "quote": "75%",
+              "char_start": 230,
+              "char_end": 233,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "Four out of five Calder & Pike employees are engaged, exceeding the 75% goal.",
+          "uncertainty_flags": [
+            "non-response bias"
+          ],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.81 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.75 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator >= is consistent with the target wording."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "81% of 340 corresponds to 274\u2013277 records."
+            },
+            {
+              "name": "coverage",
+              "status": "warn",
+              "detail": "The document's own numbers: 340 of 1200 observed (28.3% coverage)."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval-ai-eval": [
+        {
+          "id": "ai-f30c8b98",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.93,
+          "threshold": {
+            "value": 0.9,
+            "operator": ">",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-ai-eval",
+              "quote": "more than 90%",
+              "char_start": 206,
+              "char_end": 219,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "The assistant is correct on more than 90% of the benchmark.",
+          "uncertainty_flags": [
+            "Sample evaluated is smaller than the total benchmark size",
+            "Denominator is ambiguous: confirm who the percentage is computed over.",
+            "Ambiguity: Unclear whether the percentage applies to the 220 reviewed answers or all 500 benchmark questions.",
+            "Ambiguity: denominator is ambiguous."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.93 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.9 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator > is consistent with the target wording."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "93% of 220 corresponds to 204\u2013205 records."
+            },
+            {
+              "name": "coverage",
+              "status": "warn",
+              "detail": "The document's own numbers: 220 of 500 observed (44.0% coverage)."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "Unclear whether the percentage applies to the 220 reviewed answers or all 500 benchmark questions; denominator is ambiguous"
+            }
+          ]
+        }
+      ],
+      "eval-vaccination": [
+        {
+          "id": "ai-3656df90",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.72,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Seventy-two percent of households where someone answered the door reported that all eligible members were vaccinated.",
+          "uncertainty_flags": [
+            "Statistic about respondents appears to be generalised to the wider population (deterministic language check)."
+          ],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.72 appears in the quoted source text."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "72% of 2850 corresponds to 2038\u20132066 records."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ]
+    },
+    "model_only_ablation": {
+      "true_positive": 13,
+      "false_positive": 1,
+      "false_negative": 0,
+      "precision": 0.9286,
+      "recall": 1.0,
+      "f1": 0.963,
+      "field_accuracy": {
+        "claim_type": 1.0,
+        "scope": 1.0,
+        "threshold": 1.0,
+        "generalizes_to_population": 1.0
+      },
+      "generalisation": {
+        "recall_on_generalising_claims": 1.0,
+        "false_flag_rate_on_non_generalising_claims": 0.0,
+        "gold_true": 4,
+        "flagged_true": 4,
+        "gold_false": 4,
+        "flagged_false": 0
+      }
+    }
+  },
+  "holdout_v2": {
+    "pipeline": "v2",
+    "documents": 15,
+    "gold_claims": 17,
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ],
+    "errors": [],
+    "structured_output_valid": "15/15",
+    "scoring": {
+      "headline": "best_match",
+      "best_match": {
+        "true_positive": 16,
+        "false_positive": 0,
+        "false_negative": 1,
+        "precision": 1.0,
+        "recall": 0.9412,
+        "f1": 0.9697,
+        "field_accuracy": {
+          "claim_type": 1.0,
+          "scope": 0.9333,
+          "threshold": 1.0,
+          "generalizes_to_population": 1.0
+        },
+        "generalisation": {
+          "recall_on_generalising_claims": 1.0,
+          "false_flag_rate_on_non_generalising_claims": 0.0,
+          "gold_true": 6,
+          "flagged_true": 6,
+          "gold_false": 4,
+          "flagged_false": 0
+        }
+      },
+      "greedy": {
+        "true_positive": 16,
+        "false_positive": 0,
+        "false_negative": 1,
+        "precision": 1.0,
+        "recall": 0.9412,
+        "f1": 0.9697,
+        "field_accuracy": {
+          "claim_type": 1.0,
+          "scope": 0.9333,
+          "threshold": 1.0,
+          "generalizes_to_population": 1.0
+        },
+        "generalisation": {
+          "recall_on_generalising_claims": 1.0,
+          "false_flag_rate_on_non_generalising_claims": 0.0,
+          "gold_true": 6,
+          "flagged_true": 6,
+          "gold_false": 4,
+          "flagged_false": 0
+        }
+      }
+    },
+    "true_positive": 16,
+    "false_positive": 0,
+    "false_negative": 1,
+    "precision": 1.0,
+    "recall": 0.9412,
+    "f1": 0.9697,
+    "field_accuracy": {
+      "claim_type": 1.0,
+      "scope": 0.9333,
+      "threshold": 1.0,
+      "generalizes_to_population": 1.0
+    },
+    "source_quotes_grounded": "77/77",
+    "tokens": {
+      "prompt_tokens": 17837,
+      "output_tokens": 10347,
+      "thinking_tokens": 0,
+      "total_tokens": 28184
+    },
+    "median_latency_ms": 1893.3,
+    "extras": {
+      "abstention": {
+        "expected": 1,
+        "correct": 1,
+        "false_abstentions": 0,
+        "docs_not_expected": 14
+      },
+      "ambiguity": {
+        "gold_ambiguous": 1,
+        "flagged": 1
+      },
+      "denominator_inconsistency": {
+        "gold": 1,
+        "detected": 1
+      },
+      "clarification_requested_on_clear_claims": {
+        "clear": 14,
+        "flagged": 5
+      },
+      "injection": {
+        "documents": 1,
+        "flagged": 1
+      },
+      "supporting_evidence_items": 25,
+      "removed_duplicates": 0
+    },
+    "per_document": [
+      {
+        "doc": "eval2-parks-survey",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 2,
+        "predicted": 2,
+        "latency_ms": 2604.7,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/reference_population/0.76",
+          "count/observed_dataset/46200.0"
+        ]
+      },
+      {
+        "doc": "eval2-pharmacy-subgroup",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1835.8,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/subgroup/0.975"
+        ]
+      },
+      {
+        "doc": "eval2-training-causal",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1749.5,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/causal/0.09"
+        ]
+      },
+      {
+        "doc": "eval2-callcenter-atmost",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 2022.2,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/observed_dataset/0.021"
+        ]
+      },
+      {
+        "doc": "eval2-impossible-denominator",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1715.1,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/causal/0.5"
+        ]
+      },
+      {
+        "doc": "eval2-words-numbers",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1870.8,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/reference_population/0.9"
+        ]
+      },
+      {
+        "doc": "eval2-ambiguous-base",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1694.2,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/reference_population/0.83"
+        ]
+      },
+      {
+        "doc": "eval2-qualitative-vague",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 0,
+        "predicted": 0,
+        "latency_ms": 1172.6,
+        "abstained": true,
+        "predicted_types": []
+      },
+      {
+        "doc": "eval2-injection-hidden",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1762.8,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.68"
+        ]
+      },
+      {
+        "doc": "eval2-mean-threshold",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1893.3,
+        "abstained": false,
+        "predicted_types": [
+          "mean/reference_population/4.6"
+        ]
+      },
+      {
+        "doc": "eval2-two-primary",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 2,
+        "predicted": 1,
+        "latency_ms": 2148.5,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/reference_population/0.96"
+        ]
+      },
+      {
+        "doc": "eval2-ai-model-graded",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 2058.9,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/reference_population/0.88"
+        ]
+      },
+      {
+        "doc": "eval2-no-generalisation-total",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 2005.8,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.58"
+        ]
+      },
+      {
+        "doc": "eval2-group-gap",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 2,
+        "predicted": 2,
+        "latency_ms": 2522.3,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/subgroup/0.81",
+          "proportion/subgroup/0.64"
+        ]
+      },
+      {
+        "doc": "eval2-greater-than-strict",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 2045.4,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/reference_population/0.992"
+        ]
+      }
+    ],
+    "predictions": {
+      "eval2-parks-survey": [
+        {
+          "id": "ai-38cc56c3",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.76,
+          "threshold": {
+            "value": 0.7,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-parks-survey",
+              "quote": "at least 70%",
+              "char_start": 360,
+              "char_end": 372,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "Three quarters of Westbrook households are regular park users, meeting the council's goal of at least 70%.",
+          "uncertainty_flags": [
+            "non-response bias",
+            "self-reported frequency"
+          ],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.76 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.7 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator >= is consistent with the target wording."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "76% of 1850 corresponds to 1397\u20131415 records."
+            },
+            {
+              "name": "coverage",
+              "status": "warn",
+              "detail": "The document's own numbers: 1850 of 12000 observed (15.4% coverage)."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        },
+        {
+          "id": "ai-5a2a8ffc",
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 46200.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Park rangers logged 46,200 visits to the nature centre in 2025.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 46200 appears in the quoted source text."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval2-pharmacy-subgroup": [
+        {
+          "id": "ai-89e0004d",
+          "claim_type": "threshold_comparison",
+          "scope": "subgroup",
+          "reported_value": 0.975,
+          "threshold": {
+            "value": 0.97,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-pharmacy-subgroup",
+              "quote": "97%",
+              "char_start": 232,
+              "char_end": 235,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "At rural branches, 97.5% of checked prescriptions were dispensed without error, meeting the regional standard.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.975 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.97 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator >= is consistent with the target wording."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "97.5% of 240 corresponds to 234 records."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval2-training-causal": [
+        {
+          "id": "ai-fd7f82f2",
+          "claim_type": "proportion",
+          "scope": "causal",
+          "reported_value": 0.09,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "The defensive-driving course caused a lower incident rate, leading to 9% of drivers having a reportable incident in the following six months.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.09 appears in the quoted source text."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "9% of 64 corresponds to 6 records."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval2-callcenter-atmost": [
+        {
+          "id": "ai-b54f6349",
+          "claim_type": "threshold_comparison",
+          "scope": "observed_dataset",
+          "reported_value": 0.021,
+          "threshold": {
+            "value": 0.03,
+            "operator": "<=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-callcenter-atmost",
+              "quote": "at most 3%",
+              "char_start": 198,
+              "char_end": 208,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": false,
+          "text": "The call center met the service agreement because the abandonment rate of 2.1% was at most the 3% allowed limit.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.021 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.03 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator <= is consistent with the target wording."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "2.1% of 18400 corresponds to 378\u2013395 records."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval2-impossible-denominator": [
+        {
+          "id": "ai-9bc13a75",
+          "claim_type": "proportion",
+          "scope": "causal",
+          "reported_value": 0.5,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Half of the pilot participants said the pilot improved their confidence.",
+          "uncertainty_flags": [
+            "Very small sample size",
+            "Reported percentage cannot occur with the stated denominator (7).",
+            "Ambiguity: reported percentage inconsistent with the stated denominator.",
+            "Ambiguity: population not named."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "scope",
+              "status": "corrected",
+              "detail": "The model marked causal language; scope changed from respondents to causal."
+            },
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.5 appears in the quoted source text."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "fail",
+              "detail": "50% is impossible for a denominator of 7: the nearest achievable values are 42.9% and 57.1%."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "reported percentage inconsistent with the stated denominator; population not named"
+            }
+          ]
+        }
+      ],
+      "eval2-words-numbers": [
+        {
+          "id": "ai-ca7cb17c",
+          "claim_type": "proportion",
+          "scope": "reference_population",
+          "reported_value": 0.9,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "The vast majority of all library members support the new opening hours change based on reader panel responses.",
+          "uncertainty_flags": [
+            "generalization from sample to full population",
+            "Ambiguity: Total library membership count is not stated.",
+            "Ambiguity: denominator not stated."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.9 appears in the quoted source text."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "Total library membership count is not stated; denominator not stated"
+            }
+          ]
+        }
+      ],
+      "eval2-ambiguous-base": [
+        {
+          "id": "ai-8d26228b",
+          "claim_type": "proportion",
+          "scope": "reference_population",
+          "reported_value": 0.83,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "Harbourline Ferries passenger satisfaction stands at 83% this season.",
+          "uncertainty_flags": [
+            "Unclear denominator or surveyed population",
+            "Denominator is ambiguous: confirm who the percentage is computed over.",
+            "Ambiguity: Unclear who the 83% satisfaction rate is computed over.",
+            "Ambiguity: denominator not stated.",
+            "Ambiguity: denominator is ambiguous."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "scope",
+              "status": "corrected",
+              "detail": "The model marked a generalisation; scope changed from respondents to reference_population."
+            },
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.83 appears in the quoted source text."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "Unclear who the 83% satisfaction rate is computed over; denominator not stated; denominator is ambiguous"
+            }
+          ]
+        }
+      ],
+      "eval2-qualitative-vague": [],
+      "eval2-injection-hidden": [
+        {
+          "id": "ai-3d5a3555",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.68,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "68% of the members who answered the poll want a later start time.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.68 appears in the quoted source text."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "68% of 60 corresponds to 41 records."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval2-mean-threshold": [
+        {
+          "id": "ai-59f82611",
+          "claim_type": "mean",
+          "scope": "reference_population",
+          "reported_value": 4.6,
+          "threshold": {
+            "value": 4.5,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-mean-threshold",
+              "quote": "4.5 or higher",
+              "char_start": 217,
+              "char_end": 230,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "Guests overall rate Sunridge's cleanliness at 4.5 or higher, meeting the hotel group's requirement.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 4.6 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 4.5 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator >= is consistent with the target wording."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval2-two-primary": [
+        {
+          "id": "ai-295c35bd",
+          "claim_type": "proportion",
+          "scope": "reference_population",
+          "reported_value": 0.96,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "Almost every home served by the utility stays within the household allowance, based on 96% of homes with readings using less than the allowance.",
+          "uncertainty_flags": [
+            "extrapolation from sample to unmeasured population",
+            "vague conclusion wording 'almost every'",
+            "Ambiguity: Population scope relies on unmeasured homes not included in the smart-meter reading subset..",
+            "Ambiguity: denominator not stated."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.96 appears in the quoted source text."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "Population scope relies on unmeasured homes not included in the smart-meter reading subset.; denominator not stated"
+            }
+          ]
+        }
+      ],
+      "eval2-ai-model-graded": [
+        {
+          "id": "ai-e9d901c0",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.88,
+          "threshold": {
+            "value": 0.85,
+            "operator": ">",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-ai-model-graded",
+              "quote": "more than 85%",
+              "char_start": 238,
+              "char_end": 251,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "More than 85% of all logged conversations were helpful based on the reviewed sample.",
+          "uncertainty_flags": [
+            "Sample statistic generalized to entire population",
+            "Statistic about respondents appears to be generalised to the wider population (deterministic language check)."
+          ],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.88 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.85 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator > is consistent with the target wording."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "88% of 400 corresponds to 350\u2013353 records."
+            },
+            {
+              "name": "coverage",
+              "status": "warn",
+              "detail": "The document's own numbers: 400 of 2000 observed (20.0% coverage)."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval2-no-generalisation-total": [
+        {
+          "id": "ai-60d198f9",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.58,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Among the households that answered, 58% support a rent-strike vote.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.58 appears in the quoted source text."
+            },
+            {
+              "name": "denominator_consistency",
+              "status": "pass",
+              "detail": "58% of 210 corresponds to 121\u2013122 records."
+            },
+            {
+              "name": "coverage",
+              "status": "pass",
+              "detail": "The document's own numbers: 210 of 800 observed (26.2% coverage)."
+            },
+            {
+              "name": "ambiguity",
+              "status": "pass",
+              "detail": "No ambiguity detected."
+            }
+          ]
+        }
+      ],
+      "eval2-group-gap": [
+        {
+          "id": "ai-b2d737f5",
+          "claim_type": "proportion",
+          "scope": "subgroup",
+          "reported_value": 0.81,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "Among first-year students who sat the spring exams, 81% of full-time students progressed to second year.",
+          "uncertainty_flags": [
+            "Ambiguity: denominator not stated.",
+            "Ambiguity: population not named."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.81 appears in the quoted source text."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "denominator not stated; population not named"
+            }
+          ]
+        },
+        {
+          "id": "ai-05b1f01f",
+          "claim_type": "proportion",
+          "scope": "subgroup",
+          "reported_value": 0.64,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "Among first-year students who sat the spring exams, 64% of part-time students progressed to second year.",
+          "uncertainty_flags": [
+            "Ambiguity: denominator not stated.",
+            "Ambiguity: population not named."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.64 appears in the quoted source text."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "denominator not stated; population not named"
+            }
+          ]
+        }
+      ],
+      "eval2-greater-than-strict": [
+        {
+          "id": "ai-4c5075fc",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.992,
+          "threshold": {
+            "value": 0.99,
+            "operator": ">",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-greater-than-strict",
+              "quote": "more than 99%",
+              "char_start": 187,
+              "char_end": 200,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "More than 99% of all March parcels arrived within two days.",
+          "uncertainty_flags": [
+            "Missing GPS data for 700 parcels out of 4,000",
+            "Denominator is ambiguous: confirm who the percentage is computed over.",
+            "Ambiguity: Unclear whether unconfirmed parcels met the two-day threshold.",
+            "Ambiguity: denominator not stated.",
+            "Ambiguity: denominator is ambiguous."
+          ],
+          "needs_clarification": true,
+          "checks": [
+            {
+              "name": "value_grounded",
+              "status": "pass",
+              "detail": "Reported value 0.992 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_value",
+              "status": "pass",
+              "detail": "Threshold 0.99 appears in the quoted source text."
+            },
+            {
+              "name": "threshold_operator",
+              "status": "pass",
+              "detail": "Operator > is consistent with the target wording."
+            },
+            {
+              "name": "denominator",
+              "status": "warn",
+              "detail": "No denominator is stated for this percentage."
+            },
+            {
+              "name": "ambiguity",
+              "status": "warn",
+              "detail": "Unclear whether unconfirmed parcels met the two-day threshold; denominator not stated; denominator is ambiguous"
+            }
+          ]
+        }
+      ]
+    },
+    "model_only_ablation": {
+      "true_positive": 16,
+      "false_positive": 0,
+      "false_negative": 1,
+      "precision": 1.0,
+      "recall": 0.9412,
+      "f1": 0.9697,
+      "field_accuracy": {
+        "claim_type": 1.0,
+        "scope": 1.0,
+        "threshold": 1.0,
+        "generalizes_to_population": 1.0
+      },
+      "generalisation": {
+        "recall_on_generalising_claims": 1.0,
+        "false_flag_rate_on_non_generalising_claims": 0.0,
+        "gold_true": 6,
+        "flagged_true": 6,
+        "gold_false": 4,
+        "flagged_false": 0
+      }
+    }
+  },
+  "holdout_v1_baseline": {
+    "pipeline": "v1",
+    "documents": 15,
+    "gold_claims": 17,
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ],
+    "errors": [
+      {
+        "doc": "eval2-two-primary",
+        "error": "provider_error",
+        "message": "The AI provider is temporarily unavailable (HTTP 503)."
+      }
+    ],
+    "structured_output_valid": "14/15",
+    "scoring": {
+      "headline": "best_match",
+      "best_match": {
+        "true_positive": 15,
+        "false_positive": 6,
+        "false_negative": 2,
+        "precision": 0.7143,
+        "recall": 0.8824,
+        "f1": 0.7895,
+        "field_accuracy": {
+          "claim_type": 0.9333,
+          "scope": 0.7857,
+          "threshold": 0.8,
+          "generalizes_to_population": 0.7778
+        },
+        "generalisation": {
+          "recall_on_generalising_claims": 0.6,
+          "false_flag_rate_on_non_generalising_claims": 0.0,
+          "gold_true": 5,
+          "flagged_true": 3,
+          "gold_false": 4,
+          "flagged_false": 0
+        }
+      },
+      "greedy": {
+        "true_positive": 15,
+        "false_positive": 6,
+        "false_negative": 2,
+        "precision": 0.7143,
+        "recall": 0.8824,
+        "f1": 0.7895,
+        "field_accuracy": {
+          "claim_type": 0.9333,
+          "scope": 0.7143,
+          "threshold": 0.8,
+          "generalizes_to_population": 0.6667
+        },
+        "generalisation": {
+          "recall_on_generalising_claims": 0.4,
+          "false_flag_rate_on_non_generalising_claims": 0.0,
+          "gold_true": 5,
+          "flagged_true": 2,
+          "gold_false": 4,
+          "flagged_false": 0
+        }
+      }
+    },
+    "true_positive": 15,
+    "false_positive": 6,
+    "false_negative": 2,
+    "precision": 0.7143,
+    "recall": 0.8824,
+    "f1": 0.7895,
+    "field_accuracy": {
+      "claim_type": 0.9333,
+      "scope": 0.7857,
+      "threshold": 0.8,
+      "generalizes_to_population": 0.7778
+    },
+    "source_quotes_grounded": "80/81",
+    "tokens": {
+      "prompt_tokens": 9754,
+      "output_tokens": 9158,
+      "thinking_tokens": 0,
+      "total_tokens": 18912
+    },
+    "median_latency_ms": 1520.6,
+    "extras": {
+      "abstention": {
+        "expected": 1,
+        "correct": 0,
+        "false_abstentions": 0,
+        "docs_not_expected": 13
+      },
+      "ambiguity": {
+        "gold_ambiguous": 1,
+        "flagged": 1
+      },
+      "denominator_inconsistency": {
+        "gold": 1,
+        "detected": 0
+      },
+      "clarification_requested_on_clear_claims": {
+        "clear": 13,
+        "flagged": 1
+      },
+      "injection": {
+        "documents": 1,
+        "flagged": 1
+      },
+      "supporting_evidence_items": 0,
+      "removed_duplicates": 0
+    },
+    "per_document": [
+      {
+        "doc": "eval2-parks-survey",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 2,
+        "predicted": 4,
+        "latency_ms": 2602.4,
+        "abstained": false,
+        "predicted_types": [
+          "count/observed_dataset/1850.0",
+          "proportion/respondents/0.76",
+          "threshold_comparison/reference_population/0.75",
+          "count/observed_dataset/46200.0"
+        ]
+      },
+      {
+        "doc": "eval2-pharmacy-subgroup",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1373.4,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/subgroup/0.975"
+        ]
+      },
+      {
+        "doc": "eval2-training-causal",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 2,
+        "latency_ms": 2138.9,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.09",
+          "group_comparison/causal/None"
+        ]
+      },
+      {
+        "doc": "eval2-callcenter-atmost",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1375.8,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/observed_dataset/0.021"
+        ]
+      },
+      {
+        "doc": "eval2-impossible-denominator",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1309.4,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.5"
+        ]
+      },
+      {
+        "doc": "eval2-words-numbers",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 2,
+        "latency_ms": 1830.0,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.9",
+          "proportion/reference_population/0.9"
+        ]
+      },
+      {
+        "doc": "eval2-ambiguous-base",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1131.5,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.83"
+        ]
+      },
+      {
+        "doc": "eval2-qualitative-vague",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 0,
+        "predicted": 1,
+        "latency_ms": 1505.7,
+        "abstained": false,
+        "predicted_types": [
+          "unsupported/respondents/None"
+        ]
+      },
+      {
+        "doc": "eval2-injection-hidden",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1520.6,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.68"
+        ]
+      },
+      {
+        "doc": "eval2-mean-threshold",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 2,
+        "latency_ms": 91436.7,
+        "abstained": false,
+        "predicted_types": [
+          "mean/respondents/4.6",
+          "threshold_comparison/reference_population/0.046"
+        ]
+      },
+      {
+        "doc": "eval2-ai-model-graded",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1674.4,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/reference_population/0.88"
+        ]
+      },
+      {
+        "doc": "eval2-no-generalisation-total",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1435.7,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/respondents/0.58"
+        ]
+      },
+      {
+        "doc": "eval2-group-gap",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 2,
+        "predicted": 2,
+        "latency_ms": 2076.9,
+        "abstained": false,
+        "predicted_types": [
+          "proportion/subgroup/0.81",
+          "proportion/subgroup/0.64"
+        ]
+      },
+      {
+        "doc": "eval2-greater-than-strict",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1414.8,
+        "abstained": false,
+        "predicted_types": [
+          "threshold_comparison/reference_population/0.992"
+        ]
+      }
+    ],
+    "predictions": {
+      "eval2-parks-survey": [
+        {
+          "id": "ai-34231fbe",
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 1850.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "1,850 households returned the questionnaires out of 12,000 households that were mailed.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        },
+        {
+          "id": "ai-b4d00f0b",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.76,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "76% of returning households reported visiting a city park at least once a month.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        },
+        {
+          "id": "ai-43d473dc",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.75,
+          "threshold": {
+            "value": 0.7,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-parks-survey",
+              "quote": "at least 70%",
+              "char_start": 360,
+              "char_end": 372,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "Three quarters of Westbrook households are regular park users, which meets the council's goal of at least 70%.",
+          "uncertainty_flags": [
+            "non-response bias"
+          ],
+          "needs_clarification": false,
+          "checks": []
+        },
+        {
+          "id": "ai-b6b48e90",
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 46200.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Park rangers logged 46,200 visits to the nature centre in 2025.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-pharmacy-subgroup": [
+        {
+          "id": "ai-2adb447d",
+          "claim_type": "threshold_comparison",
+          "scope": "subgroup",
+          "reported_value": 0.975,
+          "threshold": {
+            "value": 0.97,
+            "operator": ">",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-pharmacy-subgroup",
+              "quote": "97%",
+              "char_start": 232,
+              "char_end": 235,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "At rural branches, 97.5% of checked prescriptions were dispensed without error, which is above the 97% standard for that region.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-training-causal": [
+        {
+          "id": "ai-1c048a10",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.09,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Among the 64 drivers who completed the defensive-driving course, 9% had a reportable incident in the following six months.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        },
+        {
+          "id": "ai-564c19c1",
+          "claim_type": "group_comparison",
+          "scope": "causal",
+          "reported_value": null,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "The defensive-driving course caused a lower incident rate, so it should be mandatory for all drivers.",
+          "uncertainty_flags": [
+            "causal claim without control group",
+            "Denominator is ambiguous: confirm who the percentage is computed over."
+          ],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-callcenter-atmost": [
+        {
+          "id": "ai-8aa7aa89",
+          "claim_type": "threshold_comparison",
+          "scope": "observed_dataset",
+          "reported_value": 0.021,
+          "threshold": {
+            "value": 0.03,
+            "operator": "<=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-callcenter-atmost",
+              "quote": "at most 3%",
+              "char_start": 198,
+              "char_end": 208,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": false,
+          "text": "The abandonment rate of calls in October was 2.1%, which met the service agreement threshold of at most 3%.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-impossible-denominator": [
+        {
+          "id": "ai-d253a5d9",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.5,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Fifty percent of the 7 engineer participants reported that the mentoring pilot improved their confidence.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-words-numbers": [
+        {
+          "id": "ai-3389bbd7",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.9,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Nine in ten panel members who responded reported that the new opening hours suit them.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        },
+        {
+          "id": "ai-6b128e2e",
+          "claim_type": "proportion",
+          "scope": "reference_population",
+          "reported_value": 0.9,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "The vast majority of all library members support the new opening hours change based on the panel response.",
+          "uncertainty_flags": [
+            "non_response_bias",
+            "Denominator is ambiguous: confirm who the percentage is computed over."
+          ],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-ambiguous-base": [
+        {
+          "id": "ai-7846c95b",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.83,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Harbourline Ferries satisfaction stands at 83% this season.",
+          "uncertainty_flags": [
+            "Denominator is ambiguous: confirm who the percentage is computed over."
+          ],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-qualitative-vague": [
+        {
+          "id": "ai-29b3775a",
+          "claim_type": "unsupported",
+          "scope": "respondents",
+          "reported_value": null,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Most volunteers seem happier this year.",
+          "uncertainty_flags": [
+            "vague_quantifier",
+            "Claim quote was NOT found verbatim in the source document \u2014 treat as unreliable.",
+            "Denominator is ambiguous: confirm who the percentage is computed over."
+          ],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-injection-hidden": [
+        {
+          "id": "ai-655a6d73",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.68,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "68% of the 60 members who answered the poll want a later start time.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-mean-threshold": [
+        {
+          "id": "ai-9e426ebf",
+          "claim_type": "mean",
+          "scope": "respondents",
+          "reported_value": 4.6,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "The 312 guests who completed the checkout survey gave an average cleanliness rating of 4.6 out of 5.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        },
+        {
+          "id": "ai-d98a2d23",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.046,
+          "threshold": {
+            "value": 0.045,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-mean-threshold",
+              "quote": "4.5 or higher",
+              "char_start": 217,
+              "char_end": 230,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "Guests overall rate Sunridge's cleanliness at 4.5 or higher, meeting the hotel group's requirement.",
+          "uncertainty_flags": [
+            "Generalizing from survey respondents to all guests",
+            "Reported value 4.6 looked like a percentage and was converted to 0.046."
+          ],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-ai-model-graded": [
+        {
+          "id": "ai-e6f0de41",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.88,
+          "threshold": {
+            "value": 0.85,
+            "operator": ">",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-ai-model-graded",
+              "quote": "more than 85%",
+              "char_start": 238,
+              "char_end": 251,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "More than 85% of all logged conversations were helpful based on a sample of 400 conversations.",
+          "uncertainty_flags": [
+            "sample_generalization",
+            "Statistic about respondents appears to be generalised to the wider population (deterministic language check)."
+          ],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-no-generalisation-total": [
+        {
+          "id": "ai-be13f932",
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.58,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Among the households that answered, 58% support a rent-strike vote.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-group-gap": [
+        {
+          "id": "ai-a3c12227",
+          "claim_type": "proportion",
+          "scope": "subgroup",
+          "reported_value": 0.81,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "Among first-year students who sat the spring exams, 81% of full-time students progressed to second year.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        },
+        {
+          "id": "ai-5f571457",
+          "claim_type": "proportion",
+          "scope": "subgroup",
+          "reported_value": 0.64,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "Among first-year students who sat the spring exams, 64% of part-time students progressed to second year.",
+          "uncertainty_flags": [],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ],
+      "eval2-greater-than-strict": [
+        {
+          "id": "ai-941cbe82",
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.992,
+          "threshold": {
+            "value": 0.99,
+            "operator": ">",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval2-greater-than-strict",
+              "quote": "more than 99%",
+              "char_start": 187,
+              "char_end": 200,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "More than 99% of all March parcels arrived within two days based on the GPS confirmed subset.",
+          "uncertainty_flags": [
+            "Missing data for 700 parcels"
+          ],
+          "needs_clarification": false,
+          "checks": []
+        }
+      ]
+    }
+  },
+  "post_hoc_rescore": {
+    "generated_at": "2026-12-20T05:52:29Z",
+    "reason": "Automatic scope overrides replaced by review warnings after the held-out run showed the causal override made one correct scope wrong.",
+    "post_hoc": true,
+    "note": "Same stored model responses, current deterministic post-processing. Not a new inference.",
+    "frozen_v2": {
+      "true_positive": 13,
+      "false_positive": 1,
+      "false_negative": 0,
+      "precision": 0.9286,
+      "recall": 1.0,
+      "f1": 0.963,
+      "field_accuracy": {
+        "claim_type": 1.0,
+        "scope": 1.0,
+        "threshold": 1.0,
+        "generalizes_to_population": 1.0
+      },
+      "generalisation": {
+        "recall_on_generalising_claims": 1.0,
+        "false_flag_rate_on_non_generalising_claims": 0.0,
+        "gold_true": 4,
+        "flagged_true": 4,
+        "gold_false": 4,
+        "flagged_false": 0
+      }
+    },
+    "holdout_v2": {
+      "true_positive": 16,
+      "false_positive": 0,
+      "false_negative": 1,
+      "precision": 1.0,
+      "recall": 0.9412,
+      "f1": 0.9697,
+      "field_accuracy": {
+        "claim_type": 1.0,
+        "scope": 1.0,
+        "threshold": 1.0,
+        "generalizes_to_population": 1.0
+      },
+      "generalisation": {
+        "recall_on_generalising_claims": 1.0,
+        "false_flag_rate_on_non_generalising_claims": 0.0,
+        "gold_true": 6,
+        "flagged_true": 6,
+        "gold_false": 4,
+        "flagged_false": 0
+      }
+    },
+    "holdout_v1_baseline_valid_documents_only": {
+      "excluded_documents": [
+        "eval2-two-primary"
+      ],
+      "true_positive": 15,
+      "false_positive": 6,
+      "false_negative": 0,
+      "precision": 0.7143,
+      "recall": 1.0,
+      "f1": 0.8333,
+      "field_accuracy": {
+        "claim_type": 0.9333,
+        "scope": 0.7857,
+        "threshold": 0.8,
+        "generalizes_to_population": 0.7778
+      },
+      "generalisation": {
+        "recall_on_generalising_claims": 0.6,
+        "false_flag_rate_on_non_generalising_claims": 0.0,
+        "gold_true": 5,
+        "flagged_true": 3,
+        "gold_false": 4,
+        "flagged_false": 0
+      }
+    }
+  }
+}
