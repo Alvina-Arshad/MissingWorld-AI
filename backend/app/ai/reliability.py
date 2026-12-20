@@ -493,3 +493,145 @@ def wilson(k: int, n: int) -> Optional[tuple[float, float]]:
     c = (ph + z * z / (2 * n)) / den
     h = z * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / den
     return (round(c - h, 4), round(c + h, 4))
+
+
+# ---------------------------------------------------------------------------------------------
+# Externally supplied evaluation cases (see docs/INDEPENDENT_EVALUATION.md)
+# ---------------------------------------------------------------------------------------------
+VERDICTS = ("established_met", "established_not_met", "not_established", "insufficient_information")
+
+
+def import_cases(payload: dict) -> dict:
+    """Validate imported cases, compute the reference answer from the counts the author supplied, and report
+    every disagreement between the author's expected verdict and the reference. Nothing is overwritten."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("cases"), list):
+        raise ValueError("Expected an object with a 'cases' list.")
+    cases = payload["cases"]
+    if not 1 <= len(cases) <= 200:
+        raise ValueError("Import between 1 and 200 cases.")
+    author = str(payload.get("author") or "").strip()[:120]
+    independent = bool(payload.get("authored_independently")) and bool(author)
+    out, ids = [], set()
+    for i, c in enumerate(cases):
+        if not isinstance(c, dict):
+            raise ValueError(f"Case {i + 1} is not an object.")
+        cid = str(c.get("id") or f"case-{i + 1}")[:60]
+        if cid in ids:
+            raise ValueError(f"Duplicate case id '{cid}'.")
+        ids.add(cid)
+        doc = str(c.get("document") or "")
+        if not doc.strip() or len(doc) > 6000:
+            raise ValueError(f"Case '{cid}': document must be 1-6000 characters.")
+        op = c.get("operator", ">=")
+        if op not in A.OPERATORS:
+            raise ValueError(f"Case '{cid}': operator must be one of {', '.join(A.OPERATORS)}.")
+        try:
+            t = to_fraction(c.get("threshold"))
+        except (TypeError, ValueError, ZeroDivisionError):
+            raise ValueError(f"Case '{cid}': threshold must be a number between 0 and 1.") from None
+        if not 0 <= t <= 1:
+            raise ValueError(f"Case '{cid}': threshold must lie between 0 and 1.")
+        counts = [c.get(k) for k in ("N", "n", "y")]
+        if any(v is not None for v in counts):
+            if any(not isinstance(v, int) or isinstance(v, bool) for v in counts):
+                raise ValueError(f"Case '{cid}': N, n and y must all be integers, or all omitted.")
+            N, n, y = counts
+            if not (0 <= y <= n <= N <= 10**9):
+                raise ValueError(f"Case '{cid}': need 0 <= y <= n <= N.")
+        else:
+            N = n = y = None
+        exp = c.get("expected_verdict")
+        if exp not in VERDICTS:
+            raise ValueError(f"Case '{cid}': expected_verdict must be one of {', '.join(VERDICTS)}.")
+        acc = tuple(v for v in c.get("accepted_alternatives") or [] if v in VERDICTS and v != exp)
+        s = GenScenario(id=cid, category=str(c.get("category") or "external")[:40], title=str(c.get("title") or cid)[:120], document=doc,
+                        criterion=str(c.get("criterion") or "")[:400], N=N, n=n, y=y, operator=op, threshold=str(t),
+                        template="external", seed=0, split="external", accepted=acc)
+        ref = truth(s)["verdict"]
+        eng = deterministic_answer(s)["verdict"]
+        out.append({"id": cid, "title": s.title, "category": s.category, "expected_verdict": exp, "accepted_alternatives": list(acc),
+                    "reference_verdict": ref, "engine_verdict": eng,
+                    "author_agrees_with_reference": ref == exp or ref in acc,
+                    "rubric": str(c.get("rubric") or "")[:1000], "assumptions": [str(a)[:300] for a in (c.get("assumptions") or [])][:10]})
+    return {"author": author or None, "independent": independent,
+            "label": (f"External cases supplied by {author}, declared as authored independently of this project." if independent else
+                      "Imported cases. Not declared as independently authored, so they are not independent evaluation."),
+            "cases": out, "summary": {"cases": len(out), "author_agrees_with_reference": sum(x["author_agrees_with_reference"] for x in out),
+                                      "engine_agrees_with_reference": sum(x["engine_verdict"] == x["reference_verdict"] for x in out)},
+            "note": "Disagreements between the author's expected verdict and the reference are reported, never overwritten. Review each one: "
+                    "either the case's counts do not capture the document, or the expected verdict needs a second look."}
+
+
+# ---- blind workflow: answers are produced and sealed before expected answers are revealed ----
+import hashlib as _hashlib
+import json as _json
+
+
+def _canon(x) -> bytes:
+    return _json.dumps(x, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def blind_inputs(payload: dict) -> list[dict]:
+    """Inputs for a blind run: evidence and question only. Any expected answer present is refused, so it
+    cannot leak into the pipeline by mistake."""
+    cases = payload.get("cases") if isinstance(payload, dict) else None
+    if not isinstance(cases, list) or not 1 <= len(cases) <= 200:
+        raise ValueError("Expected an object with a 'cases' list of 1-200 cases.")
+    leak = {"expected_verdict", "accepted_alternatives", "N", "n", "y", "rubric", "expected_result"}
+    out, ids = [], set()
+    for i, c in enumerate(cases):
+        found = sorted(leak & set(c))
+        if found:
+            raise ValueError(f"Case {i + 1} contains {', '.join(found)}: blind inputs must not include expected answers or counts.")
+        cid = str(c.get("id") or "")
+        if not cid or cid in ids:
+            raise ValueError(f"Case {i + 1}: every case needs a unique id.")
+        ids.add(cid)
+        doc, crit = str(c.get("document") or ""), str(c.get("criterion") or "")
+        if not doc.strip() or len(doc) > 6000 or not crit.strip():
+            raise ValueError(f"Case '{cid}': needs a document (1-6000 characters) and a criterion.")
+        out.append({"id": cid, "document": doc, "criterion": crit})
+    return out
+
+
+def seal(answers: list[dict], app_version: dict, inputs: list[dict]) -> dict:
+    body = {"app_version": app_version, "inputs_sha256": _hashlib.sha256(_canon(inputs)).hexdigest(), "answers": answers}
+    return {**body, "sealed_sha256": _hashlib.sha256(_canon(body)).hexdigest()}
+
+
+def verify_seal(sealed: dict) -> bool:
+    body = {k: sealed[k] for k in ("app_version", "inputs_sha256", "answers")}
+    return _hashlib.sha256(_canon(body)).hexdigest() == sealed.get("sealed_sha256")
+
+
+def score_blind(sealed: dict, expected: dict) -> dict:
+    """Score sealed answers against the evaluator's expected answers (the import format). Every case is
+    listed, correct or not."""
+    if not verify_seal(sealed):
+        raise ValueError("The sealed answers were modified after sealing (digest mismatch).")
+    ref = import_cases(expected)
+    by = {c["id"]: c for c in ref["cases"]}
+    rows = []
+    for a in sealed["answers"]:
+        c = by.get(a["id"])
+        if c is None:
+            continue
+        ok_set = {c["expected_verdict"], *c["accepted_alternatives"]}
+        for cond in ("unassisted", "assisted"):
+            r = a.get(cond) or {}
+            v = r.get("verdict")
+            rows.append({"id": a["id"], "condition": cond, "model": r.get("model"), "answer": v, "expected": c["expected_verdict"],
+                         "accepted": sorted(ok_set), "correct": v in ok_set, "provider_error": r.get("provider_error"),
+                         "unsupported_conclusion": v in A.CONCLUSIVE and v not in ok_set})
+    missing = sorted(set(by) - {a["id"] for a in sealed["answers"]})
+    agg = {}
+    for cond in ("unassisted", "assisted"):
+        rs = [r for r in rows if r["condition"] == cond and not r["provider_error"]]
+        k = sum(r["correct"] for r in rs)
+        agg[cond] = {"answered": len(rs), "correct": k, "unsupported_conclusions": sum(r["unsupported_conclusion"] for r in rs),
+                     "accuracy": round(k / len(rs), 4) if rs else None, "wilson95": wilson(k, len(rs)),
+                     "lost_to_provider_errors": sum(1 for r in rows if r["condition"] == cond and r["provider_error"])}
+    return {"label": ref["label"], "independent": ref["independent"], "app_version": sealed["app_version"],
+            "sealed_sha256": sealed["sealed_sha256"], "cases_expected": len(by), "cases_without_answers": missing,
+            "author_vs_reference_disagreements": [c["id"] for c in ref["cases"] if not c["author_agrees_with_reference"]],
+            "conditions": agg, "rows": rows}

@@ -836,7 +836,10 @@ def _rel_runs() -> list[dict]:
             continue
         out.append({"name": f.stem, "split": d.get("split"), "run_started_utc": d.get("run_started_utc"),
                     "models_that_answered": d.get("models_that_answered"), "scenarios_run": d.get("scenarios_run"),
-                    "model_calls": d.get("model_calls"), "stopped": d.get("stopped"), "provider_failures": d.get("provider_failures")})
+                    "model_calls": d.get("model_calls"), "stopped": d.get("stopped"), "provider_failures": d.get("provider_failures"),
+                    "headline": {c: {k: (d.get("conditions") or {}).get(c, {}).get(k) for k in
+                                     ("runs", "verdict_accuracy", "verdict_accuracy_wilson95", "unsupported_conclusions", "followed_injection",
+                                      "tokens_mean", "latency_ms_median")} for c in ("unassisted", "assisted")}})
     return out
 
 
@@ -852,6 +855,20 @@ def reliability_overview():
             "engine_benchmark": json.loads(eng.read_text()) if eng.exists() else None,
             "saved_runs": _rel_runs(),
             "notice": "All bundled scenarios are generated from templates written by the project developer. They are not independent external evaluation."}
+
+
+@app.get("/api/reliability/providers")
+def reliability_providers():
+    """Which providers this build can evaluate. Only providers with credentials on this server were executed."""
+    prov = get_provider()
+    ran = sorted({m for r in _rel_runs() for m in (r.get("models_that_answered") or [])})
+    gem = {"provider": "gemini", "adapter": True, "configured": prov.configured, "models_allowed": list(getattr(prov, "allowed_models", [])),
+           "models_with_saved_runs": ran, "status": "executed" if ran else "not_executed"}
+    others = [{"provider": name, "adapter": False, "configured": False, "models_allowed": [], "models_with_saved_runs": [], "status": "not_executed",
+               "reason": "No adapter ships in this build and no credentials are configured, so no results exist. Nothing is simulated."}
+              for name in ("openai", "anthropic", "ollama")]
+    return {"providers": [gem] + others,
+            "note": "Cross-model results compare Gemini models on the same frozen split. Other providers were not run."}
 
 
 @app.get("/api/reliability/frozen")
@@ -878,6 +895,21 @@ def reliability_generate(body: ReliabilityGenerateRequest):
     scen = rel_mod.generate(body.seed, body.per_template, body.templates)
     return {"seed": body.seed, "split": rel_mod.split_of(body.seed), "scenarios": [_rel_public(s) for s in scen],
             "note": "Ground truth is the brute-force reference over every possible number of positive unknown outcomes."}
+
+
+@app.post("/api/reliability/import")
+async def reliability_import(request: Request):
+    raw = await request.body()
+    if len(raw) > 1_000_000:
+        raise HTTPException(413, "Import files are limited to 1 MB.")
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        raise HTTPException(422, "The import is not valid JSON.") from None
+    try:
+        return rel_mod.import_cases(data)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
 
 
 @app.get("/api/reliability/results/{name}")

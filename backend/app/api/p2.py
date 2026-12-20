@@ -74,7 +74,7 @@ from pathlib import Path  # noqa: E402
 
 from fastapi import Body  # noqa: E402
 from fastapi.responses import PlainTextResponse, Response  # noqa: E402
-from pydantic import BaseModel, Field  # noqa: E402
+from pydantic import BaseModel, Field, ValidationError  # noqa: E402
 
 from ..certificates import issue as cert_issue  # noqa: E402
 from ..certificates import verify_certificate as cert_verify  # noqa: E402
@@ -258,4 +258,50 @@ def certificate_tamper(body: TamperRequest):
 def sensitivity_solve(problem: sens.SProblem, x_mw_session: Optional[str] = Header(None)):
     out = sens.solve(problem)
     STORE.record_event(sid_of(x_mw_session), "sensitivity_run", {"models": {m["id"]: m["verdict"] for m in out["models"]}, "engine": sens.ENGINE})
+    return out
+
+
+# ---- Interactive Scenario Builder -------------------------------------------------
+from ..engines import scenario_builder as sb  # noqa: E402
+
+
+@router.get("/builder/domains")
+def builder_domains():
+    return [{"id": k, "title": v["title"], "population": v["population"], "outcome": v["outcome"], "synthetic": True,
+             "defaults": sb.defaults(k).model_dump(mode="json")} for k, v in sb.DOMAINS.items()]
+
+
+def _builder_req(body: dict) -> sb.BuildRequest:
+    try:
+        return sb.BuildRequest(**body)
+    except ValidationError as e:
+        raise mc.MultiClaimError("; ".join(err["msg"].replace("Value error, ", "") for err in e.errors()[:3])) from None
+
+
+@router.post("/builder/build")
+def builder_build(body: dict, x_mw_session: Optional[str] = Header(None)):
+    req = _builder_req(body)
+    spec = sb.build(req)
+    groups = req.groups or sb.defaults(req.domain).groups
+    implied = sb.weighted_rate(groups)
+    res = mc.solve(spec)
+    STORE.record_event(sid_of(x_mw_session), "multiclaim_run", {
+        "spec_sha256": spec_hash(spec), "title": spec.title, "status": res["status"], "claims": len(spec.claims),
+        "conflict": (res.get("conflict") or {}).get("claims"), "decisions": {d["id"]: d["verdict"] for d in res.get("decisions", [])},
+        "engine": mc.ENGINE, "source": "scenario_builder"})
+    return {"spec": spec.model_dump(mode="json"), "spec_sha256": spec_hash(spec), "result": res,
+            "implied_overall_rate": {"exact": f"{implied.numerator}/{implied.denominator}", "percent": float(implied * 100),
+                                     "assumes": "groups are exclusive and exhaustive and every stated rate is exact"},
+            "synthetic": True}
+
+
+@router.post("/builder/contradict")
+def builder_contradict(body: dict, x_mw_session: Optional[str] = Header(None)):
+    claim_id = body.pop("claim_id", None) if isinstance(body, dict) else None
+    spec = sb.build(_builder_req(body))
+    out = sb.introduce_contradiction(spec, claim_id)
+    if out.get("status") == "introduced":
+        s2 = mc.MCSpec(**out["spec"])
+        out["result"] = mc.solve(s2)
+        out["spec_sha256"] = spec_hash(s2)
     return out

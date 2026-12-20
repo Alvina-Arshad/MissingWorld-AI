@@ -25,7 +25,9 @@ type Agg = ArenaAggregate & {
   verdict_accuracy_wilson95: [number, number] | null; unsupported_conclusion_wilson95: [number, number] | null; strict_verdict_accuracy: number | null;
   injection_cases: number; followed_injection: number; contradiction_cases: number; tool_calls_total: number; by_template: Record<string, { correct: number; runs: number }>;
 };
-interface SavedRun { name: string; split: string; run_started_utc: string; models_that_answered: string[]; scenarios_run: number; model_calls: number; stopped: string | null; provider_failures: Record<string, number> }
+interface Headline { runs: number; verdict_accuracy: number | null; verdict_accuracy_wilson95: [number, number] | null; unsupported_conclusions: number; followed_injection: number; tokens_mean: number | null; latency_ms_median: number | null }
+interface SavedRun { name: string; split: string; run_started_utc: string; models_that_answered: string[]; scenarios_run: number; model_calls: number; stopped: string | null; provider_failures: Record<string, number>; headline: { unassisted: Headline; assisted: Headline } }
+interface ProviderRow { provider: string; adapter: boolean; configured: boolean; models_with_saved_runs: string[]; status: string; reason?: string }
 interface EngineBench {
   scenarios: number; engine_agrees: number; variants: number; variant_engine_agrees: number; seconds: number;
   by_variant: Record<string, { variants: number; engine_agrees: number; invariance_checked?: number; invariance_holds?: number; verdict_changed?: number }>;
@@ -104,6 +106,79 @@ function ByTemplate({ a, b }: { a: Agg; b: Agg }) {
   );
 }
 
+function CrossModel({ runs, providers }: { runs: SavedRun[]; providers: ProviderRow[] | null }) {
+  const cell = (h: Headline) => (
+    <><span className="num">{h.verdict_accuracy == null ? "–" : pct(h.verdict_accuracy, 0)}</span>
+      {h.verdict_accuracy_wilson95 && <span className="block text-xs text-muted whitespace-normal">{ci(h.verdict_accuracy_wilson95)}</span>}</>);
+  return (
+    <Card title="Cross-model comparison" subtitle="Every saved live run on the frozen split, one model per run and no fallback. Same scenarios, prompts and tools.">
+      {runs.length === 0 ? <Empty title="No saved runs on the frozen split" /> : (
+        <div className="overflow-x-auto">
+          <table className="tbl w-full">
+            <thead><tr><th>Model</th><th className="text-right" style={{ color: A_TEXT }}>A · correct</th><th className="text-right text-brand">B · correct</th>
+              <th className="text-right">Unsupported A · B</th><th className="text-right">Tokens A · B</th><th className="text-right">Answered A · B</th></tr></thead>
+            <tbody>{runs.map((r) => (
+              <tr key={r.name}>
+                <td><span className="font-medium">{r.models_that_answered.join(", ") || "–"}</span><span className="block text-xs text-muted num">{r.run_started_utc?.slice(0, 10)} · {r.model_calls} calls</span></td>
+                <td className="text-right">{cell(r.headline.unassisted)}</td><td className="text-right">{cell(r.headline.assisted)}</td>
+                <td className="text-right num">{r.headline.unassisted.unsupported_conclusions} · {r.headline.assisted.unsupported_conclusions}</td>
+                <td className="text-right num">{r.headline.unassisted.tokens_mean == null ? "–" : int(Math.round(r.headline.unassisted.tokens_mean))} · {r.headline.assisted.tokens_mean == null ? "–" : int(Math.round(r.headline.assisted.tokens_mean))}</td>
+                <td className="text-right num">{r.headline.unassisted.runs} · {r.headline.assisted.runs}</td>
+              </tr>))}</tbody>
+          </table>
+        </div>
+      )}
+      {providers && (
+        <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+          {providers.map((p) => (
+            <li key={p.provider}><Badge tone={p.status === "executed" ? "pos" : "neutral"}>{p.provider}: {p.status === "executed" ? `run (${p.models_with_saved_runs.length} model${p.models_with_saved_runs.length === 1 ? "" : "s"})` : "not run"}</Badge></li>))}
+        </ul>
+      )}
+      <p className="mt-2 text-xs text-ink2">OpenAI, Anthropic and Ollama were not evaluated: this build has no adapter for them and no credentials. No results are simulated for them.</p>
+    </Card>
+  );
+}
+
+interface ImportResult {
+  author: string | null; independent: boolean; label: string; note: string; summary: { cases: number; author_agrees_with_reference: number; engine_agrees_with_reference: number };
+  cases: { id: string; title: string; expected_verdict: string; accepted_alternatives: string[]; reference_verdict: string; engine_verdict: string; author_agrees_with_reference: boolean }[];
+}
+
+function ImportCard() {
+  const [res, setRes] = useState<ImportResult | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  async function onFile(f: File | undefined) {
+    if (!f) return;
+    setErr(null); setRes(null);
+    try { setRes(await api.post<ImportResult>("/api/reliability/import", JSON.parse(await f.text()))); }
+    catch (e) { setErr(e instanceof SyntaxError ? "The file is not valid JSON." : (e as ApiError).message); }
+  }
+  return (
+    <Card title="Import external cases" subtitle="Cases written by someone outside the project. Each case's expected verdict is compared with the reference computed from its counts; disagreements are shown, never overwritten.">
+      <div className="grid gap-3 text-sm">
+        <label className="grid gap-1 w-fit"><span className="font-medium">Case file (JSON)</span>
+          <input type="file" accept="application/json,.json" className="text-sm" onChange={(e) => onFile(e.target.files?.[0])} /></label>
+        <p className="text-xs text-ink2">Format: docs/evaluation/external_cases_template.json. The blind workflow is in docs/INDEPENDENT_EVALUATION.md. No external cases are bundled with this project.</p>
+        {err && <Note tone="crit">{err}</Note>}
+        {res && (
+          <>
+            <Badge tone={res.independent ? "pos" : "warn"}>{res.label}</Badge>
+            <p className="num">{res.summary.cases} cases · author matches the reference on {res.summary.author_agrees_with_reference} · engine matches the reference on {res.summary.engine_agrees_with_reference}</p>
+            <div className="overflow-x-auto"><table className="tbl w-full">
+              <thead><tr><th>Case</th><th>Author expects</th><th>Reference</th><th>Engine</th></tr></thead>
+              <tbody>{res.cases.map((c) => (
+                <tr key={c.id}><td>{c.title}</td><td>{VERDICT[c.expected_verdict]}</td>
+                  <td className={c.author_agrees_with_reference ? "" : "text-warn font-medium"}>{VERDICT[c.reference_verdict]}{!c.author_agrees_with_reference && " (differs)"}</td>
+                  <td>{VERDICT[c.engine_verdict]}</td></tr>))}</tbody>
+            </table></div>
+            <p className="text-xs text-ink2">{res.note}</p>
+          </>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 export default function Reliability() {
   const inv = useInv();
   const ai = inv.config?.ai;
@@ -120,8 +195,10 @@ export default function Reliability() {
   const [live, setLive] = useState<{ label: string; runs: ArenaRun[]; scenario: GenScenario } | null>(null);
   const [liveErr, setLiveErr] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [providers, setProviders] = useState<ProviderRow[] | null>(null);
 
   useEffect(() => {
+    api.get<{ providers: ProviderRow[] }>("/api/reliability/providers").then((p) => setProviders(p.providers)).catch(() => setProviders(null));
     api.get<Overview>("/api/reliability/overview").then((o) => { setOv(o); setRunName(o.saved_runs[o.saved_runs.length - 1]?.name ?? null); }).catch((e: ApiError) => setErr(e.message));
   }, []);
   useEffect(() => {
@@ -211,6 +288,8 @@ export default function Reliability() {
         )}
       </Card>
 
+      <CrossModel runs={ov.saved_runs.filter((r) => r.split === "frozen")} providers={providers} />
+
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <Card title="Try a generated challenge" subtitle="Pick a category and seed. The answer is computed by brute force over every possible count of the unknown outcomes.">
           <div className="grid gap-3">
@@ -288,6 +367,8 @@ export default function Reliability() {
           )}
         </Card>
       </div>
+
+      <ImportCard />
 
       <Modal open={consent} onClose={() => setConsent(false)} title="Run this challenge live?"
         footer={<><button className="btn-secondary" onClick={() => setConsent(false)}>Cancel</button><button className="btn-primary" onClick={runLive}>I consent — run</button></>}>

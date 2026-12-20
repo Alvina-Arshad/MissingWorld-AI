@@ -160,3 +160,15 @@ def test_version_endpoint_exposes_only_a_validated_commit(monkeypatch):
     monkeypatch.setenv("RENDER_GIT_COMMIT", "<script>")
     assert client.get("/api/version").json()["commit"] is None
     assert "key" not in str(v).lower()
+
+
+def test_provider_registry_never_claims_unrun_providers():
+    p = client.get("/api/reliability/providers").json()
+    by = {x["provider"]: x for x in p["providers"]}
+    for name in ("openai", "anthropic", "ollama"):
+        assert by[name]["status"] == "not_executed" and by[name]["models_with_saved_runs"] == []
+    o = client.get("/api/reliability/overview").json()
+    ran = {m for r in o["saved_runs"] for m in r["models_that_answered"]}
+    assert set(by["gemini"]["models_with_saved_runs"]) == ran
+    for r in o["saved_runs"]:
+        assert set(r["headline"]) == {"unassisted", "assisted"}

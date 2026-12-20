@@ -105,3 +105,19 @@ test("evidence dependency graph: recorded results, lineage and impact of an assu
   await expect(impact).toContainText("Adversarial counterexample");
   await expect(impact).toContainText("Verdict");
 });
+
+test("scenario builder: employee report contradiction, implied rate and solver-confirmed edit", async ({ page }) => {
+  await fresh(page);
+  await nav(page, "Scenario Builder");
+  const main = page.locator("main");
+  await expect(main.getByText("74%", { exact: true })).toBeVisible({ timeout: 20_000 });   // 600 x 90% + 400 x 50% of 1,000
+  await main.getByPlaceholder("none stated").fill("85%");
+  const result = page.getByRole("status", { name: "Builder result" }).first();
+  await expect(result).toContainText("Contradiction", { timeout: 20_000 });
+  await expect(result).toContainText("hypothetical");
+  await main.getByRole("button", { name: "Use implied" }).click();
+  await expect(result).toContainText("Consistent", { timeout: 20_000 });
+  await main.getByRole("button", { name: "Introduce contradiction" }).click();
+  await expect(main.getByText("Hypothetical edit", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("status", { name: "Builder result" }).nth(1)).toContainText("Contradiction");
+});
