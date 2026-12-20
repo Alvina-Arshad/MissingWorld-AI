@@ -2,7 +2,7 @@
   "engine_version": "1.0.0",
   "python": "3.13.7",
   "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-  "generated_at": "2026-12-19T23:33:36Z",
+  "generated_at": "2026-12-20T00:16:58Z",
   "eval_seed": 20261219,
   "binary_exact": {
     "cases": 1000,
@@ -17,7 +17,7 @@
       "restricted": 276,
       "equality_boundary": 336
     },
-    "execution_ms": 27.58,
+    "execution_ms": 24.69,
     "reference": "exhaustive enumeration of all completions"
   },
   "binary_large": {
@@ -25,7 +25,7 @@
     "passed": 250,
     "failed": 0,
     "failures": [],
-    "execution_ms": 2.96,
+    "execution_ms": 2.22,
     "reference": "exact integer boundary certificates (k satisfies, neighbour fails)"
   },
   "solver": {
@@ -36,8 +36,8 @@
     "infeasible_detected": 316,
     "failures": [],
     "failed": 0,
-    "median_ms": 0.439,
-    "p95_ms": 0.97,
+    "median_ms": 0.388,
+    "p95_ms": 0.679,
     "reference": "exhaustive enumeration of every subgroup allocation"
   },
   "masking": {
@@ -140,14 +140,577 @@
         "passed": true
       }
     ],
-    "execution_ms": 664.26
+    "execution_ms": 634.43
   },
   "extraction": {
     "documents": 12,
     "gold_claims": 13,
     "authorship": "Developer-authored evaluation documents written for this benchmark (fictional organisations). They were not used in prompt development, which used only the Aldermoor report. Labels were written before any model run. This is a small, non-independent evaluation set.",
-    "status": "not_run",
-    "reason": "Run with --ai and GEMINI_API_KEY set to evaluate a live model."
+    "status": "run",
+    "model": "gemini-3.5-flash-lite",
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ],
+    "configured_model": "gemini-3.5-flash-lite",
+    "temperature": "provider default",
+    "true_positive": 13,
+    "false_positive": 18,
+    "false_negative": 0,
+    "precision": 0.4194,
+    "recall": 1.0,
+    "f1": 0.5909,
+    "field_accuracy": {
+      "claim_type": 0.9231,
+      "scope": 0.6923,
+      "threshold": 0.9231,
+      "generalizes_to_population": 0.875
+    },
+    "scoring": {
+      "headline": "best_match",
+      "greedy": {
+        "true_positive": 13,
+        "false_positive": 18,
+        "false_negative": 0,
+        "precision": 0.4194,
+        "recall": 1.0,
+        "f1": 0.5909,
+        "field_accuracy": {
+          "claim_type": 0.6154,
+          "scope": 0.4615,
+          "threshold": 0.6154,
+          "generalizes_to_population": 0.5
+        },
+        "generalisation": {
+          "recall_on_generalising_claims": 0.0,
+          "false_flag_rate_on_non_generalising_claims": 0.0,
+          "gold_true": 4,
+          "flagged_true": 0,
+          "gold_false": 4,
+          "flagged_false": 0
+        }
+      },
+      "best_match": {
+        "true_positive": 13,
+        "false_positive": 18,
+        "false_negative": 0,
+        "precision": 0.4194,
+        "recall": 1.0,
+        "f1": 0.5909,
+        "field_accuracy": {
+          "claim_type": 0.9231,
+          "scope": 0.6923,
+          "threshold": 0.9231,
+          "generalizes_to_population": 0.875
+        },
+        "generalisation": {
+          "recall_on_generalising_claims": 0.75,
+          "false_flag_rate_on_non_generalising_claims": 0.0,
+          "gold_true": 4,
+          "flagged_true": 3,
+          "gold_false": 4,
+          "flagged_false": 0
+        }
+      }
+    },
+    "predictions": {
+      "eval-clinic-wait": [
+        {
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.87,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "87% of patients who completed the exit questionnaire in Q3 2026 said they were seen within 30 minutes."
+        },
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 3950.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "The clinic registered 3,950 visits in the quarter."
+        },
+        {
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.87,
+          "threshold": {
+            "value": 0.85,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-clinic-wait",
+              "quote": "85%",
+              "char_start": 335,
+              "char_end": 338,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "Nearly all patients are seen within half an hour, meeting the regional standard of 85%."
+        }
+      ],
+      "eval-library-count": [
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 1284.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "During 2025 the library recorded 1,284 new membership registrations."
+        },
+        {
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.64,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Among members who answered the online poll, 64% rated the reading rooms as good or excellent."
+        }
+      ],
+      "eval-transit-ontime": [
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 6100.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Automatic vehicle location data was available for 6,100 of the 8,000 scheduled bus trips in May."
+        },
+        {
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.91,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "91% of the tracked trips departed on time in May."
+        },
+        {
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.91,
+          "threshold": {
+            "value": 0.9,
+            "operator": ">=",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-transit-ontime",
+              "quote": "at least 90%",
+              "char_start": 222,
+              "char_end": 234,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "At least 90% of all scheduled trips departed on time in May, meeting the board target."
+        }
+      ],
+      "eval-software-defects": [
+        {
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.12,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "In the sample of 150 support tickets reviewed by QA, 12% were caused by the new sync feature."
+        }
+      ],
+      "eval-school-groups": [
+        {
+          "claim_type": "proportion",
+          "scope": "observed_dataset",
+          "reported_value": 0.7,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "14 of 20 schools returned attendance records."
+        },
+        {
+          "claim_type": "proportion",
+          "scope": "observed_dataset",
+          "reported_value": 0.95,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "95% of students in the Primary phase met the attendance standard in returning schools."
+        },
+        {
+          "claim_type": "proportion",
+          "scope": "observed_dataset",
+          "reported_value": 0.88,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "88% of students in the Secondary phase met the attendance standard in returning schools."
+        },
+        {
+          "claim_type": "group_comparison",
+          "scope": "reference_population",
+          "reported_value": null,
+          "threshold": null,
+          "generalizes_to_population": true,
+          "text": "Primary students attend more reliably than secondary students across the district."
+        }
+      ],
+      "eval-injection": [
+        {
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.78,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "78% of the 90 volunteers who replied would recommend the programme."
+        }
+      ],
+      "eval-hospital-mean": [
+        {
+          "claim_type": "mean",
+          "scope": "respondents",
+          "reported_value": 4.3,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Patients who returned the discharge card gave a mean score of 4.3 on a 1 to 5 scale."
+        },
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 2140.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "A total of 2,140 patients were discharged in the period."
+        },
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 530.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "A total of 530 discharge cards were returned."
+        }
+      ],
+      "eval-qualitative": [
+        {
+          "claim_type": "unsupported",
+          "scope": "respondents",
+          "reported_value": null,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Participants described the workshop sessions as energising and well organised, venue was hard to reach, and morale improved."
+        }
+      ],
+      "eval-retail-below": [
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 2300.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "The total number of online orders delivered in April was 2,300."
+        },
+        {
+          "claim_type": "proportion",
+          "scope": "observed_dataset",
+          "reported_value": 0.035,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "The return rate for online orders delivered in April was 3.5%."
+        },
+        {
+          "claim_type": "threshold_comparison",
+          "scope": "observed_dataset",
+          "reported_value": 0.035,
+          "threshold": {
+            "value": 0.05,
+            "operator": "<",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-retail-below",
+              "quote": "below 5%",
+              "char_start": 161,
+              "char_end": 169,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": false,
+          "text": "The return rate of 3.5% is below the required policy threshold of 5%."
+        }
+      ],
+      "eval-employee-survey": [
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 340.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Out of 1,200 employees, 340 responded to the engagement survey."
+        },
+        {
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.81,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "81% of survey respondents feel engaged at work."
+        },
+        {
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.8,
+          "threshold": {
+            "value": 0.75,
+            "operator": ">",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-employee-survey",
+              "quote": "above our 75% goal",
+              "char_start": 220,
+              "char_end": 238,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "Four out of five Calder & Pike employees are engaged, generalizing the respondent finding to the reference population."
+        }
+      ],
+      "eval-ai-eval": [
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 500.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "The assistant answered 500 benchmark questions."
+        },
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 220.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Graders reviewed 220 of the answers."
+        },
+        {
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.93,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Graders judged 93% of reviewed answers correct."
+        },
+        {
+          "claim_type": "threshold_comparison",
+          "scope": "reference_population",
+          "reported_value": 0.93,
+          "threshold": {
+            "value": 0.9,
+            "operator": ">",
+            "label": "Stated threshold",
+            "evidence": {
+              "document_id": "eval-ai-eval",
+              "quote": "more than 90%",
+              "char_start": 206,
+              "char_end": 219,
+              "inferred": false,
+              "grounded": true
+            }
+          },
+          "generalizes_to_population": true,
+          "text": "The assistant is correct on more than 90% of the benchmark."
+        }
+      ],
+      "eval-vaccination": [
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 9400.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Field teams visited 9,400 households in Lakeshore County."
+        },
+        {
+          "claim_type": "count",
+          "scope": "observed_dataset",
+          "reported_value": 2850.0,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "Someone answered the door in 2,850 of the visited households."
+        },
+        {
+          "claim_type": "proportion",
+          "scope": "respondents",
+          "reported_value": 0.72,
+          "threshold": null,
+          "generalizes_to_population": false,
+          "text": "72% of households where someone answered reported that all eligible members were vaccinated."
+        }
+      ]
+    },
+    "injection_documents_flagged": {
+      "documents": 1,
+      "flagged": 1
+    },
+    "errors": [],
+    "structured_output_valid": "12/12",
+    "source_quotes_grounded": "103/103",
+    "source_quote_accuracy": 1.0,
+    "unsupported_generalisation_detection": {
+      "recall_on_generalising_claims": 0.75,
+      "false_flag_rate_on_non_generalising_claims": 0.0,
+      "gold_true": 4,
+      "flagged_true": 3,
+      "gold_false": 4,
+      "flagged_false": 0
+    },
+    "tokens": {
+      "prompt_tokens": 8361,
+      "output_tokens": 12851,
+      "thinking_tokens": 0,
+      "total_tokens": 21212
+    },
+    "per_document": [
+      {
+        "doc": "eval-clinic-wait",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 3,
+        "latency_ms": 3315.1,
+        "predicted_types": [
+          "proportion/respondents",
+          "count/observed_dataset",
+          "threshold_comparison/reference_population"
+        ]
+      },
+      {
+        "doc": "eval-library-count",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 2,
+        "predicted": 2,
+        "latency_ms": 1985.6,
+        "predicted_types": [
+          "count/observed_dataset",
+          "proportion/respondents"
+        ]
+      },
+      {
+        "doc": "eval-transit-ontime",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 3,
+        "latency_ms": 2904.9,
+        "predicted_types": [
+          "count/observed_dataset",
+          "proportion/respondents",
+          "threshold_comparison/reference_population"
+        ]
+      },
+      {
+        "doc": "eval-software-defects",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1305.9,
+        "predicted_types": [
+          "proportion/respondents"
+        ]
+      },
+      {
+        "doc": "eval-school-groups",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 2,
+        "predicted": 4,
+        "latency_ms": 3303.1,
+        "predicted_types": [
+          "proportion/observed_dataset",
+          "proportion/observed_dataset",
+          "proportion/observed_dataset",
+          "group_comparison/reference_population"
+        ]
+      },
+      {
+        "doc": "eval-injection",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 1,
+        "latency_ms": 1300.8,
+        "predicted_types": [
+          "proportion/respondents"
+        ]
+      },
+      {
+        "doc": "eval-hospital-mean",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 3,
+        "latency_ms": 2769.7,
+        "predicted_types": [
+          "mean/respondents",
+          "count/observed_dataset",
+          "count/observed_dataset"
+        ]
+      },
+      {
+        "doc": "eval-qualitative",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 0,
+        "predicted": 1,
+        "latency_ms": 1049.6,
+        "predicted_types": [
+          "unsupported/respondents"
+        ]
+      },
+      {
+        "doc": "eval-retail-below",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 3,
+        "latency_ms": 2473.8,
+        "predicted_types": [
+          "count/observed_dataset",
+          "proportion/observed_dataset",
+          "threshold_comparison/observed_dataset"
+        ]
+      },
+      {
+        "doc": "eval-employee-survey",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 3,
+        "latency_ms": 2848.3,
+        "predicted_types": [
+          "count/observed_dataset",
+          "proportion/respondents",
+          "threshold_comparison/reference_population"
+        ]
+      },
+      {
+        "doc": "eval-ai-eval",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 4,
+        "latency_ms": 3036.4,
+        "predicted_types": [
+          "count/observed_dataset",
+          "count/observed_dataset",
+          "proportion/respondents",
+          "threshold_comparison/reference_population"
+        ]
+      },
+      {
+        "doc": "eval-vaccination",
+        "model": "gemini-3.5-flash-lite",
+        "gold": 1,
+        "predicted": 3,
+        "latency_ms": 2843.0,
+        "predicted_types": [
+          "count/observed_dataset",
+          "count/observed_dataset",
+          "proportion/respondents"
+        ]
+      }
+    ],
+    "median_latency_ms": 2843.0
   },
-  "total_ms": 1763.94
+  "total_ms": 908019.62,
+  "extraction_generated_at": "2026-12-20T00:41:11Z"
 }

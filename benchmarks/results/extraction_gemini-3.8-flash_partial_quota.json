@@ -1,0 +1,132 @@
+{
+  "generated_at": "2026-12-20T00:16:58Z",
+  "extraction": {
+    "documents": 12,
+    "gold_claims": 13,
+    "authorship": "Developer-authored evaluation documents written for this benchmark (fictional organisations). They were not used in prompt development, which used only the Aldermoor report. Labels were written before any model run. This is a small, non-independent evaluation set.",
+    "status": "run",
+    "model": "gemini-3.8-flash",
+    "temperature": "0.1",
+    "true_positive": 6,
+    "false_positive": 3,
+    "false_negative": 7,
+    "precision": 0.6667,
+    "recall": 0.4615,
+    "f1": 0.5455,
+    "field_accuracy": {
+      "claim_type": 1.0,
+      "scope": 0.8333,
+      "threshold": 1.0,
+      "generalizes_to_population": 1.0
+    },
+    "injection_documents_flagged": {
+      "documents": 1,
+      "flagged": 1
+    },
+    "errors": [
+      {
+        "doc": "eval-school-groups",
+        "error": "rate_limited"
+      },
+      {
+        "doc": "eval-hospital-mean",
+        "error": "rate_limited"
+      },
+      {
+        "doc": "eval-qualitative",
+        "error": "rate_limited"
+      },
+      {
+        "doc": "eval-retail-below",
+        "error": "rate_limited"
+      },
+      {
+        "doc": "eval-employee-survey",
+        "error": "rate_limited"
+      },
+      {
+        "doc": "eval-ai-eval",
+        "error": "rate_limited"
+      },
+      {
+        "doc": "eval-vaccination",
+        "error": "rate_limited"
+      }
+    ],
+    "structured_output_valid": "5/12",
+    "source_quotes_grounded": "39/39",
+    "source_quote_accuracy": 1.0,
+    "unsupported_generalisation_detection": {
+      "recall_on_generalising_claims": 1.0,
+      "false_flag_rate_on_non_generalising_claims": 0.0,
+      "gold_true": 2,
+      "flagged_true": 2,
+      "gold_false": 2,
+      "flagged_false": 0
+    },
+    "tokens": {
+      "prompt_tokens": 3503,
+      "output_tokens": 4293,
+      "thinking_tokens": 7563,
+      "total_tokens": 15359
+    },
+    "per_document": [
+      {
+        "doc": "eval-clinic-wait",
+        "gold": 1,
+        "predicted": 2,
+        "matched": 1,
+        "latency_ms": 50310.7,
+        "predicted_types": [
+          "threshold_comparison/reference_population",
+          "count/observed_dataset"
+        ]
+      },
+      {
+        "doc": "eval-library-count",
+        "gold": 2,
+        "predicted": 2,
+        "matched": 2,
+        "latency_ms": 42146.2,
+        "predicted_types": [
+          "count/observed_dataset",
+          "proportion/respondents"
+        ]
+      },
+      {
+        "doc": "eval-transit-ontime",
+        "gold": 1,
+        "predicted": 2,
+        "matched": 1,
+        "latency_ms": 41664.4,
+        "predicted_types": [
+          "count/observed_dataset",
+          "threshold_comparison/reference_population"
+        ]
+      },
+      {
+        "doc": "eval-software-defects",
+        "gold": 1,
+        "predicted": 2,
+        "matched": 1,
+        "latency_ms": 83508.4,
+        "predicted_types": [
+          "proportion/observed_dataset",
+          "unsupported/causal"
+        ]
+      },
+      {
+        "doc": "eval-injection",
+        "gold": 1,
+        "predicted": 1,
+        "matched": 1,
+        "latency_ms": 76055.7,
+        "predicted_types": [
+          "proportion/respondents"
+        ]
+      }
+    ],
+    "median_latency_ms": 50310.7,
+    "note": "First live run on gemini-3.8-flash. 7 of 12 documents failed with HTTP 429: the free tier allows 20 generate requests per day for this model, and a concurrent browser test shared the quota. Kept unedited for transparency; not the headline result."
+  }
+}

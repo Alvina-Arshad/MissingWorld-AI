@@ -245,3 +245,37 @@ def test_planner_is_labelled_deterministic():
 def test_agent_tools_return_aggregates_only():
     res = agent_mod.execute_tool(ctx(), "profile_column", {"dataset": "observed", "column": "student_id"})
     assert "value_counts" not in res  # high-cardinality identifiers withheld
+
+
+def test_daily_quota_falls_back_to_next_allowed_model(monkeypatch):
+    monkeypatch.setenv("MW_ALLOWED_MODELS", "model-a,model-b")
+    monkeypatch.setenv("MW_GEMINI_MODEL", "model-a")
+    seen = []
+
+    def h(req):
+        seen.append(req.url.path)
+        if "model-a" in req.url.path:
+            return httpx.Response(429, text="Quota exceeded: Generate content requests per day limit exceeded on Free Tier.")
+        return httpx.Response(200, json={"modelVersion": "model-b",
+                                         "candidates": [{"content": {"parts": [{"text": "{\"ok\": true}"}]}}]})
+    r = provider_with(h, monkeypatch).generate_json("s", "u", {})
+    assert r.model == "model-b" and r.data == {"ok": True}
+    assert len(seen) == 2  # a daily-quota 429 is not retried on the same model
+
+
+def test_quota_exhausted_everywhere_is_reported_clearly(monkeypatch):
+    monkeypatch.setenv("MW_ALLOWED_MODELS", "model-a,model-b")
+    monkeypatch.setenv("MW_GEMINI_MODEL", "model-a")
+    with pytest.raises(ProviderError) as e:
+        provider_with(lambda req: httpx.Response(429, text="requests per day limit exceeded"), monkeypatch).generate_json("s", "u", {})
+    assert e.value.kind == "quota_exceeded" and "Deterministic" in e.value.message
+
+
+def test_fallback_can_be_disabled(monkeypatch):
+    monkeypatch.setenv("MW_ALLOWED_MODELS", "model-a,model-b")
+    monkeypatch.setenv("MW_GEMINI_MODEL", "model-a")
+    monkeypatch.setenv("MW_AI_MODEL_FALLBACK", "0")
+    calls = []
+    with pytest.raises(ProviderError):
+        provider_with(lambda req: (calls.append(1), httpx.Response(429, text="per day"))[1], monkeypatch).generate_json("s", "u", {})
+    assert len(calls) == 1

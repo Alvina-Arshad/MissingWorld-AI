@@ -82,11 +82,12 @@ class GeminiProvider(AIProvider):
         self._key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
         self._model = os.environ.get("MW_GEMINI_MODEL", "gemini-3.8-flash")
         self.allowed_models = [m.strip() for m in os.environ.get(
-            "MW_ALLOWED_MODELS", "gemini-3.8-flash,gemini-3.5-flash,gemini-3.5-flash-lite").split(",") if m.strip()]
+            "MW_ALLOWED_MODELS", "gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.5-flash").split(",") if m.strip()]
         if self._model not in self.allowed_models:
             self.allowed_models.insert(0, self._model)
         self.timeout = float(os.environ.get("MW_AI_TIMEOUT_SECONDS", "90"))
         self.max_retries = int(os.environ.get("MW_AI_MAX_RETRIES", "2"))
+        self.fallback = os.environ.get("MW_AI_MODEL_FALLBACK", "1") != "0"
         self.limiter = _RateLimiter(int(os.environ.get("MW_AI_GLOBAL_PER_MINUTE", "30")))
         t = os.environ.get("MW_AI_TEMPERATURE", "").strip()
         self.temperature: Optional[float] = float(t) if t else None  # None = provider default
@@ -112,6 +113,23 @@ class GeminiProvider(AIProvider):
         return self._client
 
     def _post(self, model: str, body: dict) -> tuple[dict, float]:
+        """Call the requested model; if its quota is exhausted or it is unavailable to this key,
+        try the other allowed models in order. The response's modelVersion records which model
+        actually answered, and that is what the UI and reports show."""
+        candidates = [model] + ([m for m in self.allowed_models if m != model] if self.fallback else [])
+        last: Optional[ProviderError] = None
+        for m in candidates:
+            try:
+                return self._post_one(m, body)
+            except ProviderError as e:
+                if e.kind not in ("quota_exceeded", "model_unavailable"):
+                    raise
+                last = e
+        assert last is not None
+        raise ProviderError("quota_exceeded", "The AI provider's free-tier quota is used up for every allowed model. "
+                            "Deterministic verification, bounds and worlds still work; AI features will return later.", 429)
+
+    def _post_one(self, model: str, body: dict) -> tuple[dict, float]:
         if not self.configured:
             raise ProviderError("missing_credentials", "No AI provider key is configured on the server (GEMINI_API_KEY).", 503)
         if not self.limiter.acquire():
@@ -134,6 +152,8 @@ class GeminiProvider(AIProvider):
                     return r.json(), elapsed
                 except ValueError:
                     raise ProviderError("invalid_response", "The AI provider returned a non-JSON response.") from None
+            if r.status_code == 429 and ("per day" in r.text.lower() or "perday" in r.text.lower()):
+                raise ProviderError("quota_exceeded", f"Daily AI quota reached for {model}.", 429)
             if r.status_code == 429:
                 last = ProviderError("rate_limited", "The AI provider rate limit or quota was reached. Please retry shortly.", 429)
                 time.sleep(min(8.0, 1.5 * (2 ** attempt)))
@@ -145,7 +165,7 @@ class GeminiProvider(AIProvider):
             if r.status_code in (401, 403):
                 raise ProviderError("missing_credentials", "The AI provider rejected the server's credentials.", 503)
             if r.status_code == 404:
-                raise ProviderError("provider_error", f"Model '{model}' was not found by the provider.", 400)
+                raise ProviderError("model_unavailable", f"Model '{model}' is not available to this API key.", 400)
             raise ProviderError("provider_error", f"The AI provider returned HTTP {r.status_code}.", 502)
         assert last is not None
         raise last

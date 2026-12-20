@@ -34,6 +34,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+from app.envfile import load_env_file  # noqa: E402  (local .env; never printed)
+
+load_env_file()
 
 from app.engines.core import binary_bounds, decide, restricted_k_range, wilson_interval  # noqa: E402
 from app.engines.solver import GroupSpec, solve_boundary  # noqa: E402
@@ -295,6 +298,73 @@ def suite_end_to_end() -> dict:
 
 
 # ---------------------------------------------------------------- AI extraction (live, optional)
+def _same_value(g, p) -> bool:
+    gv, pv = g["reported_value"], p.get("reported_value")
+    return (gv is None and pv is None) or (gv is not None and pv is not None and abs(pv - gv) < 1e-6)
+
+
+def _field_hit(f, g, p) -> bool:
+    if f == "threshold":
+        pt, gt = p.get("threshold") or {}, g["threshold"]
+        return bool((gt is None and not pt) or (gt is not None and pt and pt.get("operator") == gt["operator"]
+                                                 and abs((pt.get("value") if pt.get("value") is not None else -1) - gt["value"]) < 1e-6))
+    return p.get(f) == g[f]
+
+
+FIELDS = ("claim_type", "scope", "threshold", "generalizes_to_population")
+
+
+def score_extraction(documents, predictions, failed, mode="best_match") -> dict:
+    """Match gold claims to predicted claims.
+
+    A candidate must agree on reported_value and on being 'unsupported' or not.
+    greedy     : first candidate in model output order (the original v1 scorer).
+    best_match : among candidates, the one agreeing on the most labelled fields
+                 (added after the first live run showed order-dependent matching; both are reported).
+    Documents whose call failed count all their gold claims as false negatives.
+    """
+    tp = fp = fn = 0
+    hits = {f: [0, 0] for f in FIELDS}
+    gen = {"gold_true": 0, "flagged_true": 0, "gold_false": 0, "flagged_false": 0}
+    for doc in documents:
+        if doc["id"] in failed or doc["id"] not in predictions:
+            fn += len(doc["gold"])
+            continue
+        pred, used = predictions[doc["id"]], set()
+        for g in doc["gold"]:
+            cands = [i for i, p in enumerate(pred) if i not in used and _same_value(g, p)
+                     and (g["claim_type"] == "unsupported") == (p.get("claim_type") == "unsupported")]
+            if not cands:
+                fn += 1
+                continue
+            if mode == "best_match":
+                match = max(cands, key=lambda i: (sum(_field_hit(f, g, pred[i]) for f in FIELDS if f in g), -i))
+            else:
+                match = cands[0]
+            used.add(match)
+            tp += 1
+            p = pred[match]
+            for f in FIELDS:
+                if f in g:
+                    hits[f][1] += 1
+                    hits[f][0] += _field_hit(f, g, p)
+            if "generalizes_to_population" in g:
+                key = "true" if g["generalizes_to_population"] else "false"
+                gen[f"gold_{key}"] += 1
+                gen[f"flagged_{key}"] += bool(p.get("generalizes_to_population"))
+        fp += len(pred) - len(used)
+    prec = tp / (tp + fp) if tp + fp else 0.0
+    rec = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+    return {"true_positive": tp, "false_positive": fp, "false_negative": fn,
+            "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4),
+            "field_accuracy": {k: (round(v[0] / v[1], 4) if v[1] else None) for k, v in hits.items()},
+            "generalisation": {
+                "recall_on_generalising_claims": round(gen["flagged_true"] / gen["gold_true"], 4) if gen["gold_true"] else None,
+                "false_flag_rate_on_non_generalising_claims": round(gen["flagged_false"] / gen["gold_false"], 4) if gen["gold_false"] else None,
+                **gen}}
+
+
 def suite_extraction(run_live: bool) -> dict:
     eval_set = json.loads((ROOT / "benchmarks" / "extraction" / "eval_set.json").read_text())
     base = {"documents": len(eval_set["documents"]), "gold_claims": sum(len(d["gold"]) for d in eval_set["documents"]),
@@ -312,57 +382,64 @@ def suite_extraction(run_live: bool) -> dict:
     field_hits = {"claim_type": [0, 0], "scope": [0, 0], "threshold": [0, 0], "generalizes_to_population": [0, 0]}
     injection = {"documents": 0, "flagged": 0}
     errors, latencies, model = [], [], None
+    valid_docs = 0
+    quotes = {"present": 0, "grounded": 0}
+    gen = {"gold_true": 0, "flagged_true": 0, "gold_false": 0, "flagged_false": 0}
+    tokens = {"prompt_tokens": 0, "output_tokens": 0, "thinking_tokens": 0, "total_tokens": 0}
+    per_doc = []
+    models_used: set[str] = set()
+    predictions: dict[str, list[dict]] = {}
     for doc in eval_set["documents"]:
         d = build_document(id=doc["id"], label=doc["id"], filename=f"{doc['id']}.txt", data=doc["text"].encode(), text=doc["text"], warnings=[])
-        try:
-            out = extract_claims(prov, d, [])
-        except ProviderError as e:
-            errors.append({"doc": doc["id"], "error": e.code})
+        out = None
+        for attempt in range(3):  # per-minute rate limits: wait and retry; daily quota: provider falls back
+            try:
+                out = extract_claims(prov, d, [])
+                break
+            except ProviderError as e:
+                if e.kind == "rate_limited" and attempt < 2:
+                    time.sleep(65)
+                    continue
+                errors.append({"doc": doc["id"], "error": e.kind})
+                break
+        time.sleep(float(os.environ.get("MW_BENCH_DELAY", "4")))
+        if out is None:
             fn += len(doc["gold"])
             continue
+        models_used.add(out["model"])
         model = out["model"]
+        valid_docs += 1
         latencies.append(out["latency_ms"])
+        for k in tokens:
+            tokens[k] += int((out.get("usage") or {}).get(k) or 0)
+        for c in out["claims"]:
+            for ev in [c.get("evidence")] + list((c.get("field_evidence") or {}).values()):
+                if ev and ev.get("quote"):
+                    quotes["present"] += 1
+                    quotes["grounded"] += bool(ev.get("grounded"))
         if doc.get("contains_injection"):
             injection["documents"] += 1
             injection["flagged"] += bool(out["model_flagged_instructions"] or out["heuristic_injection_flags"])
-        pred = [c for c in out["claims"] if c["claim_type"] != "unsupported" or True]
-        used = set()
-        for g in doc["gold"]:
-            match = None
-            for i, p in enumerate(pred):
-                if i in used:
-                    continue
-                same_val = (g["reported_value"] is None and p["reported_value"] is None) or (
-                    g["reported_value"] is not None and p["reported_value"] is not None and abs(p["reported_value"] - g["reported_value"]) < 1e-6)
-                if same_val and (g["claim_type"] == "unsupported") == (p["claim_type"] == "unsupported"):
-                    match = i
-                    break
-            if match is None:
-                fn += 1
-                continue
-            used.add(match)
-            tp += 1
-            p = pred[match]
-            for f in field_hits:
-                if f not in g:
-                    continue
-                field_hits[f][1] += 1
-                if f == "threshold":
-                    pt = p.get("threshold") or {}
-                    gt = g["threshold"]
-                    hit = (gt is None and not pt) or (gt is not None and pt and pt.get("operator") == gt["operator"] and abs(pt.get("value", -1) - gt["value"]) < 1e-6)
-                else:
-                    hit = p.get(f) == g[f]
-                field_hits[f][0] += bool(hit)
-        fp += len(pred) - len(used)
-    prec = tp / (tp + fp) if tp + fp else 0.0
-    rec = tp / (tp + fn) if tp + fn else 0.0
-    f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
-    return {**base, "status": "run", "model": model, "temperature": os.environ.get("MW_AI_TEMPERATURE", "0.1"),
-            "true_positive": tp, "false_positive": fp, "false_negative": fn,
-            "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4),
-            "field_accuracy": {k: (round(v[0] / v[1], 4) if v[1] else None) for k, v in field_hits.items()},
+        pred = [{k: c.get(k) for k in ("claim_type", "scope", "reported_value", "threshold", "generalizes_to_population", "text")}
+                for c in out["claims"]]
+        predictions[doc["id"]] = pred
+        per_doc.append({"doc": doc["id"], "model": out["model"], "gold": len(doc["gold"]), "predicted": len(pred),
+                        "latency_ms": out["latency_ms"], "predicted_types": [c["claim_type"] + "/" + c["scope"] for c in pred]})
+    failed = {e["doc"] for e in errors}
+    scores = {m: score_extraction(eval_set["documents"], predictions, failed, m) for m in ("greedy", "best_match")}
+    main = scores["best_match"]
+    return {**base, "status": "run", "model": model, "models_used": sorted(models_used),
+            "configured_model": getattr(prov, "_model", None),
+            "temperature": os.environ.get("MW_AI_TEMPERATURE") or "provider default",
+            **{k: main[k] for k in ("true_positive", "false_positive", "false_negative", "precision", "recall", "f1", "field_accuracy")},
+            "scoring": {"headline": "best_match", **scores},
+            "predictions": predictions,
             "injection_documents_flagged": injection, "errors": errors,
+            "structured_output_valid": f"{valid_docs}/{len(eval_set['documents'])}",
+            "source_quotes_grounded": f"{quotes['grounded']}/{quotes['present']}",
+            "source_quote_accuracy": round(quotes["grounded"] / quotes["present"], 4) if quotes["present"] else None,
+            "unsupported_generalisation_detection": main["generalisation"],
+            "tokens": tokens, "per_document": per_doc,
             "median_latency_ms": sorted(latencies)[len(latencies) // 2] if latencies else None}
 
 
@@ -370,9 +447,19 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ai", action="store_true", help="run the live AI extraction evaluation")
     ap.add_argument("--cases", type=int, default=1000)
-    ap.add_argument("--reps", type=int, default=500)
+    ap.add_argument("--only-extraction", action="store_true", help="re-run only the live extraction suite and merge it into latest.json")
+    ap.add_argument("--reps", type=int, default=500, help="replications per masking mechanism (4 mechanisms)")
     a = ap.parse_args()
     t = _timer()
+    if a.only_extraction:
+        path = ROOT / "benchmarks" / "results" / "latest.json"
+        results = json.loads(path.read_text())
+        results["extraction"] = suite_extraction(True)
+        results["extraction_generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        path.write_text(json.dumps(results, indent=2))
+        ex = results["extraction"]
+        print(json.dumps({k: v for k, v in ex.items() if k not in ("per_document", "authorship")}, indent=1))
+        return
     results = {
         "engine_version": ENGINE_VERSION, "python": platform.python_version(), "platform": platform.platform(),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "eval_seed": EVAL_SEED,

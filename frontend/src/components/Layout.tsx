@@ -144,14 +144,14 @@ export default function Layout() {
             <option value="uci-mnar">UCI · outcome-dependent mask</option>
             <option value="uci-random">UCI · random mask</option>
           </select>
-          <div className="hidden xl:flex items-center gap-1.5 text-[0.75rem] text-ink2 max-w-[220px]" title="Current observed dataset">
+          <div className="hidden xl:flex min-w-0 items-center gap-1.5 text-[0.75rem] text-ink2 max-w-[200px]" title={obs ? `Current observed dataset: ${obs.label}` : "Current observed dataset"}>
             <Database size={14} className="text-muted shrink-0" aria-hidden /><span className="truncate">{obs ? obs.label : "No dataset"}</span>
           </div>
-          <span className={`hidden md:inline-flex items-center gap-1.5 rounded px-2 h-7 text-[0.6875rem] font-medium border ${ai?.configured ? "border-[#C3DDD3] text-pos bg-[#E7F2EE]" : "border-line text-muted bg-subtle"}`}
-            title={ai?.configured ? `Live AI: ${ai.provider} ${ai.model}` : "No AI key configured on the server"}>
-            <Gauge size={13} aria-hidden />{ai ? (ai.configured ? `AI: ${ai.model}` : "AI offline") : "AI …"}
+          <span className={`hidden md:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded px-2 h-7 text-[0.6875rem] font-medium border ${ai?.configured ? "border-[#C3DDD3] text-pos bg-[#E7F2EE]" : "border-line text-muted bg-subtle"}`}
+            title={ai?.configured ? `Live AI configured: ${ai.provider} ${ai.model}. If its quota is used up the server falls back to: ${(ai.allowed_models ?? []).filter((m) => m !== ai.model).join(", ") || "none"}. Each result shows the model that actually answered.` : "No AI key configured on the server"}>
+            <Gauge size={13} aria-hidden />{ai ? (ai.configured ? `AI on · ${ai.model}` : "AI offline") : "AI …"}
           </span>
-          <span className={`hidden md:inline-flex items-center rounded px-2 h-7 text-[0.6875rem] font-medium border ${isDemo ? "border-[#F1D9B5] text-warn bg-warnbg" : "border-line text-ink2 bg-subtle"}`}>
+          <span className={`hidden md:inline-flex shrink-0 whitespace-nowrap items-center rounded px-2 h-7 text-[0.6875rem] font-medium border ${isDemo ? "border-[#F1D9B5] text-warn bg-warnbg" : "border-line text-ink2 bg-subtle"}`}>
             {isDemo ? (inv.demoId === "aldermoor" ? "Synthetic demo data" : "Public data · controlled mask") : inv.claim ? "Your data" : "No data"}
           </span>
           <button className="btn-secondary btn-sm" onClick={tour.start}><PlayCircle size={15} /><span className="hidden sm:inline">Guided demo</span></button>

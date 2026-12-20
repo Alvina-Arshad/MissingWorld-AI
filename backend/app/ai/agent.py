@@ -154,6 +154,18 @@ IMPL: dict[str, Callable[[AgentContext, dict], dict]] = {
 }
 
 
+def _clip(text: str, limit: int) -> str:
+    """Shorten at a sentence (or word) boundary and mark the cut, instead of breaking mid-word."""
+    text = " ".join(str(text).split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = max(cut.rfind(". "), cut.rfind("; "))
+    if end >= limit * 0.5:
+        return cut[:end + 1] + " …"
+    return cut.rsplit(" ", 1)[0] + " …"
+
+
 def _summ(name: str, res: dict) -> str:
     if "error" in res:
         return f"Rejected: {res['error']}"
@@ -162,7 +174,7 @@ def _summ(name: str, res: dict) -> str:
     if name == "compute_bounds":
         return f"Bounds [{res['lower']:.3f}, {res['upper']:.3f}] (exact {res['lower_exact']} – {res['upper_exact']})" if res.get("available") else str(res.get("reason"))
     if name == "compute_tipping_point":
-        return " ".join(res.get("explanation") or [str(res.get("reason"))])[:240]
+        return _clip(" ".join(res.get("explanation") or [str(res.get("reason"))]), 240)
     if name == "compare_populations":
         cov = res.get("coverage")
         return f"Coverage {cov * 100:.1f}% of N = {res['reference_total_N']}; {res['unknown_outcomes']} unknown outcomes" if cov is not None else "Reference population unknown"
@@ -171,7 +183,7 @@ def _summ(name: str, res: dict) -> str:
     if name == "inspect_schema":
         return f"{res['rows']} rows, {len(res['columns'])} columns"
     if name == "profile_column":
-        return f"{res['column']}: {res.get('value_counts') or res.get('note')}"[:240]
+        return _clip(f"{res['column']}: {res.get('value_counts') or res.get('note')}", 240)
     if name == "count_matching":
         return f"{res['count']} of {res['rows']} rows have {res['column']} = {res['value']}"
     if name == "verify_evidence":
@@ -267,7 +279,7 @@ def run_agent(provider: AIProvider, ctx: AgentContext, model: Optional[str] = No
                 text = " ".join([final["summary"]] + final["key_findings"])
                 final["ungrounded_numbers"] = _numbers_grounded(text, results)
                 final["source"] = "AI-generated summary (numbers checked against tool results)"
-                steps.append(TraceStep(step=len(steps) + 1, name="Finish", tool="finish", summary=final["summary"][:300],
+                steps.append(TraceStep(step=len(steps) + 1, name="Finish", tool="finish", summary=_clip(final["summary"], 300),
                                        status="warning" if final["ungrounded_numbers"] else "ok", actor="ai_agent"))
                 break
             res = execute_tool(ctx, name, args)
