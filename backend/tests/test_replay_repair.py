@@ -166,6 +166,16 @@ def test_export_verify_round_trip_and_tamper_detection(c):
     assert v3["events"][0]["status"] == "differs"
 
 
+def test_identical_reanalysis_after_other_steps_is_not_a_new_step(c):
+    sid = "rr-reload-00001"
+    req = req_for(c, sid=sid)
+    assert c.post("/api/analysis", json=req, headers=H(sid)).status_code == 200
+    assert c.post("/api/optimizer/plan", json={"analysis": req, "budget": 50}, headers=H(sid)).status_code == 200
+    assert c.post("/api/analysis", json=req, headers=H(sid)).status_code == 200      # e.g. a page reload
+    kinds = [e["kind"] for e in c.get("/api/replay/timeline", headers=H(sid)).json()["events"]]
+    assert kinds == ["analysis_run", "optimizer_run"]
+
+
 def _js_round_trip(x):
     """What JSON.parse + JSON.stringify in a browser does to numbers: 1.0 becomes 1."""
     if isinstance(x, float) and x.is_integer():

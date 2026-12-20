@@ -141,9 +141,13 @@ class Store:
             now = time.monotonic()
             at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
             last = s.events[-1] if s.events else None
+            if kind == "analysis_run":
+                prev = next((e for e in reversed(s.events) if e["kind"] == "analysis_run"), None)
+                if prev and prev["payload"].get("input_hash") == payload.get("input_hash"):
+                    # identical re-computation (a re-render or a page reload, even after other
+                    # steps): the deterministic result is the same, so it is not a new step
+                    return
             if kind == "analysis_run" and last and last["kind"] == "analysis_run":
-                if last["payload"].get("input_hash") == payload.get("input_hash"):
-                    return  # identical re-computation (e.g. a re-render): not a new step
                 same_subject = (last["payload"].get("request", {}).get("claim", {}).get("id") == payload.get("request", {}).get("claim", {}).get("id")
                                 and last["payload"].get("request", {}).get("mapping") == payload.get("request", {}).get("mapping"))
                 if same_subject and now - s.last_event_mono < COALESCE_SECONDS:

@@ -124,7 +124,7 @@ export default function DataWorkspace() {
                   {datasets.map((d) => {
                     const r = d.id === mapping.observed_dataset_id ? "Observed" : d.id === mapping.reference_dataset_id ? "Reference" : "—";
                     return (
-                      <tr key={d.id} className={selected === d.id ? "bg-brand-soft/40" : ""}>
+                      <tr key={d.id} className={selected === d.id ? "bg-brand-soft tinted" : ""}>
                         <td className="min-w-[200px]"><div className="font-medium">{d.label}</div><div className="text-[0.6875rem] text-muted">{d.filename}</div></td>
                         <td>
                           <label className="sr-only" htmlFor={`role-${d.id}`}>Role of {d.label}</label>

@@ -123,7 +123,7 @@ export default function Replay() {
                 return (
                   <li key={x.seq} className="relative">
                     {i < events.length - 1 && <span className="absolute left-[27px] top-9 bottom-0 w-px bg-line" aria-hidden />}
-                    <button className={`w-full text-left flex gap-3 px-4 py-3 ${sel === x.seq ? "bg-brand-soft/60" : "hover:bg-subtle"}`} onClick={() => setSel(x.seq)} aria-pressed={sel === x.seq}>
+                    <button className={`w-full text-left flex gap-3 px-4 py-3 ${sel === x.seq ? "bg-brand-soft tinted" : "hover:bg-subtle"}`} onClick={() => setSel(x.seq)} aria-pressed={sel === x.seq}>
                       <span className={`relative z-10 shrink-0 w-6 h-6 rounded-full border flex items-center justify-center bg-surface ${k.ai ? "border-[#C9D9E8] text-brand" : "border-line text-ink2"}`} aria-hidden>{k.icon}</span>
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-1.5">

@@ -80,7 +80,7 @@ export default function Repair() {
           <section className="card overflow-hidden" aria-labelledby="rs-cmp">
             <h2 id="rs-cmp" className="sr-only">Original claim and evidence-qualified statement</h2>
             <div className="grid lg:grid-cols-[minmax(0,1fr)_40px_minmax(0,1.2fr)]">
-              <div className="p-4 md:p-5 bg-critbg/40 border-b lg:border-b-0 border-line">
+              <div className="p-4 md:p-5 bg-[#FEF8F8] border-b lg:border-b-0 border-line">
                 <div className="flex items-center gap-2 mb-2"><XCircle size={16} className="text-neg" aria-hidden /><span className="label text-neg">Original claim</span></div>
                 <blockquote className="text-[1.0625rem] leading-relaxed text-ink">“{rep.original_claim}”</blockquote>
                 <ul className="mt-3 grid gap-1.5">
@@ -104,7 +104,7 @@ export default function Repair() {
                   {rwBusy && <Spinner label="Rewording…" />}
                 </div>
                 {rw && (
-                  <div className={`mt-3 rounded-md border p-3 ${rw.accepted ? "border-[#C3DDD3]" : "border-[#F1CACA] bg-critbg/40"}`}>
+                  <div className={`mt-3 rounded-md border p-3 ${rw.accepted ? "border-[#C3DDD3]" : "border-[#F1CACA] bg-[#FEF8F8]"}`}>
                     <div className="flex flex-wrap gap-1.5 mb-1">
                       <Badge tone="brand">Live AI · {rw.model}</Badge>
                       {rw.accepted ? <Badge tone="pos">accepted: every number is an engine value</Badge> : <Badge tone="neg">rejected</Badge>}

@@ -222,7 +222,7 @@ export default function Arena() {
               {scenarios.map((x) => {
                 const row = byScenario[x.id];
                 return (
-                  <tr key={x.id} className={`cursor-pointer ${sel === x.id ? "bg-brand-soft/60" : "hover:bg-subtle"}`} onClick={() => { setSel(x.id); setRep(0); }}>
+                  <tr key={x.id} className={`cursor-pointer ${sel === x.id ? "bg-brand-soft tinted" : "hover:bg-subtle"}`} onClick={() => { setSel(x.id); setRep(0); }}>
                     <td>
                       <button className="text-left font-medium text-[0.8125rem] hover:underline" onClick={(e) => { e.stopPropagation(); setSel(x.id); setRep(0); }} aria-pressed={sel === x.id}>{x.title}</button>
                       <div className="mt-0.5"><Badge>{CAT_TEXT[x.category] ?? x.category}</Badge></div>

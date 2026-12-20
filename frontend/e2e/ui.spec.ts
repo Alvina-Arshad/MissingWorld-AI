@@ -57,10 +57,31 @@ test("axe: no serious or critical violations on any page", async ({ page }) => {
   const report: string[] = [];
   for (const [label, path] of PAGES) {
     await page.goto(path);
-    await page.waitForTimeout(900);
+    await page.waitForLoadState("networkidle");   // audit the loaded page, not its spinner
+    await expect(page.locator("main .animate-spin")).toHaveCount(0, { timeout: 20_000 });
+    await page.waitForTimeout(300);
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    for (const v of bad) report.push(`${label}: ${v.id} (${v.impact}) ×${v.nodes.length} — ${v.nodes[0]?.target.join(" ")}`);
+    for (const v of bad) report.push(`${label}: ${v.id} (${v.impact}) ×${v.nodes.length} — ${v.nodes[0]?.target.join(" ")} — ${v.nodes[0]?.any[0]?.message ?? ""}`);
+  }
+  expect(report, report.join("\n")).toEqual([]);
+});
+
+test("axe: hovered and selected list items keep readable text", async ({ page }) => {
+  await loadConfirmedDemo(page);
+  await nav(page, "Evidence Repair Studio");   // records a second timeline step
+  await expect(page.getByText(/numbers engine-verified/)).toBeVisible({ timeout: 20_000 });
+  const report: string[] = [];
+  for (const [path, sel] of [["/replay", "main ol li button"], ["/arena", "main tbody tr"], ["/investigator", "main button[aria-pressed]"]] as const) {
+    await page.goto(path);
+    const items = page.locator(sel);
+    await expect(items.nth(1)).toBeVisible({ timeout: 20_000 });
+    for (let i = 0; i < 2; i++) {
+      await items.nth(i).hover();
+      const r = await new AxeBuilder({ page }).include("main").withTags(["wcag2aa"]).analyze();
+      for (const v of r.violations.filter((x) => x.impact === "serious" || x.impact === "critical"))
+        report.push(`${path} item ${i}: ${v.id} ×${v.nodes.length} — ${v.nodes[0]?.target.join(" ")} — ${v.nodes[0]?.any[0]?.message ?? ""}`);
+    }
   }
   expect(report, report.join("\n")).toEqual([]);
 });

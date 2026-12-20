@@ -67,3 +67,6 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0ms !impor
 .tbl.tbl-compact { display: table; table-layout: fixed; max-width: 100%; }
 .tbl.tbl-compact th, .tbl.tbl-compact td { padding: 0.375rem 0.3125rem; overflow-wrap: break-word; }
 .tbl.tbl-compact th { white-space: normal; }
+/* Theme colours are CSS variables, so Tailwind cannot generate opacity variants such as
+   bg-brand-soft/60: use solid tints. Muted text must stay readable on hover and selection tints. */
+.hover\:bg-subtle:hover .text-muted, .hover\:bg-subtle:hover .label { color: var(--c-ink2); }

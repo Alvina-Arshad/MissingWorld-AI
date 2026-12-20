@@ -150,7 +150,7 @@ export default function ClaimInvestigator() {
               <ul className="divide-y divide-line">
                 {candidates.map((c) => (
                   <li key={c.id}>
-                    <button className={`w-full text-left px-4 py-3 hover:bg-subtle ${claim?.id === c.id ? "bg-brand-soft/50" : ""}`} onClick={() => inv.setClaim(c)} aria-pressed={claim?.id === c.id}>
+                    <button className={`w-full text-left px-4 py-3 ${claim?.id === c.id ? "bg-brand-soft tinted" : "hover:bg-subtle"}`} onClick={() => inv.setClaim(c)} aria-pressed={claim?.id === c.id}>
                       <div className="flex flex-wrap gap-1.5 mb-1"><ProvBadge kind={c.provenance} /><Badge>{c.scope.replace(/_/g, " ")}</Badge>{c.claim_type === "unsupported" && <ProvBadge kind="unsupported" />}{c.generalizes_to_population && <Badge tone="warn">Generalises to population</Badge>}</div>
                       <div className="text-[0.8125rem] line-clamp-2">{c.text}</div>
                     </button>
