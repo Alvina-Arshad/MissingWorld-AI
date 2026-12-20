@@ -83,9 +83,9 @@ Gemini API (structured output and function calling) · FastAPI · Pydantic · Z3
 
 ## Honest status
 
-- **No working public deployment yet.** A free Render deployment is prepared, but not yet created. Source: https://github.com/Alvina-Arshad/MissingWorld-AI
+- **Live demo:** https://missingworld-ai.onrender.com (free Render instance; the first request after idle time can take about a minute). Source: https://github.com/Alvina-Arshad/MissingWorld-AI
 - **Every evaluation set is developer-authored.** These are small, non-independent benchmarks.
-- **Free-tier Gemini quota** is about 20 requests a day on the default model. The deterministic features and saved Arena results work without it.
+- **Free-tier Gemini quota** applies to the public demo (default `gemini-3.5-flash-lite`). The deterministic features and saved Arena results work without it.
 
 ## Disclosure
 

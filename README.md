@@ -8,10 +8,9 @@ Other AI tools explain the data you have. MissingWorld looks at the evidence you
 
 ![Reality Split: two feasible worlds from one dataset](docs/screenshots/p0/07-reality-split.png)
 
-- **Live demo:** not available yet.
-  - A Render Blueprint (`render.yaml`, free Docker web service) is ready, but the service still has to be created from the owner's Render account.
-  - The Deployxa project serves only the static frontend, without the API.
-  - See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Live demo:** https://missingworld-ai.onrender.com (Render free tier; no API key needed to try it).
+  - The first request after 15 idle minutes can take about a minute while the free instance wakes up.
+  - Verified on 2026-12-20: JSON API, all pages, a live Gemini extraction through the server, no secrets in frontend assets, and 15 of 17 browser tests run against the public URL (the other 2 assume a server *without* an AI key). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Source:** https://github.com/Alvina-Arshad/MissingWorld-AI
 - **Built for:** SLAY HACKS 2026 and GenHacks 2026 (AI / Agentic Systems track).
 
@@ -210,9 +209,9 @@ See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). The main ones:
 - Supported claim types: binary proportions, counts, threshold comparisons and two-group proportion comparisons, plus means *only* when finite outcome limits are given.
 - Absent populations can't be found without a reference list or a known total.
 - Live AI quality was measured on small developer-authored sets: 27 documents for extraction, 12 scenarios for the Arena. Every claim still needs human confirmation.
-- The free Gemini tier allows about 20 requests a day on `gemini-3.8-flash`. With several judges, the quota can run out, and the deterministic features keep working.
+- The public demo runs on Gemini's free tier (default model `gemini-3.5-flash-lite`). With several judges the quota can run out; the deterministic features and saved Arena results keep working.
 - On heavily masked data, decisions are usually *not established*, because the worst-case bounds are wide. That's the honest answer, and the Optimizer shows what would settle it.
-- There's no public deployment yet (see above).
+- The public demo is on Render's free tier: it sleeps when idle, and in-memory sessions are cleared when it restarts.
 
 ## AI-assisted development disclosure
 

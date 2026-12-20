@@ -2,12 +2,24 @@
 
 ## Current status (checked 2026-12-20)
 
-**There's no working public deployment yet.** The app hasn't been verified on any public URL, so none is listed in the README or the Devpost drafts.
+**Live: https://missingworld-ai.onrender.com** (Render free Docker web service, Blueprint-managed, region Oregon).
 
 | Host | State | Evidence |
 |---|---|---|
-| **Render** (free Docker web service) | **Ready to create, not created.** `render.yaml` is in the repository. Creating the service needs the owner's Render account. | `https://missingworld-ai.onrender.com/api/health` returns Render's plain-text `Not Found`, meaning no such service exists |
+| **Render** (free Docker web service) | **Live.** Created from `render.yaml`; deploys `main` (latest verified deploy: `a5c1132`). | `/api/health` returns `{"status":"ok",...}` as `application/json`; unknown `/api/*` paths return JSON 404, not the SPA |
 | **Deployxa** (`missingworld-ai.deployxa.online`) | Serves the static frontend only. The API isn't running there. | `/api/health` returns the SPA's `index.html` (`text/html`), not JSON |
+
+### Production verification (2026-12-20, against the public URL)
+
+- **API and routing:** health check is JSON; page routes such as `/tipping-point` serve the app; `/api/config` reports AI configured with default model `gemini-3.5-flash-lite`.
+- **Live Gemini through the deployed backend:** `POST /api/ai/extract` on the Aldermoor report returned HTTP 200 in about 4.5 s from `gemini-3.5-flash-lite` (3,144 tokens). It found the primary claim (98% satisfied vs the "at least 80%" target) with a grounded source quote. That run also returned one extra claim (the bare "80" with no threshold), the same kind of precision error the benchmarks count; people confirm claims before analysis.
+- **Guards:** AI requests without a session header return `session_required`; without consent, `consent_required`.
+- **No secrets exposed:** the Gemini key, the Deployxa token and any `AIza…` pattern were searched for in `index.html`, every served JS/CSS asset and the AI response: 0 matches.
+- **Browser tests against the public URL:** 15 of 17 pass, covering the full workflow, guided demo, report exports, Optimizer, Replay (hash chain and tamper detection), public experiments and accessibility checks. The 2 that fail are written for a server *without* an AI key and assert that the AI buttons are disabled; in production they are correctly enabled.
+- **Found and fixed during verification (`a5c1132`):**
+  - At 768px the top-bar badge "AI on · gemini-3.8-flash" (shown only when a key is configured) pushed the help link 46px off-screen. The model name now shows from the `xl` breakpoint; the mobile test now simulates a configured server and fails without the fix.
+  - `gemini-3.8-flash` returned HTTP 503 ("temporarily unavailable") from production, so the default became `gemini-3.5-flash-lite`, the model behind every published live benchmark. Applied with a Blueprint manual sync (only `MW_GEMINI_MODEL` and `MW_ALLOWED_MODELS` changed).
+- **Render note:** pushes to `main` did not trigger a deploy automatically here; deploys were started with *Manual Deploy → Deploy latest commit*, and `render.yaml` env changes need *Blueprint → Manual sync*.
 
 No billing has been enabled anywhere.
 
@@ -128,7 +140,7 @@ Decide this only after Option A is live. It changes nothing about the Render dep
 
 Judges can use live AI with the server's key, without supplying their own. Each browser session is capped at 15 AI calls, and the whole server at 20 per minute and 200 per day. When a limit is reached, the UI says so, and the deterministic features keep working.
 
-The Gemini **free tier** is the real constraint: about 20 requests a day on `gemini-3.8-flash`. After that, the provider falls back to `gemini-3.5-flash-lite`, then `gemini-3.5-flash`, and each answer shows the model that produced it. With many judges, the daily quota can run out. AI features then report `quota_exceeded`. The Arena's saved results, the built-in demos and every engine feature still work. A paid Gemini tier would avoid this, but only with the owner's approval.
+The Gemini **free tier** is the real constraint. Production defaults to `gemini-3.5-flash-lite` (set in `render.yaml`), with fallbacks to `gemini-3.5-flash` and `gemini-3.8-flash` (about 20 requests a day), and each answer shows the model that produced it. The app also caps AI use at 15 calls per session, 20 per minute and 200 per day. With many judges, the daily quota can run out. AI features then report `quota_exceeded`. The Arena's saved results, the built-in demos and every engine feature still work. A paid Gemini tier would avoid this, but only with the owner's approval.
 
 ## Local and other Docker hosts
 

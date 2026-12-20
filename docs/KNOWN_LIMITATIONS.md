@@ -35,7 +35,7 @@
 
   That's why a person confirms every claim.
 - **The Arena compares one model.** `gemini-3.5-flash-lite`, 3 runs per scenario. The tool-assisted condition used about 6× the tokens and 2× the latency. A stronger model, or another prompt, could narrow the gap.
-- **Free-tier quota.** About 20 requests a day on `gemini-3.8-flash`, with a fallback to the lite and 3.5 models. Benchmarks used `gemini-3.5-flash-lite` for that reason. On a public deployment with several judges, the daily quota can run out. AI features then report `quota_exceeded`, and everything else keeps working.
+- **Free-tier quota.** The public demo defaults to `gemini-3.5-flash-lite` (the benchmark model), falling back to `gemini-3.5-flash` and `gemini-3.8-flash` (about 20 requests a day). On a public deployment with several judges, the daily quota can run out. AI features then report `quota_exceeded`, and everything else keeps working.
 - **Gemini is the only implemented provider.** The interface allows others.
 - **Injection defences reduce risk but can't remove it.** They are prompt isolation, schema-only output, quote grounding, heuristics, and a model that can't act. A model can still extract a claim wrongly.
 - **The agent loop is bounded** to 8 steps (the Arena to 6 turns). The deterministic planner covers the same tools without AI.
@@ -58,10 +58,10 @@
 
 ## Product
 
-- **No working public deployment yet.**
-  - The Deployxa project serves only the static frontend, because its builds ignore the Dockerfile.
-  - A Render Blueprint (`render.yaml`) is ready, but the service hasn't been created, which needs the owner's Render account.
-  - See DEPLOYMENT.md.
+- **Free hosting.** The public demo (https://missingworld-ai.onrender.com) is a free Render instance.
+  - It sleeps after 15 idle minutes; the next request takes about a minute.
+  - Sessions live in memory, so a restart or redeploy clears investigations in progress.
+  - The Deployxa project still serves only the static frontend (its builds ignore the Dockerfile). See DEPLOYMENT.md.
 - **No accounts, persistence or sharing.** This is deliberate: there's no fake authentication.
 - **Not formally audited.** Accessibility is tested with axe-core and keyboard checks, including on the P1 pages, but isn't formally audited. Screen readers haven't been tested.
 - **Not a certification.** The Integrity Report and replay bundles are reproducibility artifacts, not statistical, legal or scientific certifications.

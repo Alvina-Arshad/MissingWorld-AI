@@ -77,9 +77,9 @@ The masks are simulations on complete data. They say nothing about how any real 
 
 ## Honest status
 
-- **Live AI:** needs a Gemini key on the server. All evaluation sets are developer-authored and small (27 extraction documents, 12 Arena scenarios), so they aren't independent validation. Every extracted claim is still confirmed by a person. The free Gemini tier allows about 20 requests a day on the default model.
+- **Live AI:** needs a Gemini key on the server. All evaluation sets are developer-authored and small (27 extraction documents, 12 Arena scenarios), so they aren't independent validation. Every extracted claim is still confirmed by a person. The public demo uses Gemini's free tier (default `gemini-3.5-flash-lite`), so its quota can run out.
 - **Honest answers can be unexciting.** With most outcomes unknown and no confirmed assumptions, MissingWorld usually says *not established*. It never gave a confident wrong answer, but it rarely gives a confident right one either. The Optimizer then shows what evidence would settle it.
-- **Deployment:** no working public deployment yet. A free Render deployment is prepared, but not yet created. See `docs/DEPLOYMENT.md`. Source: https://github.com/Alvina-Arshad/MissingWorld-AI
+- **Deployment:** live at https://missingworld-ai.onrender.com (free Render instance; it sleeps when idle, so the first request can take about a minute). See `docs/DEPLOYMENT.md`. Source: https://github.com/Alvina-Arshad/MissingWorld-AI
 - **Development:** built with the help of an AI coding assistant. See the README disclosure.
 
 ## Built with
