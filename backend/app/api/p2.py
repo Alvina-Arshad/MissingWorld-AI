@@ -12,6 +12,7 @@ from ..engines import adversarial as adv
 from ..engines import decision as dec
 from ..engines import sensitivity as sens
 from ..engines import multiclaim as mc
+from ..engines import lineage
 from ..session import sid_of
 
 router = APIRouter(prefix="/api")
@@ -50,6 +51,7 @@ def multiclaim_solve(spec: mc.MCSpec, x_mw_session: Optional[str] = Header(None)
 def adversarial_solve(problem: adv.AdvProblem, x_mw_session: Optional[str] = Header(None)):
     out = adv.solve(problem)
     STORE.record_event(sid_of(x_mw_session), "adversarial_run", {"objective": problem.objective, "verdict": out["verdict"],
+                                                                 "problem_id": lineage.problem_id(problem.model_dump(mode="json")),
                                                                  "counterexample": out.get("counterexample"), "engine": adv.ENGINE})
     return out
 
@@ -58,6 +60,7 @@ def adversarial_solve(problem: adv.AdvProblem, x_mw_session: Optional[str] = Hea
 def decision_solve(problem: dec.DProblem, x_mw_session: Optional[str] = Header(None)):
     out = dec.solve(problem)
     STORE.record_event(sid_of(x_mw_session), "decision_run", {"objective": problem.objective, "recommended": out["recommended"],
+                                                              "problem_id": lineage.problem_id(problem.model_dump(mode="json")),
                                                               "strategies": out["strategies"], "engine": dec.ENGINE})
     return out
 

@@ -3,6 +3,7 @@ import "@xyflow/react/dist/style.css";
 import { RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Badge, Card, NeedsAnalysis, PageHeader } from "../components/ui";
+import LineagePanel from "../components/LineagePanel";
 import type { GraphNode } from "../lib/types";
 import { useInv } from "../state/Investigation";
 
@@ -121,6 +122,7 @@ export default function EvidenceGraph() {
     <div className="max-w-[1440px] mx-auto">
       <PageHeader title="Evidence Graph" subtitle="How the verdict depends on the claim, the data, the unknowns and the assumptions — built from the live investigation state." />
       {analysis ? <ReactFlowProvider><Graph key={analysis.input_hash} /></ReactFlowProvider> : <NeedsAnalysis />}
+      <div className="mt-4"><LineagePanel refreshKey={analysis?.input_hash} /></div>
     </div>
   );
 }
