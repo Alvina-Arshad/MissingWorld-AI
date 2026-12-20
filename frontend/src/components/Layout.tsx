@@ -1,5 +1,5 @@
 import {
-  BookOpen, ChevronsLeft, ChevronsRight, Database, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, LayoutDashboard,
+  BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, LayoutDashboard,
   Menu, Network, PlayCircle, Scale, Settings as SettingsIcon, ShieldCheck, Users, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -23,6 +23,9 @@ const NAV: { section: string; items: Item[] }[] = [
     { to: "/reality", label: "Reality Split", icon: <GitBranch size={16} /> },
     { to: "/tipping", label: "Tipping Point Lab", icon: <FlaskConical size={16} /> },
     { to: "/robustness", label: "Decision Robustness", icon: <Scale size={16} /> },
+  ] },
+  { section: "Decide", items: [
+    { to: "/optimizer", label: "Evidence Optimizer", icon: <Crosshair size={16} /> },
   ] },
   { section: "Output", items: [{ to: "/reports", label: "Integrity Reports", icon: <FileText size={16} /> }] },
   { section: "System", items: [

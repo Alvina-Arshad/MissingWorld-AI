@@ -110,6 +110,34 @@ def test_decision_reachability_matches_outcome_enumeration():
         assert d["not_met_reachable"] == not_seen, (p, plan, d)
 
 
+def test_extreme_outcome_windows_match_enumeration():
+    """The two extreme landing positions of the remaining interval are exactly the lowest and the
+    highest interval over every possible outcome, and none is wider than the guaranteed width."""
+    from app.engines.optimizer import bounds_after_extremes
+    rng = random.Random(11)
+    checked = 0
+    for _ in range(300):
+        p = _random_problem(rng, "max_width_reduction")
+        try:
+            p.validate()
+        except OptimizerError:
+            continue
+        plan = {g.name: rng.randint(0, g.capacity) for g in p.groups}
+        b = bounds_after_extremes(p, plan)
+        per_group = [[z for z in range(plan[g.name] + 1) if max(0, g.L - z) <= min(g.m - plan[g.name], g.U - z)] for g in p.groups]
+        intervals = []
+        for zs in itertools.product(*per_group):
+            lo = p.y + sum(max(z, g.L) for z, g in zip(zs, p.groups))
+            hi = p.y + sum(min(z + g.m - plan[g.name], g.U) for z, g in zip(zs, p.groups))
+            intervals.append((lo, hi))
+            assert hi - lo <= b["width_after_records"]
+        assert min(intervals) == tuple(b["if_all_negative_records"]), (p, plan)
+        assert max(intervals) == tuple(b["if_all_positive_records"]), (p, plan)
+        assert max(hi - lo for lo, hi in intervals) == b["width_after_records"]  # the guarantee is tight
+        checked += 1
+    assert checked > 100
+
+
 def test_aldermoor_decision_needs_604_favourable_follow_ups():
     p = OptProblem(N=1000, y=196, groups=[OptGroup("All", 800)], budget=603, operator=">=", threshold=F(4, 5))
     d = decision_after(p, {"All": 603})

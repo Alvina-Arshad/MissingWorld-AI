@@ -216,11 +216,19 @@ def decision_after(p: OptProblem, plan: dict[str, int]) -> Optional[dict]:
 
 
 def bounds_after_extremes(p: OptProblem, plan: dict[str, int]) -> dict:
-    """Population-rate interval now, and the narrowest guaranteed width after the plan."""
+    """Population-rate interval now, the guaranteed width after the plan, and where the
+    remaining interval lands in the two extreme outcomes (every collected outcome negative /
+    positive, as far as the confirmed ranges allow). Every other outcome lands in between."""
     L, U = sum(g.L for g in p.groups), sum(g.U for g in p.groups)
-    w_after = sum(remaining_width(g, plan.get(g.name, 0)) for g in p.groups)
+    n = {g.name: plan.get(g.name, 0) for g in p.groups}
+    w_after = sum(remaining_width(g, n[g.name]) for g in p.groups)
+    lower_max = sum(max(min(n[g.name], g.U), g.L) for g in p.groups)
+    upper_min = sum(min(max(g.m - n[g.name], g.L), g.U) for g in p.groups)
     return {"lower_now": (p.y + L) / p.N, "upper_now": (p.y + U) / p.N, "width_now_records": U - L,
-            "width_after_records": w_after, "width_now": (U - L) / p.N, "width_after": w_after / p.N}
+            "width_after_records": w_after, "width_now": (U - L) / p.N, "width_after": w_after / p.N,
+            "if_all_negative_records": [p.y + L, p.y + upper_min], "if_all_positive_records": [p.y + lower_max, p.y + U],
+            "if_all_negative": [(p.y + L) / p.N, (p.y + upper_min) / p.N],
+            "if_all_positive": [(p.y + lower_max) / p.N, (p.y + U) / p.N]}
 
 
 # ---- exact optimisation -------------------------------------------------------------

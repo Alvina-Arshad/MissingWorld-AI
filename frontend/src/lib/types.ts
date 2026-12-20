@@ -146,3 +146,39 @@ export const VERDICTS = {
   insufficient: "Insufficient information to calculate",
   review: "Investigation requires review",
 } as const;
+
+// ---- Evidence Collection Optimizer (backend/app/engines/optimizer.py) ----
+export type OptObjective = "max_width_reduction" | "min_cost_target_width" | "min_cost_decision_reachable";
+export interface OptGroupConfig { group: string; cost: number; capacity?: number | null; minimum: number; weight: number; min_rate?: number | null; max_rate?: number | null }
+export interface OptDecision {
+  already_established: "met" | "not_met" | null; met_reachable: boolean; not_met_reachable: boolean;
+  rule: { direction: "ge" | "le"; unknown_positive_bound: number };
+  count_rules: null | {
+    met_if_positives_at_least?: number | null; not_met_if_positives_at_most?: number | null;
+    met_if_positives_at_most?: number | null; not_met_if_positives_at_least?: number | null; collected: number;
+  };
+  always_resolved: boolean;
+}
+export interface OptStrategy {
+  strategy: "cheapest_first" | "proportional" | "random" | "optimized"; plan: Record<string, number>; cost: number; value: number;
+  width_after_records?: number; meets_minimums?: boolean; decision?: OptDecision | null; value_range?: [number, number];
+  replications?: number; seed?: number; share_meeting_minimums?: number; verified?: boolean; within_budget?: boolean; execution_ms?: number;
+}
+export interface OptGroupOut {
+  name: string; unknown: number; cost: number; capacity: number; minimum: number; weight: number; assumed_min_rate: number; assumed_max_rate: number;
+  L: number; U: number; width_records: number; slack: number; recommended: number; remaining_width_records: number;
+}
+export interface OptimizerResult {
+  objective: OptObjective; status: "optimal" | "infeasible" | "unknown"; reason?: string | null; groups: OptGroupOut[];
+  optimal: OptStrategy | null; strategies: OptStrategy[];
+  bounds: {
+    lower_now: number; upper_now: number; width_now_records: number; width_after_records: number; width_now: number; width_after: number;
+    if_all_negative: [number, number]; if_all_positive: [number, number]; if_all_negative_records: [number, number]; if_all_positive_records: [number, number];
+  };
+  decision: OptDecision | null;
+  marginal: { group: string; collected: number; capacity: number; next_observation_value: number; next_observation_cost: number | null; value_per_cost: number | null; observations_before_any_guaranteed_gain: number }[];
+  budget_curve: { budget: number; feasible: boolean; value?: number; cost?: number; width_after_records?: number; width_after?: number; cheapest_first_width?: number; proportional_width?: number }[];
+  illustrative: null | { p_established_met: number; p_established_not_met: number; p_still_undetermined: number; model: string; warning: string };
+  model: string; notes: string[];
+  population: { N: number; y: number; n: number; m: number; groups_source: string; input_hash: string; verdict: string; threshold: { operator: Op; value: number } | null };
+}

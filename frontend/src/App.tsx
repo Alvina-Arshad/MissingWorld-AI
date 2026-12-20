@@ -15,6 +15,7 @@ const RealitySplit = lazy(() => import("./pages/RealitySplit"));
 const TippingLab = lazy(() => import("./pages/TippingLab"));
 const Robustness = lazy(() => import("./pages/Robustness"));
 const Reports = lazy(() => import("./pages/Reports"));
+const Optimizer = lazy(() => import("./pages/Optimizer"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Methodology = lazy(() => import("./pages/Methodology"));
 
@@ -39,6 +40,7 @@ export default function App() {
                 <Route path="reality" element={<RealitySplit />} />
                 <Route path="tipping" element={<TippingLab />} />
                 <Route path="robustness" element={<Robustness />} />
+                <Route path="optimizer" element={<Optimizer />} />
                 <Route path="reports" element={<Reports />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="methodology" element={<Methodology />} />
