@@ -437,7 +437,15 @@ export default function Optimizer() {
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
-                  {curveData.every((d) => d.opt === d.cheap && d.opt === d.prop) && <p className="text-[0.75rem] text-muted">The three lines coincide here: with equal costs, equal priorities and no rate ranges every observation removes exactly one record of uncertainty. They separate under example constraints.</p>}
+                  {curveData.every((d) => d.opt === d.cheap && d.opt === d.prop) ? <p className="text-[0.75rem] text-muted">The three lines coincide here: with equal costs, equal priorities and no rate ranges every observation removes exactly one record of uncertainty. They separate under example constraints.</p>
+                    : (() => {
+                        // a strategy line drawn under the optimized line looks like missing data: say where it coincides
+                        const from = (k: "cheap" | "prop") => { const i = curveData.findIndex((_, j) => curveData.slice(j).every((e) => e[k] === e.opt)); return i > 0 ? curveData[i].budget : null; };
+                        const c = from("cheap"), q = from("prop");
+                        return (c != null || q != null) && <p className="text-[0.75rem] text-muted">
+                          {c != null && <>Cheapest first matches the optimum from budget {c.toLocaleString()} on, so its line is hidden under the optimized line there. </>}
+                          {q != null && <>Proportional matches the optimum from budget {q.toLocaleString()} on.</>}</p>;
+                      })()}
                   {weighted && <p className="text-[0.75rem] text-muted">With unequal priorities the optimized plan maximises the priority-weighted reduction, so its unweighted width can be above a strategy that ignores priorities.</p>}
                 </>
               )}

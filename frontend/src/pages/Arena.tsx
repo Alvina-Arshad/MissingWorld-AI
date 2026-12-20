@@ -37,8 +37,8 @@ function Scoreboard({ a, b }: { a: ArenaAggregate; b: ArenaAggregate }) {
   return (
     <div className="grid gap-3">
       <div className="grid grid-cols-2 gap-3 text-[0.8125rem] font-semibold">
-        <div className="text-right" style={{ color: A_TEXT }}>A · Model alone <span className="font-normal text-ink2 num">({a.runs} answers)</span></div>
-        <div className="text-brand">B · Model + MissingWorld tools <span className="font-normal text-ink2 num">({b.runs} answers)</span></div>
+        <div className="text-right" style={{ color: A_TEXT }}>A · Model alone <span className="block sm:inline font-normal text-ink2 num">({a.runs} answers)</span></div>
+        <div className="text-brand">B · Model + MissingWorld tools <span className="block sm:inline font-normal text-ink2 num">({b.runs} answers)</span></div>
       </div>
       {METRICS.map((m) => {
         const va = a[m.key] as number | null, vb = b[m.key] as number | null;

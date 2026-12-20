@@ -44,13 +44,13 @@ function SideNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   return (
     <nav aria-label="Primary" className="flex-1 overflow-y-auto px-2 py-3">
       {NAV.map((sec) => (
-        <div key={sec.section} className="mb-3">
+        <div key={sec.section} className="mb-3 lg:mb-2">
           {!collapsed && <div className="px-2.5 pb-1 text-[0.6875rem] font-semibold tracking-wider text-muted uppercase">{sec.section}</div>}
           <ul>
             {sec.items.map((it) => (
               <li key={it.to}>
                 <NavLink to={it.to} end={it.to === "/"} onClick={onNavigate} title={collapsed ? it.label : undefined}
-                  className={({ isActive }) => `relative flex items-center gap-2.5 rounded-md px-2.5 h-9 text-[0.8125rem] font-medium transition-colors ${
+                  className={({ isActive }) => `relative flex items-center gap-2.5 rounded-md px-2.5 h-9 lg:h-8 text-[0.8125rem] font-medium transition-colors ${
                     isActive ? "bg-brand-soft text-brand" : "text-ink2 hover:bg-subtle hover:text-ink"} ${collapsed ? "justify-center" : ""}`}>
                   {({ isActive }) => (<>
                     {isActive && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-brand" aria-hidden />}
@@ -163,7 +163,7 @@ export default function Layout() {
             </optgroup>
           </select>
           <div className="hidden xl:flex min-w-0 items-center gap-1.5 text-[0.75rem] text-ink2 max-w-[200px]" title={obs ? `Current observed dataset: ${obs.label}` : "Current observed dataset"}>
-            <Database size={14} className="text-muted shrink-0" aria-hidden /><span className="truncate">{obs ? obs.label : "No dataset"}</span>
+            <Database size={14} className="text-muted shrink-0" aria-hidden /><span className="truncate">{obs ? obs.label.replace(/\s*\([^)]*\)\s*$/, "") : "No dataset"}</span>
           </div>
           <span className={`hidden md:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded px-2 h-7 text-[0.6875rem] font-medium border ${ai?.configured ? "border-[#C3DDD3] text-pos bg-[#E7F2EE]" : "border-line text-muted bg-subtle"}`}
             title={ai?.configured ? `Live AI configured: ${ai.provider} ${ai.model}. If its quota is used up the server falls back to: ${(ai.allowed_models ?? []).filter((m) => m !== ai.model).join(", ") || "none"}. Each result shows the model that actually answered.` : "No AI key configured on the server"}>

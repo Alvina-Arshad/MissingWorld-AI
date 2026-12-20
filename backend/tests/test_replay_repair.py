@@ -66,6 +66,19 @@ def test_repair_states_collection_needed_from_the_optimizer(c):
     assert out["additional_evidence"][0].startswith("At least 604 more outcomes")
 
 
+def test_coverage_gap_is_stated_in_percentage_points_not_percent(c):
+    # coverage_disparity is max - min of two coverage rates: a difference of rates, i.e. percentage points
+    sid = "rr-coverage-pp-01"
+    res = c.post("/api/analysis", json=req_for(c, sid=sid), headers=H(sid)).json()
+    ms = res["missingness"]
+    covs = [g["coverage"] for g in ms["groups"] if g["coverage"] is not None]
+    gap = (max(covs) - min(covs)) * 100
+    q = next(x for x in res["evidence_questions"] if x.startswith("Coverage across"))
+    assert f"({gap:.1f} percentage points apart)" in q
+    assert f"{min(covs) * 100:.1f}%" in q and f"{max(covs) * 100:.1f}%" in q
+    assert not any("differs by" in x for x in res["evidence_questions"])
+
+
 def test_repair_requires_a_confirmed_claim(c):
     sid = "rr-unconf-0001"
     r = c.post("/api/repair", json=req_for(c, sid=sid, status="proposed"), headers=H(sid))

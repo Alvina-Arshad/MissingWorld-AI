@@ -588,8 +588,11 @@ def _questions(claim, pop: PopulationData, cx, ms: MissingnessSummary) -> list[s
         q.append(f"Can outcomes be obtained for a random follow-up sample of the {ms.unknown_total:,} individuals with unknown outcomes? Even a small random follow-up narrows the plausible range.")
         q.append("Why did non-respondents not respond? Is there evidence that response depended on the outcome itself?")
     if ms.groups and ms.coverage_disparity and ms.coverage_disparity > 0.05:
-        low = min((g for g in ms.groups if g.coverage is not None), key=lambda g: g.coverage)
-        q.append(f"Coverage differs by {_pct(ms.coverage_disparity)} across {ms.group_column}; how will under-covered groups such as '{low.group}' ({_pct(low.coverage)}) be reached?")
+        covered = [g for g in ms.groups if g.coverage is not None]
+        low, high = min(covered, key=lambda g: g.coverage), max(covered, key=lambda g: g.coverage)
+        # coverage_disparity is a difference of two rates, so it is stated in percentage points
+        q.append(f"Coverage across {ms.group_column} ranges from {_pct(low.coverage)} in '{low.group}' to {_pct(high.coverage)} in '{high.group}' "
+                 f"({ms.coverage_disparity * 100:.1f} percentage points apart); how will under-covered groups such as '{low.group}' be reached?")
     if cx.available and cx.status == "contingent":
         q.append(f"Is there independent evidence that at least {_pct(cx.required_rate_among_missing)} of non-respondents hold the positive outcome?")
     if ms.reference_total is None:

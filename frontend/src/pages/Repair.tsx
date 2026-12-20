@@ -85,7 +85,7 @@ export default function Repair() {
                 <blockquote className="text-[1.0625rem] leading-relaxed text-ink">“{rep.original_claim}”</blockquote>
                 <ul className="mt-3 grid gap-1.5">
                   {rep.problems.map((p) => (
-                    <li key={p.id} className="flex items-start gap-2 text-[0.8125rem]"><Badge tone={SEV[p.severity]}>{p.severity}</Badge><span><b className="font-medium">{p.title}.</b> <span className="text-ink2">{p.detail}</span></span></li>
+                    <li key={p.id} className="flex items-start gap-2 text-[0.8125rem]"><span className="w-14 shrink-0"><Badge tone={SEV[p.severity]}>{p.severity}</Badge></span><span><b className="font-medium">{p.title}.</b> <span className="text-ink2">{p.detail}</span></span></li>
                   ))}
                   {rep.problems.length === 0 && <li className="text-[0.8125rem] text-ink2">No problem detected: the claim matches what the evidence supports.</li>}
                 </ul>

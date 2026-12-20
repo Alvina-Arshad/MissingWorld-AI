@@ -214,8 +214,10 @@ def build_repair(res: AnalysisResult) -> dict:
             additional.insert(1 if collection.get("met") is not None else 0,
                               f"At least {_n(collection['not_met'])} more outcomes must be collected before it could be established as not met.")
 
-    for kind, detail in (("Verification", f"{v.status.value}; engines agree: {v.engines_agree}"),
-                         ("Population source", ms.reference_source),
+    agree = {True: "pandas and DuckDB agree", False: "pandas and DuckDB disagree"}.get(v.engines_agree, "engine agreement not checked")
+    source = {"dataset": "reference dataset (one row per member)", "manual": "population size entered by the user"}.get(ms.reference_source, ms.reference_source)
+    for kind, detail in (("Verification", f"{v.status.value.replace('_', ' ')}; {agree}"),
+                         ("Population source", source),
                          ("Bounds method", b.method),
                          ("Counterexample", f"{cx.status} · solver {cx.solver}"),
                          ("Engine", f"MissingWorld {res.engine_version} · input {res.input_hash[:12]}")):
