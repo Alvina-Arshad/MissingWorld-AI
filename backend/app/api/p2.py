@@ -202,3 +202,49 @@ def certificate_examples():
     return {"genuine": good,
             "altered_without_resealing": {"note": "Repair cost changed from 110 to 60; digest left as it was.", "certificate": edited},
             "altered_and_resealed": {"note": "Same change, digest recomputed: the arithmetic check catches it.", "certificate": forged}}
+
+
+class TamperRequest(BaseModel):
+    certificate: dict
+    reseal: bool = False
+
+
+@router.post("/certificates/tamper")
+def certificate_tamper(body: TamperRequest):
+    """Demonstration only: change one claimed number in a copy of the certificate."""
+    _size_guard(body.certificate)
+    c = json.loads(json.dumps(body.certificate))
+    r, k, what = c.get("result") or {}, c.get("kind"), None
+    try:
+        if k == "multiclaim" and (r.get("repair") or {}).get("objective") is not None:
+            old = r["repair"]["objective"]
+            r["repair"]["objective"] = str(cert_verify.Q(old) / 2)
+            what = f"repair cost {old} → {r['repair']['objective']}"
+        elif k == "multiclaim" and r.get("witness"):
+            g = sorted(r["witness"])[0]
+            r["witness"][g]["n"] += 1000
+            what = f"witness size of group '{g}' increased by 1,000"
+        elif k == "multiclaim" and r.get("decisions"):
+            d = r["decisions"][0]
+            d["verdict"] = "refuted" if d["verdict"] != "refuted" else "established"
+            what = f"decision '{d['id']}' verdict changed to {d['verdict']}"
+        elif k == "adversarial" and (r.get("counterexample") or {}).get("flips"):
+            old = r["counterexample"]["flips"]
+            r["counterexample"]["flips"] = max(0, old - 1)
+            what = f"counterexample size {old} → {r['counterexample']['flips']}"
+        elif k == "adversarial":
+            r["verdict"] = "always_passes" if r.get("verdict") != "always_passes" else "always_fails"
+            what = f"verdict changed to {r['verdict']}"
+        elif k == "decision":
+            others = [s["id"] for s in r.get("strategies", []) if s["id"] != r.get("recommended")]
+            old = r.get("recommended")
+            r["recommended"] = others[0] if others else old
+            what = f"recommendation {old} → {r['recommended']}"
+    except (KeyError, TypeError, ValueError, cert_verify.Malformed):
+        what = None
+    if what is None:
+        raise HTTPException(422, "No claimed number in this certificate can be altered for the demonstration.")
+    c["summary"] = str(c.get("summary", "")) + " [ALTERED FOR DEMONSTRATION]"
+    if body.reseal:
+        c = cert_issue.reseal(c)
+    return {"certificate": c, "change": what, "resealed": body.reseal}

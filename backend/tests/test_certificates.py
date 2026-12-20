@@ -154,3 +154,8 @@ def test_api_issue_verify_package():
         assert c.post("/api/certificates/verify", json=big).status_code == 413
         kinds = [e["kind"] for e in c.get("/api/replay/timeline", headers=h).json()["events"]]
         assert "certificate_issued" in kinds
+
+
+def test_published_verifier_copy_matches_source():
+    docs = Path(__file__).resolve().parents[2] / "docs" / "certificates" / "verify_certificate.py"
+    assert docs.read_text() == VERIFIER.read_text()

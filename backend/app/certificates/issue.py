@@ -170,7 +170,11 @@ def multiclaim_certificate(spec: mc.MCSpec, res: dict, include_sources: bool = F
             item["farkas"] = _infeasibility_proof(sp, ids, V.decision_rows(dd, d["verdict"] == "refuted"))
         decs.append(item)
     out["decisions"] = decs
-    status_text = {"sat": "The claims are mutually consistent.", "unsat": f"The claims conflict: {', '.join(res.get('conflict', {}).get('claims', []))}.",
+    sub_ids = (res.get("substantive_conflict") or {}).get("claims")
+    conf_ids = (res.get("conflict") or {}).get("claims", [])
+    unsat_text = (f"The claims cannot all be true: {', '.join(sub_ids)} conflict even with fractional counts."
+                  if sub_ids else f"The claims cannot all be true: {', '.join(conf_ids)} conflict.")
+    status_text = {"sat": "The claims are mutually consistent.", "unsat": unsat_text,
                    "unknown": "The solver could not decide.", "timeout": "The solver timed out."}.get(res["status"], res["status"])
     return _finish("multiclaim", sp, out, engine=mc.ENGINE, summary=status_text,
                    assumptions=["Group relations (exclusive, exhaustive, subset, union) are exactly those stated in the problem.",

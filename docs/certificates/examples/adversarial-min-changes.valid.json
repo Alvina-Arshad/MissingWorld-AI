@@ -1,7 +1,7 @@
 {
   "schema": "missingworld.certificate/1",
   "kind": "adversarial",
-  "created_at": "2026-12-20T21:16:18+00:00",
+  "created_at": "2026-12-20T21:18:35+00:00",
   "investigation_id": "9cd5391b132d04b2",
   "engine": {
     "name": "adversarial/1.0",
@@ -106,7 +106,7 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "JSON with sorted keys, no insignificant whitespace, UTF-8, the 'integrity' field excluded",
-    "digest": "1c958913dd0f937a92ddf122c3f635963deaf8a1b033e5cd3159ae0de6bc02a1",
+    "digest": "46774b4609e4d5465c147add3c1d527234b92648b0618bba8abae80f4004771e",
     "note": "A hash is an integrity mechanism, not a digital signature: it shows whether the content changed, not who produced it."
   }
 }

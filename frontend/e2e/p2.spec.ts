@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+import { fresh, loadConfirmedDemo, nav } from "./helpers";
+
+test("multi-claim engine: employee report contradiction derived, repairs hypothetical", async ({ page }) => {
+  await fresh(page);
+  await nav(page, "Multi-Claim Reality Engine");
+  await page.getByRole("button", { name: "Check consistency" }).click();
+  const main = page.locator("main");
+  // 600 x 90% + 400 x 50% = 740 of 1,000 = 74%, reported 85%: 11 percentage points
+  await expect(main).toContainText("74%", { timeout: 20_000 });
+  await expect(main).toContainText("85%");
+  await expect(main).toContainText("11 percentage points");
+  await expect(main.getByText("Hypothetical").first()).toBeVisible();
+  await expect(main.getByText("Re-checked").first()).toBeVisible();
+});
+
+test("adversarial engine: Aldermoor minimum counterexample against an explicit reference", async ({ page }) => {
+  await loadConfirmedDemo(page);
+  await nav(page, "Adversarial Evidence");
+  const status = page.getByRole("status", { name: "Adversarial result" });
+  await expect(status).toContainText("178", { timeout: 20_000 });
+  await expect(status).toContainText("Minimum counterexample");
+  await expect(page.getByText(/modelling choice, not a finding/)).toBeVisible();
+  await page.getByRole("radio", { name: /Most extreme worlds/ }).check();
+  await expect(page.getByText("Closest passing world").or(page.getByRole("heading", { name: /passing world/i })).first()).toBeVisible({ timeout: 20_000 });
+});
+
+test("decision strategy: collection judged by total loss, regions and honest search label", async ({ page }) => {
+  await loadConfirmedDemo(page);
+  await nav(page, "Decision Strategy");
+  const rec = page.getByRole("status", { name: "Recommended strategy" });
+  // defaults: wrong approval 5000, wrong rejection 2000, delay 250, cost 1 per outcome (800 unknown)
+  await expect(rec).toContainText("Collect evidence, then decide", { timeout: 20_000 });
+  await expect(rec).toContainText("1,050");
+  await expect(rec).toContainText("Candidate plan search");
+  await expect(rec).toContainText("not general business advice");
+  // raising the delay cost above the saving flips the recommendation to reject
+  await page.getByLabel("Delay cost", { exact: true }).fill("1500");
+  await expect(rec).toContainText("Reject now", { timeout: 20_000 });
+  await expect(page.getByRole("table", { name: "Recommendation by scaled error costs" })).toBeVisible();
+  // expected loss requires explicit probabilities
+  await page.getByRole("radio", { name: /Expected loss/ }).check();
+  await expect(page.getByText("Enter a probability for every group")).toBeVisible();
+});
+
+test("proof certificates: issue, verify, tamper with and without resealing, download package", async ({ page }) => {
+  await loadConfirmedDemo(page);
+  await nav(page, "Proof Certificates");
+  await page.getByRole("button", { name: "Issue and verify" }).click();
+  await expect(page.getByText("Proof checked").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("status").filter({ hasText: "solver-reported" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Alter, keep old digest" }).click();
+  await expect(page.getByText("Verification failed")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Alter and recompute digest" }).click();
+  await expect(page.getByText(/integrity alone would accept it/)).toBeVisible({ timeout: 20_000 });
+  const dl = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Package (.zip)" }).click();
+  expect((await dl).suggestedFilename()).toMatch(/\.zip$/);
+  // adversarial certificate for the investigation: 178 proven minimal by the bound
+  await page.getByRole("radio", { name: /Minimum counterexample/ }).check();
+  await page.getByRole("button", { name: "Issue and verify" }).click();
+  await expect(page.getByText("178 is the minimum number of changes")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Every claimed result verified")).toBeVisible();
+});

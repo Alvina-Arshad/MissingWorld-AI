@@ -1,7 +1,7 @@
 {
   "schema": "missingworld.certificate/1",
   "kind": "multiclaim",
-  "created_at": "2026-12-20T21:16:18+00:00",
+  "created_at": "2026-12-20T21:18:35+00:00",
   "investigation_id": "90a363513c550938",
   "engine": {
     "name": "multiclaim/1.0",
@@ -213,7 +213,7 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "JSON with sorted keys, no insignificant whitespace, UTF-8, the 'integrity' field excluded",
-    "digest": "7b4da408d6fbb2bf4359489ba1d53e533f261837895a4d52679628bdbe205dc6",
+    "digest": "577d00e4b23d33c51389c58534208c6638f676cf82c5ccc65a2e4809bd7cb1dd",
     "note": "A hash is an integrity mechanism, not a digital signature: it shows whether the content changed, not who produced it."
   }
 }

@@ -425,6 +425,9 @@ def verify_multiclaim(cert: dict, rep: Report, reproduce: bool):
         rep.ok(not bad, "claims consistent (witness world)", "verified_feasibility",
                "every relation and claim holds exactly in the supplied world", f"violated: {bad[:5]}")
     elif st == "unsat":
+        sub = res.get("substantive_conflict")
+        if sub and sub.get("farkas") is not None:
+            check_infeasible(rep, f"claims {sub['claims']} conflict even with fractional counts", spec, sub["claims"], (), sub["farkas"], reproduce)
         conf = res["conflict"]
         check_infeasible(rep, f"claims {conf['claims']} cannot all hold", spec, conf["claims"], (), conf.get("farkas"), reproduce)
         for cid, w in (conf.get("minimality_witnesses") or {}).items():
@@ -434,9 +437,6 @@ def verify_multiclaim(cert: dict, rep: Report, reproduce: bool):
                    "witness world satisfies the remaining claims", f"violated: {bad[:5]}")
         if conf.get("inclusion_minimal") and not conf.get("minimality_witnesses"):
             rep.add("conflict is inclusion-minimal", "not_independently_checked", "reported by the engine")
-        sub = res.get("substantive_conflict")
-        if sub and sub.get("farkas") is not None:
-            check_infeasible(rep, f"claims {sub['claims']} conflict even with fractional counts", spec, sub["claims"], (), sub["farkas"], reproduce)
         mc = res.get("minimum_conflict")
         if mc and mc.get("status") in ("minimum", "optimal"):
             rep.add(f"no conflicting set smaller than {mc.get('size')} claims", "not_independently_checked",

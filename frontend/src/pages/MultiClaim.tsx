@@ -340,7 +340,7 @@ function Results({ r, spec, headline, claimById, groups }: { r: Result; spec: Sp
           {r.repair.repairs && (
             <ol className="space-y-2">
               {r.repair.repairs.map((rp, i) => (
-                <li key={i} className="rounded-md border border-[#DCD3EE] bg-[#F4F1FA] p-2.5 text-[0.8125rem]">
+                <li key={i} className="tinted rounded-md border border-[#DCD3EE] bg-[#F4F1FA] p-2.5 text-[0.8125rem]">
                   <div className="flex items-center justify-between gap-2"><span className="label">Option {i + 1}</span>{rp.verified ? <Badge tone="pos">Re-checked</Badge> : <Badge tone="neg">Check failed</Badge>}</div>
                   <ul className="mt-1 space-y-0.5">
                     {rp.changes.map((c) => (

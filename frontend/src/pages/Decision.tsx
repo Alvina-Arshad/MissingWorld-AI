@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Badge, Card, InfoTip, NeedsAnalysis, Note, PageHeader, Spinner } from "../components/ui";
 import { api, ApiError, download } from "../lib/api";
@@ -29,12 +29,13 @@ const fmt = (v: number) => (Number.isInteger(v) ? int(v) : v.toLocaleString(unde
 const scaleText = (s: string) => (s.includes("/") ? `×${s.replace("1/", "1⁄")}` : `×${s}`);
 
 function NumField({ label, value, onChange, hint, min = 0 }: { label: string; value: number; onChange: (v: number) => void; hint?: string; min?: number }) {
+  const id = useId();
   return (
-    <label className="block">
-      <span className="label flex items-center gap-1">{label}{hint && <InfoTip>{hint}</InfoTip>}</span>
-      <input className="input num h-8" type="number" min={min} value={value}
+    <div>
+      <div className="flex items-center gap-1"><label htmlFor={id} className="label">{label}</label>{hint && <InfoTip label={`About ${label.toLowerCase()}`}>{hint}</InfoTip>}</div>
+      <input id={id} className="input num h-8" type="number" min={min} value={value}
         onChange={(e) => { const v = Math.max(min, Math.round(Number(e.target.value))); if (Number.isFinite(v)) onChange(v); }} />
-    </label>
+    </div>
   );
 }
 
