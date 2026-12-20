@@ -8,7 +8,10 @@ Other AI tools explain the data you have. MissingWorld looks at the evidence you
 
 ![Reality Split: two feasible worlds from one dataset](docs/screenshots/p0/07-reality-split.png)
 
-- **Live demo:** not available yet. A Deployxa project exists, but its builds serve only the static frontend without the API, so it isn't a working deployment. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Live demo:** not available yet.
+  - A Render Blueprint (`render.yaml`, free Docker web service) is ready, but the service still has to be created from the owner's Render account.
+  - The Deployxa project serves only the static frontend, without the API.
+  - See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Source:** https://github.com/Alvina-Arshad/MissingWorld-AI
 - **Built for:** SLAY HACKS 2026 and GenHacks 2026 (AI / Agentic Systems track).
 
@@ -39,6 +42,16 @@ The statistic is right and the conclusion still isn't established. Missing data 
 
 The AI never does the final arithmetic. Uploaded documents are treated as untrusted data and are never followed as instructions.
 
+### Decide, repair, audit, research (P1)
+
+| Module | What it does |
+|---|---|
+| **Evidence Collection Optimizer** | Which missing outcomes should be collected next, under a budget? Exact integer optimisation (Z3) of the **guaranteed** reduction in uncertainty, with per-group costs, capacities, required minimums and priorities. Shows the plan, the uncertainty corridor before and after, the marginal value of one more observation, a budget curve, and whether a decision *could* become established. It never says it *will*. It's compared with random, proportional and cheapest-first collection, and matches exhaustive enumeration on 900 of 900 small problems. |
+| **Evidence Repair Studio** | Turns an unsupported conclusion into an evidence-qualified statement. It shows the original claim, each problem, the verified findings, the remaining uncertainty and the evidence that would settle it. Every number is an engine value, and is checked again. Optional AI rewording is rejected if it adds or drops a statistic. |
+| **Investigation Replay** | A hash-chained timeline of the investigation: dataset hashes, the AI model that answered, confirmed assumptions, analyses, plans and repairs. Export it as a bundle, and verify it anywhere. Deterministic steps are re-computed. Stored AI responses are replays, labelled as such, and never re-run. |
+| **AI Challenge Arena** | The same Gemini model answers the same evidence twice: alone, and with MissingWorld's verified tools. Both answers are scored against brute-force ground truth. Saved results (with raw responses) are labelled as saved. A live run is available with consent. |
+| **Claim extraction v2** | Separates primary claims from supporting evidence, merges duplicates, checks scope, denominators, thresholds and quotes deterministically, flags ambiguity, and abstains when nothing is investigable. |
+
 ## Screens
 
 | | |
@@ -46,8 +59,10 @@ The AI never does the final arithmetic. Uploaded documents are treated as untrus
 | ![Overview](docs/screenshots/p0/01-overview.png) Overview: verdict, bounds, progress | ![Claim Investigator](docs/screenshots/p0/03-ai-claim-investigator-live-extraction.png) AI Claim Investigator, live Gemini extraction with source grounding |
 | ![Minimum counterexample](docs/screenshots/p0/08-minimum-counterexample.png) Boundary worlds: 604 satisfies, 603 fails | ![Tipping Point Lab](docs/screenshots/p0/09-tipping-point-lab.png) Tipping Point Lab |
 | ![Evidence Graph](docs/screenshots/p0/04-evidence-graph.png) Evidence Graph | ![Integrity Report](docs/screenshots/p0/11-integrity-report.png) Integrity Report |
+| ![Evidence Optimizer](docs/screenshots/p1/01-evidence-optimizer.png) Evidence Collection Optimizer: exact plan and uncertainty corridor | ![AI Challenge Arena](docs/screenshots/p1/05-ai-challenge-arena-scoreboard.png) AI Challenge Arena: same model, alone vs with verified tools |
+| ![Evidence Repair Studio](docs/screenshots/p1/03-evidence-repair-studio.png) Evidence Repair Studio: every number engine-verified | ![Investigation Replay](docs/screenshots/p1/04-investigation-replay.png) Investigation Replay: hash chain, re-computed steps |
 
-Final P0 screenshots (all 12 modules, live AI runs, UCI masking and mobile) are in [docs/screenshots/p0/](docs/screenshots/p0/).
+Screenshots: P0 (all 12 original modules, live AI runs, UCI masking, mobile) in [docs/screenshots/p0/](docs/screenshots/p0/), and P1 (Optimizer, Repair Studio, Replay, Arena, UCI Adult and Bank experiments, mobile) in [docs/screenshots/p1/](docs/screenshots/p1/).
 
 ## What's new here, and what isn't
 
@@ -65,19 +80,25 @@ What MissingWorld adds is an **integrated, verifiable investigation loop**:
 ```
 ┌──────────── React + TypeScript (Vite, Tailwind, React Flow, Recharts) ─────────────┐
 │ Overview · Data Workspace · Claim Investigator · Evidence Graph · Verification ·   │
-│ Population · Reality Split · Tipping Lab · Robustness · Reports · Settings · Tour  │
+│ Population · Reality Split · Tipping Lab · Robustness · Evidence Optimizer ·       │
+│ Repair Studio · Reports · Investigation Replay · AI Challenge Arena · Settings     │
 └──────────────────────────────┬─────────────────────────────────────────────────────┘
                                │ typed JSON (/api, session header, no secrets)
 ┌──────────────────────────────▼──────────── FastAPI ────────────────────────────────┐
 │ data/ingest   CSV·XLSX·JSON·TXT·PDF, validation, profiling, injection flags          │
 │ ai/provider   Gemini REST (key server-side), limits, retries, error mapping          │
 │ ai/extract    schema-constrained extraction → Pydantic → quote grounding             │
+│ ai/extract_v2 primary vs supporting claims, abstention, deterministic claim checks   │
+│ ai/arena      same model with and without verified tools, brute-force ground truth   │
 │ ai/agent      bounded tool loop (allow-listed, aggregates only, ≤ 8 steps)            │
 │ engines/population  record resolution, duplicates, unmatched, reference coverage     │
 │ engines/core        exact bounds, integer decision boundaries, tipping points        │
 │ engines/solver      Z3 Optimize for subgroup constraints + closed-form cross-check   │
 │ engines/sqlcheck    independent DuckDB reproduction (parameterised SQL)              │
 │ engines/analysis    orchestration, worlds, robustness, verdict, evidence graph       │
+│ engines/optimizer   exact evidence-collection plans (Z3), strategies, reachability   │
+│ repair        evidence-qualified statements, every number re-validated               │
+│ replay        hash-chained timeline, export, re-computation and tamper detection     │
 │ report              Integrity Report, Markdown, CSV (formula-injection safe)         │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -120,12 +141,15 @@ Docker: `docker compose up --build`, then open http://localhost:8000.
 | `MW_AI_MODEL_FALLBACK` | `1` | `0` turns off the fallback to the next allowed model |
 | `MW_AI_TIMEOUT_SECONDS` | `90` | Provider timeout |
 | `MW_AI_MAX_RETRIES` | `2` | Retries on 429/5xx |
-| `MW_AI_GLOBAL_PER_MINUTE` | `30` | Server-wide AI request cap |
+| `MW_AI_GLOBAL_PER_MINUTE` | `30` | Server-wide AI request cap per minute |
+| `MW_AI_GLOBAL_PER_DAY` | `0` (no cap) | Server-wide AI request cap per day |
 | `MW_AI_SESSION_LIMIT` | `25` | AI calls per browser session |
 | `MW_AI_TEMPERATURE` | *(unset = provider default)* | Sampling temperature. Gemini 3 models are tuned for the default. |
 | `MW_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed cross-origin callers |
 | `PORT` | `8000` | Container port |
 | `VITE_API_BASE` | *(empty = same origin)* | Frontend API base when hosted separately |
+
+`render.yaml` sets the public-demo limits to 15 calls per session, 20 a minute and 200 a day.
 
 Without a key, every deterministic feature works. AI features say *"AI offline"* and don't fake output. The Aldermoor demo ships a saved **reference extraction**, labelled *"Saved reference extraction (not AI)"*.
 
@@ -135,30 +159,37 @@ Without a key, every deterministic feature works. AI features say *"AI offline"*
 |---|---|---|
 | Aldermoor University satisfaction survey (1,000 students, 200 respondents) | **Synthetic**, fictional institution, generated by `scripts/generate_synthetic.py` (seed 20260101) | Project licence |
 | UCI Student Performance, `student-por.csv` (649 students), with reproducible MCAR and outcome-dependent masks | **Public**, controlled masking experiment, prepared by `scripts/prepare_uci.py` | CC BY 4.0. Cortez, P. (2008), doi:10.24432/C5TG7T |
+| UCI Adult (48,842 census records; outcome: income over $50K), random and outcome-dependent masks | **Public**, controlled masking experiment, prepared by `scripts/prepare_public_experiments.py` from the official archive (SHA-256 pinned) | CC BY 4.0. Becker, B. & Kohavi, R. (1996), doi:10.24432/C5XW20 |
+| UCI Bank Marketing (45,211 client contacts; outcome: subscribed a term deposit), random and selective-reporting masks | **Public**, controlled masking experiment, same script | CC BY 4.0. Moro, S., Rita, P. & Cortez, P. (2014), doi:10.24432/C5K306 |
 
-The UCI data has no missing outcomes. The masks simulate non-response, and the complete outcomes are kept as hidden ground truth. The schools never made the claims used in the experiment. See [docs/DATASETS.md](docs/DATASETS.md).
+The public datasets have no missing outcomes. The masks simulate non-response, and the complete outcomes are kept as hidden ground truth. **The claims used in the experiments were never made by the schools, the census or the bank, and the masked records aren't evidence of any real-world reporting misconduct.** See [docs/DATASETS.md](docs/DATASETS.md).
 
 ## Benchmarks
 
-Run `backend/.venv/bin/python benchmarks/run_benchmarks.py`. Results from the latest local run (engine 1.0.0, evaluation seed 20261219), stored in `benchmarks/results/latest.json`:
+Every number below is copied from `benchmarks/results/`. The engine benchmarks compare against independent references (enumeration or exact certificates). The AI rows are **live** Gemini runs, not mocks.
 
 | Suite | Independent reference | Result |
 |---|---|---|
 | Binary decisions, 1,000 random cases (N ≤ 60, all four operators, 336 exact-equality boundaries, 276 restricted ranges) | Exhaustive enumeration | **1000 / 1000** |
 | Large populations, 250 cases (N up to 5,000,000) | Exact integer boundary certificates | **250 / 250** |
-| Subgroup solver, 500 problems (1–3 groups, rate boxes, empty boxes) | Enumeration of every allocation | **500 / 500**. Median 0.39 ms, p95 0.68 ms |
-| UCI masking, 4 mechanisms × 500 replications | Hidden complete outcomes | Identification bounds contained the true rate in **100%** of replications. Under outcome-dependent masking (pass 0.45 / fail 0.15), the naive "observed rate = population rate" decision was wrong in 100% and the Wilson CI covered the truth in 0%. |
+| Subgroup solver, 500 problems | Enumeration of every allocation | **500 / 500**. Median 0.39 ms |
+| UCI Student masking, 4 mechanisms × 500 replications | Hidden complete outcomes | Bounds contained the truth in **100%**. Under outcome-dependent masking, the naive "observed rate = population rate" decision was wrong in 100%, and the Wilson CI covered the truth in 0%. |
+| UCI Adult + Bank masking, 2 × 4 mechanisms × 250 replications | Hidden complete outcomes | Bounds contained the truth in **100%**, with 0 definitive-but-wrong verdicts. The flattering masks made the naive decision wrong in 100%. |
 | End-to-end, 3 built-in investigations through the HTTP API | Stored ground truth | **3 / 3** |
-| AI extraction, **live** `gemini-3.5-flash-lite`, 12 developer-authored documents / 13 gold claims | Hand labels | Recall **1.00**, precision **0.42**, F1 **0.59**. Valid structured output 12/12, quotes found verbatim in the source 103/103. Scope correct 0.69, generalisation flagged on 3 of 4. |
+| Evidence Optimizer, 900 small problems, 3 objectives | Enumeration of every integer plan | **900 / 900**. Without assumptions, cheapest-first is already optimal. With confirmed ranges, it averages 0.87 of the optimal guaranteed reduction, and proportional 0.41. |
+| AI extraction v2, **live** `gemini-3.5-flash-lite`, held-out set (15 docs, 17 claims) | Hand labels | P **1.00**, R **0.94**, F1 **0.97**, scope **0.93**, 15/15 valid, 77/77 quotes grounded. v1 on the same set: 0.71 / 0.88 / 0.79 / 0.79. |
+| AI extraction v1 (P0), **live**, frozen set (12 docs, 13 claims) | Hand labels | P 0.42, R 1.00, F1 0.59, scope 0.69 |
+| AI Challenge Arena, **live**, 12 scenarios × 3 runs, same model alone vs with tools | Brute-force ground truth | Correct verdicts **78% → 100%**, unsupported conclusions **22% → 0%**, at about 6× the tokens |
+| P0 suites re-run on the final P1 code | Same references | Identical to the P0 results |
 
-Read [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) before quoting these numbers. The evaluation sets are developer-authored, and the masking threshold sits close to the true rate by design.
+Read [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) before quoting these numbers. **Every evaluation set is developer-authored, and none of this is independent validation.** The frozen-set v2 extraction scores (P 0.93, R 1.00) are optimistic, because the v2 rules were designed after reading v1's failures on that set. The held-out set is the fairer check.
 
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest -q          # 93 tests: unit, property-based (Hypothesis), API, AI-boundary
-cd frontend && npm test                               # Vitest
-cd frontend && npx playwright test                    # 11 browser tests incl. axe-core on all 12 pages
+cd backend && .venv/bin/python -m pytest -q          # 185 tests: unit, property-based (Hypothesis), API, AI-boundary, isolation
+cd frontend && npm test                               # 4 Vitest tests
+cd frontend && npm run build && npx playwright test   # 17 browser tests incl. axe-core on all 16 pages
 ```
 
 Latest results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md). The automated AI tests use a **mocked** provider. They check schema validation, grounding, injection isolation, quota fallback and error handling. Live Gemini runs are reported separately in [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md) and [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md).
@@ -178,7 +209,10 @@ See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). The main ones:
 
 - Supported claim types: binary proportions, counts, threshold comparisons and two-group proportion comparisons, plus means *only* when finite outcome limits are given.
 - Absent populations can't be found without a reference list or a known total.
-- Live AI quality was measured on only 12 developer-authored documents. Precision is low (0.42), because the model also extracts supporting counts. The free Gemini tier allows about 20 requests a day on `gemini-3.8-flash`.
+- Live AI quality was measured on small developer-authored sets: 27 documents for extraction, 12 scenarios for the Arena. Every claim still needs human confirmation.
+- The free Gemini tier allows about 20 requests a day on `gemini-3.8-flash`. With several judges, the quota can run out, and the deterministic features keep working.
+- On heavily masked data, decisions are usually *not established*, because the worst-case bounds are wide. That's the honest answer, and the Optimizer shows what would settle it.
+- There's no public deployment yet (see above).
 
 ## AI-assisted development disclosure
 
@@ -186,4 +220,4 @@ This project was built with heavy help from an AI coding assistant (Claude, via 
 
 ## Licence
 
-Code: MIT ([LICENSE](LICENSE)). The UCI dataset is redistributed under CC BY 4.0 with attribution. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Code: MIT ([LICENSE](LICENSE)). The UCI Student Performance, Adult and Bank Marketing datasets are redistributed under CC BY 4.0 with attribution. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -4,8 +4,8 @@
   "eval_seed": 20261220,
   "replications_total": 2000,
   "python": "3.13.7",
-  "generated_utc": "2026-12-20T07:12:11Z",
-  "duration_s": 6.8,
+  "generated_utc": "2026-12-20T13:31:00Z",
+  "duration_s": 6.9,
   "note": "Masks are simulated non-response applied to complete public datasets (controlled experiments). They are not evidence about how any real survey or report behaved.",
   "datasets": {
     "adult": {
@@ -26,7 +26,7 @@
           "wilson_ci_coverage_of_true_rate": 0.932,
           "missingworld_decision_contingent_rate": 1.0,
           "missingworld_definitive_but_wrong": 0,
-          "median_engine_ms": 0.0048
+          "median_engine_ms": 0.0059
         },
         "MCAR p=0.10": {
           "replications": 250,
@@ -38,7 +38,7 @@
           "wilson_ci_coverage_of_true_rate": 0.968,
           "missingworld_decision_contingent_rate": 1.0,
           "missingworld_definitive_but_wrong": 0,
-          "median_engine_ms": 0.0048
+          "median_engine_ms": 0.0055
         },
         "MNAR positive 0.15 / negative 0.35": {
           "replications": 250,
@@ -50,7 +50,7 @@
           "wilson_ci_coverage_of_true_rate": 0.0,
           "missingworld_decision_contingent_rate": 1.0,
           "missingworld_definitive_but_wrong": 0,
-          "median_engine_ms": 0.0049
+          "median_engine_ms": 0.0055
         },
         "MNAR positive 0.45 / negative 0.20": {
           "replications": 250,
@@ -62,7 +62,7 @@
           "wilson_ci_coverage_of_true_rate": 0.0,
           "missingworld_decision_contingent_rate": 1.0,
           "missingworld_definitive_but_wrong": 0,
-          "median_engine_ms": 0.0049
+          "median_engine_ms": 0.0057
         }
       }
     },
@@ -84,7 +84,7 @@
           "wilson_ci_coverage_of_true_rate": 0.936,
           "missingworld_decision_contingent_rate": 1.0,
           "missingworld_definitive_but_wrong": 0,
-          "median_engine_ms": 0.0048
+          "median_engine_ms": 0.0055
         },
         "MCAR p=0.10": {
           "replications": 250,
@@ -96,7 +96,7 @@
           "wilson_ci_coverage_of_true_rate": 0.94,
           "missingworld_decision_contingent_rate": 1.0,
           "missingworld_definitive_but_wrong": 0,
-          "median_engine_ms": 0.0048
+          "median_engine_ms": 0.0053
         },
         "MNAR positive 0.60 / negative 0.25": {
           "replications": 250,
@@ -108,7 +108,7 @@
           "wilson_ci_coverage_of_true_rate": 0.0,
           "missingworld_decision_contingent_rate": 1.0,
           "missingworld_definitive_but_wrong": 0,
-          "median_engine_ms": 0.0049
+          "median_engine_ms": 0.005
         },
         "MNAR positive 0.15 / negative 0.35": {
           "replications": 250,
@@ -120,7 +120,7 @@
           "wilson_ci_coverage_of_true_rate": 0.0,
           "missingworld_decision_contingent_rate": 1.0,
           "missingworld_definitive_but_wrong": 0,
-          "median_engine_ms": 0.0048
+          "median_engine_ms": 0.0052
         }
       }
     }

@@ -87,7 +87,7 @@ def test_no_primary_claims_is_a_structured_abstention():
     assert out["non_investigable"][0]["grounded"] is True
 
 
-def test_causal_marker_sets_causal_scope_and_threshold_classification():
+def test_causal_wording_is_flagged_for_review_never_rescoped_and_threshold_classified():
     d = doc("Safety update (fictional). Among the 64 drivers who completed the course, 9% had an incident. The course led to the lower rate.")
     out = extract_claims_v2(Fake(payload(primary=[claim(text="The course led to a 9% incident rate", quote="The course led to the lower rate.",
                                                        reported_value=0.09, causal_language=True, premise_quote="Among the 64 drivers who completed the course, 9% had an incident.",

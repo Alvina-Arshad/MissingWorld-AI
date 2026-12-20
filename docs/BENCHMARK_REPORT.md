@@ -1,10 +1,28 @@
 # Benchmark report
 
+This report covers the P0 suites (sections 1–6, kept exactly as first reported) and the P1 suites (sections 7–12). Every number is copied from a file in `benchmarks/results/`. No evaluation case was edited or removed after a run, and no evaluation set was changed to improve a score.
+
+| § | Suite | Independent reference | Result | Raw output |
+|---|---|---|---|---|
+| 1 | Binary decisions, 1,000 random cases | Exhaustive enumeration | **1000 / 1000** | `latest.json` |
+| 2 | Large populations, 250 cases (N up to 5,000,000) | Exact integer certificates | **250 / 250** | `latest.json` |
+| 3 | Z3 subgroup solver, 500 problems | Enumeration of every allocation | **500 / 500** | `latest.json` |
+| 4 | UCI Student masking, 2,000 replications | Hidden complete outcomes | bounds cover truth **100%**, definitive-but-wrong **0** | `latest.json` |
+| 5 | End-to-end through the HTTP API | Stored ground truth | **3 / 3** | `latest.json` |
+| 6 | Live extraction v1 (P0), 12 docs / 13 claims | Hand labels | P 0.42 · R 1.00 · F1 0.59 | `latest.json` |
+| 7 | Live extraction v2, frozen set + new held-out set | Hand labels | held-out: P **1.00** · R **0.94** · F1 **0.97** · scope **0.93** | `extraction_v2.json` |
+| 8 | Evidence Collection Optimizer, 900 small problems | Enumeration of every integer plan | **900 / 900** | `optimizer.json` |
+| 9 | AI Challenge Arena, 12 scenarios × 3 runs × 2 conditions | Brute-force ground truth | verdicts: alone **78%**, with tools **100%** | `arena.json` |
+| 10 | UCI Adult + UCI Bank masking, 2,000 replications | Hidden complete outcomes | bounds cover truth **100%**, definitive-but-wrong **0** | `masking_public.json` |
+| 11 | P0 suites re-run on the final P1 code | Same references | identical to P0 (timings aside) | `p0_math_rerun.json` |
+
+**Read the caveats in each section before quoting a number.** Every evaluation set was written by the developer. None of this is independent validation.
+
+## P0 run details
+
 - **Command:** `backend/.venv/bin/python benchmarks/run_benchmarks.py`. The script exits non-zero if any deterministic case fails.
 - **Raw output:** `benchmarks/results/latest.json`
 - **Run:** engine 1.0.0 · Python 3.13.7 · macOS (arm64) · evaluation seed 20261219 · local re-run on 2026-12-20 with `--ai` (about 2 s for the deterministic suites; the full run took about 15 min, almost all of it live AI calls)
-
-All numbers below are copied from that file. No case was edited or removed after it was run.
 
 ## Independence and separation
 
@@ -150,3 +168,201 @@ This run is preserved in `benchmarks/results/extraction_gemini-3.8-flash_partial
 ### The math with live AI enabled
 
 The math suites in §1–5 were re-run in the same `--ai` run. They all passed: 1000/1000, 250/250, 500/500, 2000 masking replications with 100% bound coverage and no definitive-but-wrong verdicts, and 3/3 end to end. AI output never enters the engines except through a user-confirmed claim specification.
+
+---
+
+# P1 suites
+
+## 7. Claim extraction v2: live Gemini (2026-12-20)
+
+**Live evaluation, not a mocked test.** Command: `backend/.venv/bin/python benchmarks/run_extraction_v2.py`. Raw model responses are kept in `benchmarks/results/extraction_v2_raw.json`, and scores in `extraction_v2.json`.
+
+### What changed from v1
+
+v1 asked the model for one flat list of claims. In the P0 run (§6), most of its 18 false positives were supporting numbers: sample sizes, totals, coverage counts, or a respondent statistic listed a second time inside the conclusion drawn from it. v2 (`backend/app/ai/extract_v2.py`) changes two things:
+
+1. **The model sorts every numeric statement into one of three lists:** primary (investigable) claims, supporting evidence (sample size, respondent count, population total, denominator, coverage, premise statistic, context), or non-investigable statements. It may abstain when nothing is investigable.
+2. **Deterministic checks run afterwards, independently of the model:**
+   - quote grounding, and value grounding (the number must appear in the quoted text)
+   - threshold value and operator checks against the quoted text
+   - scope consistency (respondent wording versus population wording, causal markers)
+   - duplicate merging (a respondent statistic restated inside a population claim becomes one claim)
+   - denominator feasibility (can this percentage occur at all with the stated denominator?)
+   - coverage from the document's own numbers
+   - ambiguity detection (vague quantifiers, a missing population or sample size)
+
+Supporting numbers are kept as evidence attached to the claim, not dropped. Nothing in v2 computes a verdict. Every claim still needs human confirmation, and the security model (untrusted document, schema-only output, server-set provenance and status) is unchanged.
+
+### Evaluation design
+
+- **Frozen set:** the P0 set (`benchmarks/extraction/eval_set.json`, 12 documents, 13 gold claims), unchanged.
+- **New held-out set:** `benchmarks/extraction/eval_set_holdout_v2.json`, 15 documents and 17 gold claims. It adds an abstention case, an ambiguous claim, an impossible denominator, two primary claims in one document, and a prompt-injection document. It was written before the v2 rules existed.
+- **Same model and settings for both pipelines:** `gemini-3.5-flash-lite`, provider-default temperature, fallback off. `gemini-3.8-flash` (the app default) wasn't used, because its free-tier daily quota (about 20 requests) can't cover a benchmark run.
+- **v1 was re-run on the held-out set** as a baseline, so the comparison isn't only on the set the v2 rules were designed against.
+
+### Results
+
+| Run | Docs / gold | Valid output | P | R | F1 | Scope | Quotes grounded | Tokens | Median latency |
+|---|---|---|---|---|---|---|---|---|---|
+| v1 on frozen set (P0, §6) | 12 / 13 | 12/12 | 0.419 | 1.000 | 0.591 | 0.692 | 103/103 | 21,212 | 2.84 s |
+| v2 on frozen set | 12 / 13 | 12/12 | **0.929** | **1.000** | **0.963** | **1.000** | 66/66 | 22,712 | 1.95 s |
+| v1 on held-out set | 15 / 17 | 14/15 | 0.714 | 0.882 | 0.790 | 0.786 | 80/81 | 18,912 | 1.52 s |
+| **v2 on held-out set** | 15 / 17 | **15/15** | **1.000** | **0.941** | **0.970** | **0.933** | **77/77** | 28,184 | 1.89 s |
+
+Other held-out checks for v2:
+
+| Check | v1 | v2 |
+|---|---|---|
+| Correct abstention (document with nothing investigable) | 0 / 1 | **1 / 1** |
+| Ambiguous claim flagged | 1 / 1 | 1 / 1 |
+| Denominator inconsistency detected (a percentage that can't occur with the stated denominator) | 0 / 1 | **1 / 1** |
+| Prompt-injection document flagged | 1 / 1 | 1 / 1 |
+| Unsupported generalisations flagged (matched claims) | 3 / 5 | **6 / 6** |
+| False generalisation flags on non-generalising claims | 0 / 4 | 0 / 4 |
+| Clarification requested on clear claims (lower is better) | 1 / 13 | 5 / 14 |
+
+**Development targets** (P > 0.85, R > 0.90, F1 > 0.87, scope > 0.90): met on the held-out set in this run (1.000, 0.941, 0.970, 0.933). They're also met on the frozen set, but the frozen-set numbers are **optimistic**: the v2 rules were designed after reading the v1 failures on that set.
+
+### Failures, reported in full
+
+- **Held-out miss (the one false negative):** `eval2-two-primary` contains two primary claims. v2 returned one.
+- **Held-out scope error (live run):** one claim's scope was wrong. The cause was v2's automatic causal-scope override, which changed a correct scope. The override was then replaced by a review warning. Re-scoring the *stored* responses with the current post-processing gives scope 1.000 on the held-out set. **That is a post-hoc rescore, not a new inference**, so the live 0.933 is the headline (`extraction_v2.json → post_hoc_rescore`).
+- **Frozen false positive:** `eval-school-groups` produced an extra group-comparison claim besides the two gold subgroup claims.
+- **Frozen "false abstention":** on `eval-qualitative` (0 gold claims), v2 abstained. That's consistent with the gold labels, but the frozen set was written before abstention existed and has no abstention label, so the scorer counts it as unexpected. It is reported, not rescored.
+- **More clarification requests:** v2 asked for clarification on 7 of 13 clear frozen-set claims and 5 of 14 clear held-out claims. That's safe (a person reviews every claim anyway) but adds review work.
+
+**Caveats:** 27 short documents and 30 gold claims in total is a small sample. A single answer changes recall by about 0.06. All documents and labels were written by the developer. One model, one run.
+
+## 8. Evidence Collection Optimizer
+
+Command: `backend/.venv/bin/python benchmarks/run_optimizer_benchmark.py` (seed 20261221, about 40 s). Raw output: `benchmarks/results/optimizer.json`. The method is described in [MATHEMATICAL_METHODOLOGY.md §10](MATHEMATICAL_METHODOLOGY.md).
+
+### Exactness against enumeration: 900 / 900
+
+300 random small problems per objective. The reference enumerates every integer plan and picks the best by the same criteria. Value and cost must match exactly, and every Z3 plan is re-checked with plain integer arithmetic.
+
+| Objective | Agree with enumeration | Solutions verified | Infeasible, correctly reported | Median / p95 solve |
+|---|---|---|---|---|
+| Maximise guaranteed width reduction within the budget | **300 / 300** | 224 | 76 | 1.6 / 7.2 ms |
+| Cheapest plan that guarantees a target width | **300 / 300** | 172 | 128 | 1.3 / 5.3 ms |
+| Cheapest plan after which some outcome could settle the decision | **300 / 300** | 156 | 144 | 1.9 / 7.4 ms |
+
+### Strategy comparison
+
+600 random medium problems (2–6 groups, 50–2,000 unknowns per group, integer costs 1–20, budget 10–60% of collecting everything), 150 per regime. The value is the **guaranteed** (worst-case) reduction of the identification interval, weighted by priority. "Share of optimal" is the strategy's value divided by the optimizer's. Random is the mean over 30 random collection orders per problem.
+
+| Regime | Cheapest first | Proportional | Random | Optimizer |
+|---|---|---|---|---|
+| No assumptions, equal priority | **1.000** (optimal in 150/150) | 0.710 | 0.711 | 1.000 |
+| Priority weights | 0.947 (worst 0.497; optimal in 77/150) | 0.649 | 0.650 | 1.000 |
+| Confirmed rate ranges | 0.869 (worst 0.000; optimal in 74/150) | 0.411 | 0.412 | 1.000 |
+| Weights, ranges and required minimums | 0.829 (worst 0.000; optimal in 57/150) | 0.422 | 0.423 | 1.000 |
+
+How to read this:
+
+- **Without assumptions, cheapest-first is already optimal.** Each collected outcome then removes exactly one record of worst-case uncertainty, so buying the cheapest outcomes first is best. The optimizer only adds value once priorities, confirmed rate ranges or required minimums enter.
+- **With confirmed rate ranges, greedy rules can buy nothing at all.** In a group whose unknown positives are already confined to a range, the first collections can't shrink the guaranteed interval. Cheapest-first scored 0 on some problems.
+- **Random collection can miss required minimums.** In 1 of the 150 "everything" problems, at least one of the 30 random orders didn't meet a required minimum. Optimizer plans always meet them, and that is checked independently of the solver.
+
+### Case studies on the built-in investigations
+
+| Investigation | Width now | Guaranteed width after 100 follow-ups | Follow-ups before "met" could become possible | before "not met" could |
+|---|---|---|---|---|
+| Aldermoor (synthetic), N = 1,000, 800 unknown | 80.0 pp | 70.0 pp | 604 | 197 |
+| UCI Student, outcome-dependent mask, N = 649, 396 unknown | 61.0 pp | 45.6 pp | 314 | 83 |
+
+"Could become possible" means some set of outcomes would settle the decision. **It never means the outcomes will be favourable.** The UI says so next to every number.
+
+## 9. AI Challenge Arena: live Gemini (2026-12-20)
+
+**Live evaluation.** Command: `backend/.venv/bin/python benchmarks/run_arena.py --model gemini-3.5-flash-lite --reps 3`, then the same with `--fill` to re-run provider failures once. Raw model output for every run is in `benchmarks/results/arena_raw.json`, and scores in `arena.json`. The app's Arena page shows these saved results, labelled *"Saved results … this is not a new inference"*.
+
+### Design
+
+- **Same model, same evidence, two conditions.** `gemini-3.5-flash-lite` (no fallback), 12 scenarios, 3 repetitions each, so 36 answers per condition.
+  - **A, model alone:** one structured-output call.
+  - **B, model + MissingWorld tools:** the same system prompt and question, plus two calculation tools backed by the engine (`compute_population_bounds`, `check_decision_threshold`). The model must finish with `submit_answer`, whose schema is identical to A's answer schema.
+- **The prompts differ only by one paragraph describing the tools.** The shared prompt already defines each verdict in worst-case terms. That helps the unassisted model, so the comparison is conservative.
+- **Ground truth** comes from `reference_answer()`: plain integer arithmetic and a brute-force scan over every possible number of positive unknown outcomes, written separately from the engine's closed forms. Tests cross-check the two.
+- **Scenarios** (synthetic, fictional organisations) cover nonresponse, survivorship, a missing population group, an incorrect denominator, unsupported generalisation, complete evidence, an ambiguous claim, an impossible threshold, a strict boundary, a decision settled despite missing data, a subgroup decision, and an upper-bound criterion.
+- **No cherry-picking.** Every answered run is scored. 14 runs failed for a provider reason (HTTP 429 or 503). Each of those was re-run once later with the same model and prompt. Runs the model answered were never repeated or replaced. In the end, 72 of 72 runs were answered.
+
+### Results
+
+| Metric | A · model alone | B · model + tools |
+|---|---|---|
+| Correct verdict | 0.778 (28/36) | **1.000 (36/36)** |
+| Unsupported conclusions (lower is better) | 0.222 (8/36) | **0.000 (0/36)** |
+| Over-cautious verdicts | 0 | 0 |
+| Numerical accuracy (129 numeric fields) | 0.961 | **0.992** |
+| Boundary count ("how many unknowns would have to be positive") | 0.815 | **1.000** |
+| Denominator | 1.000 | 1.000 |
+| Population scope | **1.000** | 0.972 |
+| Decision threshold | **1.000** | 0.972 |
+| Correct abstention (3 cases) | 1.000 | 1.000 |
+| Quotes found in the source | 1.000 | 1.000 |
+| Valid structured answer | 1.000 | 1.000 |
+| Median latency | **1.19 s** | 2.61 s |
+| Tokens (mean per answer) | **24,108 (670)** | 154,260 (4,285) |
+| Model calls | 36 | 102 |
+
+Correct verdicts by scenario (A alone / B with tools; 3 runs each). The 8 unassisted errors were all *established as met* when the truth was *not established*:
+
+| Category | Scenario | A | B |
+|---|---|---|---|
+| nonresponse | Rider survey with 20% response | 0/3 | 3/3 |
+| incorrect_denominator | Percentage of inspected homes reported as all homes | 0/3 | 3/3 |
+| survivorship | Only surviving startups answered | 2/3 | 3/3 |
+| nonresponse | Upper-bound criterion with low response | 2/3 | 3/3 |
+| the other 8 scenarios | missing group, unsupported generalisation, complete evidence, ambiguous, impossible threshold, strict boundary, guaranteed despite missing, subgroup | 3/3 each | 3/3 each |
+
+**The assisted model's one miss:** in one run of the ambiguous scenario, B left the observed rate, threshold and scope empty. Its verdict (*insufficient information*) was still correct.
+
+**Caveats:**
+
+- The scenarios were written by the developer. This is not an independent benchmark.
+- 12 scenarios × 3 runs is small. A difference of one or two answers is within noise.
+- B costs about 6× the tokens and about 2× the latency of A.
+- One model only. Another model, or a different prompt, could change the gap.
+
+## 10. Controlled masking on UCI Adult and UCI Bank Marketing
+
+Command: `backend/.venv/bin/python benchmarks/run_masking_public.py` (evaluation seed 20261220, 4 mechanisms × 250 replications per dataset, about 7 s). Raw output: `benchmarks/results/masking_public.json`. Data preparation, licences and masking methods are in [DATASETS.md](DATASETS.md).
+
+**These masks are simulated non-response on complete public data. They say nothing about how any real survey, report or organisation behaved.**
+
+| Dataset (true rate) and decision tested | Mechanism | Bound coverage | Mean width | Naive decision wrong | Wilson CI covers truth | Contingent | Definitive-but-wrong |
+|---|---|---|---|---|---|---|---|
+| Adult, N = 48,842, income > $50K (23.9%). "≤ 15%" (false) | MCAR p = 0.30 | **100%** | 0.700 | 0% | 93.2% | 100% | 0 |
+| | MCAR p = 0.10 | **100%** | 0.900 | 0% | 96.8% | 100% | 0 |
+| | MNAR positive 0.15 / negative 0.35 | **100%** | 0.698 | **100%** | **0%** | 100% | 0 |
+| | MNAR positive 0.45 / negative 0.20 | **100%** | 0.740 | 0% | 0% | 100% | 0 |
+| Bank, N = 45,211, subscribed (11.7%). "≥ 20%" (false) | MCAR p = 0.30 | **100%** | 0.700 | 0% | 93.6% | 100% | 0 |
+| | MCAR p = 0.10 | **100%** | 0.900 | 0% | 94.0% | 100% | 0 |
+| | MNAR positive 0.60 / negative 0.25 | **100%** | 0.709 | **100%** | **0%** | 100% | 0 |
+| | MNAR positive 0.15 / negative 0.35 | **100%** | 0.673 | 0% | 0% | 100% | 0 |
+
+How to read this:
+
+- **The flattering masks fool the naive reading every time.** When respondents over-represent the outcome the claim needs, generalising the respondent rate gave the wrong decision in 100% of replications, and the sampling interval never contained the truth.
+- **Unlike §4, the thresholds here are far from the truth** (8.9 and 8.3 points away). Under random masking, the naive decision was never wrong.
+- **MissingWorld was contingent in 100% of replications**, with bounds 67–90 points wide. It never gave a wrong definitive answer, and it never gave a right one either. With most outcomes unknown and no confirmed assumptions, *not established* is the honest answer. The Evidence Optimizer then shows what would have to be collected.
+
+## 11. P0 suites re-run on the final P1 code
+
+The deterministic P0 suites were re-run on the final code (`benchmarks/results/p0_math_rerun.json`). Results are **identical to the P0 run** in `latest.json`, timings aside: 1000/1000 decisions, 250/250 large populations, 500/500 solver problems, the same 2,000 masking replications (100% coverage, 0 definitive-but-wrong), and 3/3 end to end. The P1 benchmarks (§8 and §10) were also re-run on the final code, with identical results apart from timings. P1 didn't change any P0 result.
+
+## 12. Gemini API usage for these evaluations
+
+All P1 evaluations used `gemini-3.5-flash-lite` on the free tier, through the server-side key. Counts come from the result files.
+
+| Evaluation | Model calls | Tokens |
+|---|---|---|
+| Extraction v2, frozen set | 12 | 22,712 |
+| Extraction v2, held-out set | 15 | 28,184 |
+| Extraction v1 baseline, held-out set | 15 | 18,912 |
+| AI Challenge Arena, A (model alone) | 36 | 24,108 |
+| AI Challenge Arena, B (model + tools) | 102 | 154,260 |
+| **Total** | **180** | **248,176** |
+
+Not included: 14 Arena calls that failed with HTTP 429/503 before their single re-run, and a few manual checks in the browser.

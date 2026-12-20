@@ -1,16 +1,35 @@
 # Test report
 
-These are the latest local results, from 2026-12-20 on macOS arm64 with Python 3.13.7, Node 24 and Chromium (Playwright 1.49). CI (`.github/workflows/ci.yml`) runs the same commands on Ubuntu with Python 3.12 and Node 22. Its frontend, backend and docker jobs are green on GitHub.
+These are the latest local results, from 2026-12-20 on macOS arm64 with Python 3.13.7, Node 24 and Chromium (Playwright 1.49). CI (`.github/workflows/ci.yml`) runs the same commands on Ubuntu with Python 3.12 and Node 22. On the latest pushed commit (`3b75f69`), its backend, frontend and docker jobs are all green on GitHub.
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend unit, property and API tests | `cd backend && .venv/bin/python -m pytest -q` | **93 passed** |
+| Backend unit, property and API tests | `cd backend && .venv/bin/python -m pytest -q` | **185 passed** (P0: 93) |
 | Frontend unit tests | `cd frontend && npm test` | **4 passed** |
 | Type check and production build | `cd frontend && npx tsc --noEmit && npm run build` | **clean** |
-| Browser end-to-end and accessibility | `cd frontend && npx playwright test` | **11 passed** |
-| Deterministic benchmarks | `backend/.venv/bin/python benchmarks/run_benchmarks.py` | all suites pass (see BENCHMARK_REPORT.md) |
+| Browser end-to-end and accessibility | `cd frontend && npx playwright test` | **17 passed** (P0: 11) |
+| Deterministic benchmarks | `benchmarks/run_benchmarks.py`, `run_optimizer_benchmark.py`, `run_masking_public.py` | all pass (see BENCHMARK_REPORT.md) |
 
-## Backend (93)
+No test was skipped, and none is marked as an expected failure.
+
+## Backend (185)
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_core.py` | 19 | exact bounds, decisions, boundaries (P0) |
+| `test_solver.py` | 5 | Z3 subgroup solver (P0) |
+| `test_analysis.py` | 23 | analysis pipeline (P0) |
+| `test_ingest.py` | 13 | file handling (P0) |
+| `test_ai.py` | 24 | AI boundary, mocked provider (P0) |
+| `test_api.py` | 9 | HTTP API (P0) |
+| `test_public.py` | 7 | public-deployment safety: isolation, concurrency, hardening |
+| `test_extract_v2.py` | 10 | extraction v2 post-processing, mocked provider |
+| `test_optimizer.py` | 12 | Evidence Collection Optimizer |
+| `test_arena.py` | 11 | AI Challenge Arena scoring and runs, mocked provider |
+| `test_replay_repair.py` | 38 | Evidence Repair Studio and Investigation Replay |
+| `test_public_experiments.py` | 14 | UCI Adult and UCI Bank Marketing experiments |
+
+### P0 suites (93)
 
 **`test_core.py`:** mathematics
 
@@ -71,17 +90,80 @@ These are the latest local results, from 2026-12-20 on macOS arm64 with Python 3
 
 **About the AI tests:** they use a fake HTTP transport and say **nothing about live model quality**.
 
+### P1 suites (92)
+
+**`test_optimizer.py`:** Evidence Collection Optimizer
+
+- the guaranteed-width closed form matches enumeration of every outcome
+- **the Z3 plan matches exhaustive enumeration of every integer plan** for all three objectives
+- decision reachability and the extreme-outcome windows match enumeration of outcomes
+- Aldermoor: a decision needs at least 604 favourable follow-ups to become possible
+- **infeasible problems are reported with a reason:** a budget below the required minimums, a minimum above capacity, an unreachable target width, an unreachable decision. Invalid inputs are rejected
+- **every strategy respects the budget**, and the optimized plan is never worse than cheapest-first, proportional or random
+- greedy is suboptimal when confirmed ranges create slack (a constructed counterexample)
+- the illustrative probabilities are labelled as an assumption, sum to 1, are 0 when too few outcomes are collected to reach the decision, and are offered only without rate assumptions
+- the plan is canonical whatever the solver did before (same inputs, same plan)
+
+**`test_arena.py`:** AI Challenge Arena, with a **mocked** provider
+
+- the brute-force reference answers agree with the engine on every scenario
+- the scenarios cover every required category and a mix of verdicts
+- the tools return engine values and reject bad inputs
+- **scoring:** truth is rewarded, over-generalisation is flagged as unsupported, abstention is scored separately
+- the unassisted run uses the shared prompt and schema; the assisted run executes engine tools, then submits
+- an assisted run without `submit_answer` fails cleanly; **provider failures are recorded, not hidden**
+- aggregate metrics; saved results are labelled as saved; the live-run endpoint requires consent and a session, and rejects unknown scenarios
+
+**`test_extract_v2.py`:** extraction v2 post-processing, with a **mocked** provider
+
+- a respondent restatement is merged into the population claim; a count that is a denominator moves to supporting evidence
+- an impossible percentage for the stated denominator is flagged; the population total is never used as the respondent denominator
+- no primary claims gives a **structured abstention**
+- causal wording is flagged for review, and the scope is never changed automatically; ungrounded values and conflicting operators are flagged
+- **model output can't set status or provenance**
+- number parsing ("nine in ten", "four out of five", "three quarters", decimals, thousands separators); achievable counts match brute force (Hypothesis)
+
+**`test_replay_repair.py`:** Evidence Repair Studio and Investigation Replay
+
+- **every number in a corrected statement comes from the engine**, for all four operators
+- the validator rejects invented and rounded statistics; **AI rewording can't add or drop a statistic**
+- the AI wording endpoint needs consent and records the model that answered
+- repair requires a confirmed claim; it states the collection needed, taken from the optimizer
+- the coverage gap between groups is stated in percentage points
+- **replay:** export and verify round trip; **tampering is detected** (hash chain); the bundle survives a browser JSON round trip
+- an equally optimal recorded plan is reported as *equivalent*, not hidden; an identical re-analysis isn't a new step
+- uploaded data is re-computable only when embedded; **AI steps are replayed, never re-inferred**
+- the timeline is isolated per session and bounded in size; garbage bundles are rejected
+
+**`test_public.py`:** public-deployment safety
+
+- **sessions never see each other's uploads**; requests without a session header share nothing and aren't stored
+- invalid session headers aren't honoured; AI endpoints require a session
+- **concurrent users get correct, isolated results:** 48 users on 16 threads, each with their own upload, all get the exact Aldermoor results (19.6%, 99.6%, 604) and see only their own data
+- hardening headers are present and errors are sanitised
+
+**`test_public_experiments.py`:** UCI Adult and UCI Bank Marketing
+
+- ground truth matches the official dataset sizes (48,842 and 45,211 records)
+- the masked files are exact subsets of the complete data, with the true outcomes
+- **the pinned archives are the official downloads** (SHA-256)
+- each demo runs end to end, and its hidden truth lies inside the bounds (4 demos)
+- the naive generalisation is wrong on the outcome-dependent masks
+- "at most" claims are worded as upper limits; a report includes ground truth only for the demo data itself
+
+**About the AI tests:** they use a fake HTTP transport and say **nothing about live model quality**. Live results are in BENCHMARK_REPORT §7 and §9.
+
 ## Live AI checks (separate from the automated suite)
 
-These ran on 2026-12-20 against the real Gemini API. Details are in AI_INTEGRATION.md and BENCHMARK_REPORT.md §6.
+These ran on 2026-12-20 against the real Gemini API, through the server-side key. Details are in AI_INTEGRATION.md and BENCHMARK_REPORT.md §6, §7 and §9.
 
-- **Connection probe:** passed.
-- **Live extraction:** Aldermoor, the UCI brief and the injection document behaved as expected.
-- **Live agent run:** 6 tool steps, and its summary had no ungrounded numbers.
-- **Live extraction benchmark:** 12/12 valid outputs, P 0.42, R 1.00, F1 0.59.
-- **Live browser workflow** for Aldermoor and UCI: passed, using a scripted Playwright run against a local server with the key. There were no console errors.
+- **P0:** connection probe passed. Live extraction on Aldermoor, the UCI brief and the injection document behaved as expected. A live agent run took 6 tool steps, and its summary had no ungrounded numbers. Extraction benchmark v1: 12/12 valid outputs, P 0.42, R 1.00, F1 0.59. The live browser workflow passed for Aldermoor and UCI, with no console errors.
+- **P1 extraction v2:** held-out set P 1.00, R 0.94, F1 0.97, scope 0.93; frozen set P 0.93, R 1.00, F1 0.96. 27/27 valid structured outputs.
+- **P1 AI Challenge Arena:** 72/72 runs answered. Correct verdicts: 78% alone, 100% with MissingWorld's tools.
 
-## Browser (11, Chromium, 1440×900 unless noted)
+## Browser (17, Chromium, 1440×900 unless noted)
+
+P0 (`workflow.spec.ts`, `data.spec.ts`, `ui.spec.ts`):
 
 1. The complete investigation workflow reproduces the specified numbers across Overview, Verification, Population, Reality Split, Tipping Lab, Robustness, Evidence Graph and Reports, including the JSON and Markdown downloads.
 2. Changing the threshold recomputes the tipping point.
@@ -92,8 +174,17 @@ These ran on 2026-12-20 against the real Gemini API. Details are in AI_INTEGRATI
 7. The guided demo runs all ten steps on live state.
 8. Settings toggles work: high contrast, reduced motion, text size.
 9. The mobile drawer works at 390 px, and there's no document-level horizontal overflow at 390, 320 and 768 px.
-10. **axe-core** finds no serious or critical violations (WCAG 2.0/2.1/2.2 A and AA tags) on any of the 12 pages.
+10. **axe-core** finds no serious or critical violations (WCAG 2.0/2.1/2.2 A and AA tags) on **all 16 pages**. That now includes the Evidence Optimizer, Evidence Repair Studio, Investigation Replay and AI Challenge Arena. The check waits until each page has finished loading.
 11. Keyboard: the skip link is the first Tab stop, and modal focus is trapped and released on Escape.
+
+P1 (`p1.spec.ts`, `ui.spec.ts`):
+
+12. **Evidence Optimizer:** an exact plan, the uncertainty corridor, and an example with confirmed ranges where the optimizer beats cheapest-first.
+13. **Evidence Repair Studio:** the corrected statement is engine-verified, numbers show their provenance, the download contains the statement, and AI rewording needs a server key.
+14. **Investigation Replay:** the hash chain, re-computation, export, re-verification of the exported bundle, and detection of a tampered bundle.
+15. **AI Challenge Arena:** saved results are labelled as saved, the side-by-side answers render, and a live run needs a key.
+16. **Public experiments:** UCI Adult (an "at most" claim) and UCI Bank Marketing load with hidden ground truth, and switching between them works.
+17. **axe on interaction states:** hovered and selected list items keep readable text. This test failed before the fix described below.
 
 ## Accessibility
 
@@ -105,11 +196,17 @@ Issues found and fixed during testing:
 - The skip link was bypassed on first load, because route focus moved to main. Focus now moves only on navigation.
 - The React Flow attribution link had low contrast.
 
+Found and fixed in P1:
+
+- **Selected and hovered list rows.** The theme colours are CSS variables, so Tailwind opacity classes such as `bg-brand-soft/60` were never generated. Selected rows had no highlight, and muted text on a hovered row measured 4.34:1. CI caught it (run 50593296885 failed). The fix uses solid tints and a hover rule, and the new interaction-state axe test (browser test 17) fails without it.
+- The Arena's "A · model alone" colour and the ground-truth box label didn't reach 4.5:1. The text colour is now #6E5183 (6.0:1 on the subtle background).
+- In the Evidence Repair Studio, screen readers heard a provenance note after every number. Only unverified numbers are now annotated (*not an engine value*), so the statement reads as plain prose.
+
 Automated checks can't prove WCAG conformance, and **no formal WCAG 2.2 AA conformance is claimed**. Manual screen-reader testing (VoiceOver or NVDA) hasn't been done.
 
 ## Visual and responsive checks
 
-Screenshots were taken and reviewed at 1440×960, 1366×768, 1280×800, 768×1024, 390×844 and 320×700 across all 12 pages. Issues fixed:
+Screenshots were taken and reviewed at 1440×960, 1366×768, 1280×800, 768×1024, 390×844 and 320×700 across all 12 P0 pages. Issues fixed:
 
 - empty operator select
 - truncated investigation selector
@@ -125,3 +222,13 @@ Screenshots were taken and reviewed at 1440×960, 1366×768, 1280×800, 768×102
 - tipping-chart region labels crowded at 320 px. Below 520 px they're shortened to "met"/"not met" and moved to the bottom of the chart.
 
 The final P0 screenshots (1440×960, 22 images including mobile) are in `docs/screenshots/p0/`. They were inspected, and every page has `scrollWidth ≤ clientWidth`.
+
+P1 pages were checked the same way. Issues fixed:
+
+- the Arena answer table overflowed its card (scroll width 1,450 px). Each answer is now a label row plus an answer, truth and mark row
+- at 1440×960, the longer sidebar pushed "Help & Methodology" under the workspace card. Items are now slightly more compact on desktop, and touch targets on mobile are unchanged
+- long public-dataset names were truncated in the top bar. The masking mechanism moved to the tooltip, because the investigation selector already shows it
+- the Repair Studio's severity badges have different widths, so the problem text didn't line up. They now sit in a fixed-width column
+- the Arena legend wrapped mid-phrase at 390 px. The answer counts now go on their own line
+
+The P1 screenshots are in `docs/screenshots/p1/`: 8 at 1440×960 and 3 mobile at 390×844. Each was inspected after the fixes, and the mobile pages have a scroll width of 390.

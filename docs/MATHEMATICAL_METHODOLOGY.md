@@ -108,7 +108,7 @@ The robustness page also shows illustrative scenarios with explicit labels:
 - **MAR within group:** unknowns follow each group's observed rate
 - **MNAR δ-adjusted:** unknowns are positive at the observed rate minus δ (10 or 30 percentage points). This is a pattern-mixture sensitivity analysis in the spirit of Rubin (1977) and Little & Rubin (2019).
 
-These scenarios are *hypothetical*. MissingWorld assigns no probability to any world, because it has no probability model.
+These scenarios are *hypothetical*. MissingWorld assigns no probability to any world, because its analysis has no probability model. The only probabilities anywhere in the app come from the Evidence Optimizer's opt-in illustrative model (§10), which is labelled as an assumption.
 
 ## 8. Sampling uncertainty (reported separately)
 
@@ -127,6 +127,75 @@ These are applied in order, in `engines/analysis.py::_verdict`:
 7. N unknown, or a needed quantity unavailable → *Insufficient information to calculate*
 
 Missing information alone never makes a claim *false*.
+
+## 10. Evidence Collection Optimizer (`engines/optimizer.py`)
+
+The question: **which unknown outcomes should be collected next, under a budget?** The default model assumes nothing about what the collected outcomes will show.
+
+### Setting
+
+- N records, y observed positives. In group g, m_g outcomes are unknown.
+- Collecting one unknown outcome in group g costs c_g (an integer). At most cap_g can be collected, and at least min_g must be (an evidence priority). A priority weight w_g scales the group's value.
+- Optionally the user confirms that the positive *rate* among group g's unknown outcomes lies in [lo_g, hi_g]. In counts, the group's unknown positives x_g then lie in [L_g, U_g] = [⌈lo_g·m_g⌉, ⌊hi_g·m_g⌋]. Without that assumption, L_g = 0 and U_g = m_g.
+
+### Worst-case (guaranteed) model
+
+The identification interval for the population positive count has width Σ_g (U_g − L_g) records. After collecting n_g outcomes in group g, **whatever they turn out to be** (any outcome consistent with the confirmed range), the group's remaining width is at most
+
+    W_g(n_g) = min(m_g − n_g, U_g − L_g)
+
+and some outcome attains it. So the guaranteed reduction is r_g(n_g) = max(0, n_g − s_g), with slack s_g = m_g − (U_g − L_g).
+
+- Without assumptions, s_g = 0, and every collected outcome removes exactly one record of uncertainty. Cheapest-first is then optimal.
+- With a confirmed range, the first s_g collections in a group buy **no** guaranteed reduction. Greedy rules can then be far from optimal (see BENCHMARK_REPORT §8).
+
+### Objectives (exact integer optimisation with Z3 `Optimize`)
+
+| Objective | Constraint | Optimised, in order |
+|---|---|---|
+| `max_width_reduction` | min_g ≤ n_g ≤ cap_g, Σ c_g·n_g ≤ budget | maximise Σ w_g·r_g(n_g), then minimise cost |
+| `min_cost_target_width` | the same, plus Σ W_g(n_g) ≤ target | minimise cost |
+| `min_cost_decision_reachable` | min_g ≤ n_g ≤ cap_g, and the chosen decision side becomes *reachable* (below). The budget isn't imposed; the result says whether the plan fits it | minimise cost, then maximise value |
+
+Ties are broken twice:
+
+1. **Cover groups evenly.** Maximise the smallest share of any group's collectable unknowns that is collected, in 0.1% units, which keeps the program linear.
+2. **A canonical plan.** Among plans still equal, collect as many as possible in the first group of the table, then the second, and so on. This fixes every variable, so the same inputs always give the same plan. Investigation Replay relies on that.
+
+Every plan is re-checked with plain integer arithmetic (feasibility, cost, value, and target or reachability) before it's shown. Small problems are validated against enumeration of every integer plan: 900 of 900 agree (BENCHMARK_REPORT §8).
+
+### Decision reachability: "could", never "will"
+
+After collecting n_g outcomes, of which z_g turn out positive, the population positive count lies in
+
+    [ y + Σ_g max(z_g, L_g),  y + Σ_g min(z_g + m_g − n_g, U_g) ].
+
+A decision *can* become established only if some outcome makes the whole interval satisfy (or fail) the threshold. The extremes are "every collected outcome positive" and "every collected outcome negative", within the confirmed ranges. MissingWorld reports whether each side is reachable and, without assumptions, the exact count rule (for example *met if at least 604 of the collected outcomes are positive*). **It never says a decision will be reached.** Reaching it depends on outcomes nobody has observed.
+
+The UI's uncertainty corridor shows the interval now, the guaranteed width after the plan, and where the remaining interval lands in the two extreme outcomes. Every other outcome lands between them.
+
+### Marginal value and budget curve
+
+- **Marginal value:** the weighted guaranteed reduction from one more observation in each group, its cost, and how many observations are still needed before any guaranteed gain (max(0, s_g − n_g)).
+- **Budget curve:** the optimal guaranteed width at 17 budgets from 0 to "collect everything", next to cheapest-first and proportional allocation at the same budgets.
+
+### Baseline strategies (for comparison only)
+
+- **Cheapest first:** required minimums, then the cheapest groups until the budget runs out.
+- **Proportional:** required minimums, then the largest allocation proportional to each group's collectable unknowns that fits the budget. It rounds down per group (largest-remainder rounding isn't monotone, by the Alabama paradox).
+- **Random:** unknown records drawn uniformly without replacement, skipping any the remaining budget can't pay for, averaged over random orders.
+
+### Optional illustrative probability model (opt-in, labelled)
+
+The optimizer can also show *P(decision becomes established)* for a plan. **This is an assumption, not evidence**, and the UI labels it that way. It rests on these assumptions:
+
+1. **Missing at random within each group.** Unknown outcomes are exchangeable with that group's observed outcomes. If non-respondents differ from respondents, which is exactly the situation MissingWorld exists to expose, these probabilities are wrong.
+2. **Prior.** A uniform Beta(1, 1) prior on each group's positive rate, updated by the group's observed positives and negatives.
+3. **Collection.** The collected outcomes are a uniformly random draw from the group's unknowns.
+4. **Model.** The number of positives found in group g is then Beta-Binomial(n_g, 1 + y_g, 1 + n_obs,g − y_g). Groups are independent, and the total is the convolution across groups.
+5. **Scope.** It's offered only when no rate ranges are confirmed, because the count rules then depend only on the total number of positives found.
+
+The output is P(established as met), P(established as not met) and P(still undetermined), next to a warning. The worst-case plan and every guaranteed number above **don't** use this model.
 
 ## References
 

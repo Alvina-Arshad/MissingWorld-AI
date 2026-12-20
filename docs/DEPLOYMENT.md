@@ -2,86 +2,140 @@
 
 ## Current status (checked 2026-12-20)
 
-**Not working yet. There's no usable public deployment.**
+**There's no working public deployment yet.** The app hasn't been verified on any public URL, so none is listed in the README or the Devpost drafts.
 
-A Deployxa project exists: `MissingWorld-AI`, free plan, URL `https://missingworld-ai.deployxa.online`. HTTPS works, and the page loads the frontend. **But the backend isn't running there.** `GET /api/health` returns the SPA's `index.html` instead of JSON. Investigations, uploads, AI and reports don't work on that URL.
+| Host | State | Evidence |
+|---|---|---|
+| **Render** (free Docker web service) | **Ready to create, not created.** `render.yaml` is in the repository. Creating the service needs the owner's Render account. | `https://missingworld-ai.onrender.com/api/health` returns Render's plain-text `Not Found`, meaning no such service exists |
+| **Deployxa** (`missingworld-ai.deployxa.online`) | Serves the static frontend only. The API isn't running there. | `/api/health` returns the SPA's `index.html` (`text/html`), not JSON |
 
-What was tried (five deployments, v1 to v5; all reported "SUCCESS"):
+No billing has been enabled anywhere.
 
-- `deployxa deploy` uploads, and git-based deployments of commit `773b98a`.
-- Project settings `buildStrategy=dockerfile`, `dockerfilePath=Dockerfile`, `healthCheckPath=/api/health`, and service internal port 8000.
+## The image
 
-What Deployxa actually did:
+- **`Dockerfile`** is multi-stage. It builds the frontend with Node 22, then installs it into a Python 3.12 slim runtime, which runs as a non-root user. Uvicorn binds `0.0.0.0` on `$PORT` (default 8000) behind `--proxy-headers`. A container health check calls `GET /api/health`.
+- **Proven in CI.** The GitHub Actions `docker` job builds the image and smoke-tests `/api/health` in the container on every push. It's green on the latest commit.
+- **Configuration** comes entirely from environment variables (see the README table). `GEMINI_API_KEY` is set as a **secret** in the host's dashboard. It's never committed, and the browser never receives it.
+- **Saved evaluation results ship in the image** (`benchmarks/results`), so the AI Challenge Arena's saved-results mode works without a key.
+- **Built-in hardening:**
+  - upload limits (10 MB, 250k rows, 500 columns)
+  - per-session, per-minute and per-day AI limits
+  - sanitised errors and security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`)
+  - sessions keyed by a random per-browser header, with no cookies
 
-- Every build took about 30 s and produced a static frontend image of about 0.1 MB. It used Node 20, internal port 80 ("Selected internal port 80 from image-expose").
-- Our Dockerfile needs Python 3.12, Node 22, `EXPOSE 8000` and several minutes of pip/npm install. It clearly wasn't used.
-- The health check passed only because the static server answers `/api/health` with `index.html`.
-- The CLI (v1.0.8) has no project config file that could force the Dockerfile builder.
+## Option A: Render free Docker hosting (recommended)
 
-Environment variables are already set in the Deployxa project:
+The Blueprint `render.yaml` defines one free web service, `missingworld-ai`: Docker runtime, `./Dockerfile`, health check `/api/health`, and auto-deploy on push. It also sets these public-demo limits:
 
-- `GEMINI_API_KEY`, as a secret.
-- `MW_GEMINI_MODEL=gemini-3.8-flash`
-- `MW_ALLOWED_MODELS=gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.5-flash`
-- `MW_AI_SESSION_LIMIT=15`, `MW_AI_GLOBAL_PER_MINUTE=20` and `MW_AI_TIMEOUT_SECONDS=60`.
+| Variable | Value | Why |
+|---|---|---|
+| `GEMINI_API_KEY` | prompted once (`sync: false`) | stored by Render as a secret, never in the repository |
+| `MW_GEMINI_MODEL` | `gemini-3.8-flash` | default model |
+| `MW_ALLOWED_MODELS` | `gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.5-flash` | allowed models, and the quota fallback order |
+| `MW_AI_SESSION_LIMIT` | `15` | AI calls per browser session |
+| `MW_AI_GLOBAL_PER_MINUTE` / `MW_AI_GLOBAL_PER_DAY` | `20` / `200` | protect the shared free-tier Gemini quota |
+| `MW_AI_TIMEOUT_SECONDS` | `60` | provider timeout |
+| `MW_CORS_ORIGINS` | `https://missingworld-ai.deployxa.online` | only used if the Deployxa frontend calls this API (Option C) |
 
-The Dockerfile itself is proven. The GitHub Actions `docker` job builds the image and smoke-tests `/api/health` in the container.
+### Steps for the owner (about 10 minutes, mostly waiting for the build)
 
-No billing was enabled.
+1. Go to **https://dashboard.render.com** and sign in with **GitHub**, as the account that owns `Alvina-Arshad/MissingWorld-AI`.
+   - **If Render asks for a credit card or a paid plan at any point, stop** and tell me. Don't enter payment details. The Blueprint only uses `plan: free`.
+2. Click **New +**, then **Blueprint**.
+3. Connect GitHub if asked, and give Render access to **`Alvina-Arshad/MissingWorld-AI`** only. Select that repository and branch **`main`**.
+4. Render reads `render.yaml` and shows one web service, **`missingworld-ai`**, on the **Free** plan. Enter a Blueprint name, such as `missingworld-ai`.
+5. When it asks for **`GEMINI_API_KEY`**, paste the key from your `MissingWorld-AI/.env` file into Render's field. Don't paste it anywhere else, including this chat.
+6. Click **Deploy Blueprint**. The first Docker build takes several minutes. Wait until the service shows **Live**.
+7. Copy the service URL from the top of the service page. It's usually `https://missingworld-ai.onrender.com`, and Render adds a suffix if the name is taken. **Send me the URL.**
 
-## What's ready
+If the Blueprint shows a validation error, send me the error text.
 
-- A `Dockerfile` builds a single image. It builds the frontend with Node 22, installs it into a Python 3.12 slim runtime, and runs as a non-root user. It listens on `$PORT` (default 8000) and has a health check on `GET /api/health`.
-- `docker-compose.yml` is set up for local container runs.
-- GitHub Actions CI covers pytest, benchmarks, tsc, Vitest, the build, Playwright, and a docker build with a container smoke test.
-- The production configuration comes entirely from environment variables (see the README table):
-  - `GEMINI_API_KEY` must be set as a **secret** in the hosting dashboard and never committed.
-  - `MW_CORS_ORIGINS` only matters if the frontend is hosted on a different origin. In the single-container setup, the SPA and API share one origin.
-- Built-in hardening: upload limits (10 MB, 250k rows, 500 cols), per-session and global AI rate limits, sanitized errors, security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), and in-memory sessions with a 2-hour TTL.
+After that, I'll run the production checks below and report each result before calling the deployment done.
 
-The image is built and smoke-tested by the CI `docker` job on every push (green). It hasn't been built locally, because the local Docker daemon wasn't running.
+### Free-tier behaviour judges will notice
 
-**Memory:** the app holds uploaded data in memory, and Z3 and DuckDB are native libraries. Plan for at least about 512 MB of RAM. Usage at that limit hasn't been measured.
+Per [Render's documentation](https://render.com/articles/do-render-apps-sleep-or-have-cold-starts), free web services **spin down after 15 minutes without traffic**, and the next request takes **about a minute** while the service wakes. Spinning down also clears everything held in memory, so any investigation in progress is lost. A workspace gets 750 free instance hours a month, which is enough for one service running all month.
 
-## Option A: Deployxa (sponsor track)
+## Option B: Deployxa (sponsor platform), the Dockerfile build issue
 
-The owner needs to do this, because the build mode is decided on Deployxa's servers:
+What was tried (P0, five deployments, each reported "SUCCESS"):
 
-1. Open the Deployxa dashboard, then the project **MissingWorld-AI** (id `bde20350-c377-4dfe-ad32-85a62b8eced2`), then its build settings. Choose the **Dockerfile** builder with path `Dockerfile` and root `/`. Turn off framework or static auto-detection if there's an option for it. Set the port to **8000**.
-2. If there's no such option, ask Deployxa support. Tell them: "the project has `buildStrategy=dockerfile`, but builds produce a 0.1 MB static image on port 80, and the Dockerfile (python:3.12-slim, EXPOSE 8000) is ignored." Also ask whether the free plan supports Dockerfile builds. **Don't upgrade the plan without deciding to.**
-3. Redeploy. Then `https://missingworld-ai.deployxa.online/api/health` must return JSON `{"status":"ok",...}`, not HTML.
-4. After that, a production check is needed (see below), before the URL goes in the README or on Devpost.
+- `deployxa deploy` uploads, and git-based deployments.
+- Project settings `buildStrategy=dockerfile`, `dockerfilePath=Dockerfile`, `healthCheckPath=/api/health`, and service internal port 8000, set through Deployxa's API.
 
-The prize rules couldn't be read (the Devpost page returned 403), so sponsor-prize eligibility isn't claimed.
+What Deployxa actually built every time:
 
-## Option B: Fallback (any Docker host)
+- a static frontend image of about 0.1 MB in about 30 s, on Node 20, internal port 80 ("Selected internal port 80 from image-expose")
+- our Dockerfile needs Python 3.12, Node 22, `EXPOSE 8000` and several minutes of installs, so it clearly wasn't used
+- the health check passed only because the static server answers `/api/health` with `index.html`
 
-The same image runs on any container host that sets `PORT`, such as Render, Fly.io, Railway or Google Cloud Run. Generic steps:
+What the official documentation says (P1 investigation):
 
-```bash
-docker build -t missingworld-ai .
-docker run -p 8000:8000 -e GEMINI_API_KEY=... missingworld-ai
-```
+- The documentation links in the Deployxa CLI README (`deployxa.com/docs`, `/docs/cli`, `/docs/troubleshooting`, `/docs/api`) all returned the marketing homepage. The GitHub repository linked from the CLI package didn't resolve.
+- The homepage advertises Docker support and a free plan. **No documented setting forces the Dockerfile builder.** The CLI (v1.0.8) has no project config file for it either.
+- Repeated deployment attempts were stopped, as requested, since they didn't change the outcome.
 
-On a managed host, point it at the GitHub repository and the Dockerfile, set `GEMINI_API_KEY` as a secret, and use `/api/health` as the health check. Don't choose paid plans without approving the cost first.
+The Deployxa project is kept as it is, with its secrets and environment already set. To get the API running there, the owner would need to:
 
-## Separate static frontend (optional)
+1. Open the Deployxa dashboard, then project **MissingWorld-AI**, then its build settings. Choose the **Dockerfile** builder (path `Dockerfile`, root `/`, port **8000**), and turn off framework or static auto-detection if that option exists. Redeploy.
+2. If there's no such option, contact Deployxa support with this: *"Project MissingWorld-AI has buildStrategy=dockerfile, but every build produces a 0.1 MB static image on port 80 and ignores the Dockerfile (python:3.12-slim, EXPOSE 8000). How do we force a Dockerfile build, and does the free plan support it?"* **Don't upgrade the plan without deciding to.**
 
-To serve the frontend from a CDN:
+Sponsor-prize eligibility isn't claimed. The prize rules couldn't be read (the Devpost page returned 403), and a configuration file alone doesn't establish eligibility.
 
-1. Build it with `VITE_API_BASE=https://api.example` (`npm run build`).
-2. Set `MW_CORS_ORIGINS=https://frontend.example` on the backend.
+## Option C: Deployxa frontend + Render backend (split hosting)
 
-## Production check still to do (once the backend is live)
+**Technically viable, and verified locally. Not yet verified on Deployxa.**
 
-- `/api/health` returns JSON, and `/api/config` shows `ai_configured: true` but no key.
-- Run the Aldermoor and UCI workflows in the browser, including a live extraction and agent run through the deployed backend.
-- Search the built JS and network responses for the key (expect 0 hits).
-- Check that the JSON, Markdown and CSV exports download, and that there are no console errors.
-- Check that two browsers get separate sessions.
+How it works:
+
+- The frontend is built with `VITE_API_BASE=https://<render-url>`, so every API call goes to the Render backend.
+- The backend allows only that origin (`MW_CORS_ORIGINS`, already set in `render.yaml`).
+- Sessions use an `X-MW-Session` header rather than cookies, and `allow_credentials` is off. So cross-origin calls need no third-party cookies.
+
+Local verification (2026-12-20):
+
+- The frontend was built with `VITE_API_BASE` and served by `vite preview` on one port. The API ran on another port, with `MW_CORS_ORIGINS` set to the frontend's origin.
+- These all worked, with every API call going to the API host and no console errors: the full workflow, deep links, replay export and verify, the Arena, and report downloads.
+- A preflight from a foreign origin got HTTP 400 and no `Access-Control-Allow-Origin` header.
+
+Still unconfirmed on Deployxa:
+
+- whether its static build receives a build-time `VITE_API_BASE`. If it doesn't, the value can go in a committed `frontend/.env.production`, because it isn't a secret. The Docker build sets `VITE_API_BASE=""`, and an existing environment variable takes priority over `.env` files in Vite, so the single-container image stays same-origin.
+- whether its SPA fallback serves deep links such as `/reality`
+
+Decide this only after Option A is live. It changes nothing about the Render deployment.
+
+## Production check (after the backend is live)
+
+- [ ] `GET /api/health` returns **JSON** `{"status":"ok",...}` over HTTPS, not HTML. `/api/config` reports AI configured, with no key in the response.
+- [ ] The Aldermoor workflow runs in the browser: demo → live Gemini extraction (with consent) → review and confirm → verification → population → Reality Split → tipping point → counterexample → Integrity Report downloads (JSON, Markdown, CSV).
+- [ ] The UCI Student, Adult and Bank experiments load, with the hidden truth inside the bounds.
+- [ ] P1 pages work: Optimizer plan, Repair Studio statement, Replay export and verify, Arena saved results, and **one live Arena run through the deployed backend**.
+- [ ] The guided demo runs all ten steps.
+- [ ] **No secrets in public responses:** search the built JS assets and the network responses for the key (expect 0 hits).
+- [ ] No browser console errors.
+- [ ] Two separate browsers get separate sessions and can't see each other's uploads. **Clear investigation data** removes a session at once.
+
+## Data isolation and cleanup
+
+- Each browser has its own random session id, sent as a header. Uploads, timelines and AI call counts are stored per session, in server memory only.
+- Sessions expire after 2 hours. **Clear investigation data** deletes one at once.
+- Nothing uploaded is written to disk, and logs record sizes, counts and error types, not content.
+- On Render's free tier, a spin-down or restart also clears all sessions.
+- Automated tests cover isolation, requests without a session header, and 48 concurrent users (`tests/test_public.py`).
 
 ## Judges and AI quota
 
-If the deployment has a server-side key, judges can use live AI without supplying their own key. Each browser session is capped at `MW_AI_SESSION_LIMIT` calls, and the whole server at `MW_AI_GLOBAL_PER_MINUTE`. When a limit is reached, the UI says so, and the deterministic features keep working.
+Judges can use live AI with the server's key, without supplying their own. Each browser session is capped at 15 AI calls, and the whole server at 20 per minute and 200 per day. When a limit is reached, the UI says so, and the deterministic features keep working.
 
-The Gemini **free tier** is small: about 20 requests a day on `gemini-3.8-flash`. After that, the provider falls back to `gemini-3.5-flash-lite`, then `gemini-3.5-flash`. With several judges, the daily quota can run out. Then AI features report `quota_exceeded`, and everything else still works. A paid Gemini tier would fix this, but only with the owner's approval.
+The Gemini **free tier** is the real constraint: about 20 requests a day on `gemini-3.8-flash`. After that, the provider falls back to `gemini-3.5-flash-lite`, then `gemini-3.5-flash`, and each answer shows the model that produced it. With many judges, the daily quota can run out. AI features then report `quota_exceeded`. The Arena's saved results, the built-in demos and every engine feature still work. A paid Gemini tier would avoid this, but only with the owner's approval.
+
+## Local and other Docker hosts
+
+```bash
+docker build -t missingworld-ai .
+docker run -p 8000:8000 -e GEMINI_API_KEY missingworld-ai   # passes only the key from your shell; .env is never copied into the image (.dockerignore)
+# or: docker compose up --build
+```
+
+The same image runs on any container host that sets `PORT`, such as Fly.io, Railway or Google Cloud Run. Don't choose a paid plan without approving the cost first.

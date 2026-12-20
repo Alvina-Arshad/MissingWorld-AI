@@ -22,6 +22,10 @@ MissingWorld AI investigates the evidence you don't have.
 6. **Decision Robustness.** Classifies the conclusion across the assumption ranges you state: robustly supported, robustly contradicted, sensitive, or not evaluable.
 7. **Evidence Graph and Integrity Report.** A claim-to-evidence dependency graph, and an exported reproducible report (JSON, Markdown, CSV or print) with input hashes and every assumption.
 8. **Guided demo.** Walks through all of this in about 90 seconds on live application state.
+9. **Evidence Collection Optimizer.** Answers "what should we collect next?" under a budget. Groups can have different costs, capacities, required minimums and priorities. Z3 finds the plan with the largest *guaranteed* reduction in uncertainty, without assuming what the new outcomes will show. It shows the before/after uncertainty corridor, the marginal value of one more observation, a budget curve, and whether a decision *could* become established. On Aldermoor, no follow-up plan smaller than 604 can establish the 80% target.
+10. **Evidence Repair Studio.** Rewrites an unsupported conclusion as a statement the evidence supports. Every number in it comes from the engine and is checked again. The optional AI rewording is rejected if it adds or drops a single statistic.
+11. **Investigation Replay.** A tamper-evident, hash-chained record of the whole investigation. Anyone can export it and verify it. Deterministic steps are re-computed. AI steps are shown as stored replays, never re-run.
+12. **AI Challenge Arena.** The same Gemini model answers the same evidence twice: alone, and with MissingWorld's verified tools. Both are scored against brute-force ground truth.
 
 ## How we built it
 
@@ -41,7 +45,14 @@ MissingWorld AI investigates the evidence you don't have.
 
 ## Real-world impact
 
-MissingWorld applies anywhere a sample statistic becomes a population decision: survey-based funding decisions, service-level reports, clinical follow-up, and AI model evaluations where only some outputs were graded. On real public data (UCI Student Performance with simulated outcome-dependent non-response), the respondent-based conclusion was wrong in 500 of 500 replications. MissingWorld's bounds contained the hidden truth every time.
+MissingWorld applies anywhere a sample statistic becomes a population decision: survey-based funding decisions, service-level reports, clinical follow-up, and AI model evaluations where only some outputs were graded.
+
+We tested it on three real public datasets (UCI Student Performance, Adult and Bank Marketing, all CC BY 4.0), with simulated non-response:
+
+- Under outcome-dependent masks, the respondent-based conclusion was wrong in **every** replication: 500 of 500 for Student Performance, and 250 of 250 each for Adult and Bank.
+- MissingWorld's bounds contained the hidden truth every time, and it never gave a confident wrong answer.
+
+The masks are simulations on complete data. They say nothing about how any real organisation reported.
 
 ## Challenges
 
@@ -52,22 +63,25 @@ MissingWorld applies anywhere a sample statistic becomes a population decision: 
 ## What we're proud of
 
 - **Brute-force agreement:** 1,000 of 1,000 random decision cases match exhaustive enumeration.
-- **Solver agreement:** 500 of 500 subgroup problems match exhaustive enumeration.
-- **A reproducible artifact:** every investigation ends in something you can check, not a chat transcript.
+- **Solver agreement:** 500 of 500 subgroup problems, and 900 of 900 evidence-collection plans, match exhaustive enumeration.
+- **Tools change what the AI concludes.** In the AI Challenge Arena, the same model reached the correct verdict 78% of the time alone and 100% with MissingWorld's tools. Unsupported conclusions fell from 22% to 0%. This is a small, developer-written benchmark (12 scenarios × 3 runs), and the tools cost about 6× the tokens.
+- **Better extraction, measured on held-out data.** On documents written before the new pipeline existed: precision 1.00, recall 0.94, F1 0.97 (v1 on the same documents: 0.71, 0.88, 0.79).
+- **A reproducible artifact:** every investigation ends in something you can check and replay, not a chat transcript.
 
 ## What's next
 
-- An evidence-collection optimiser (which follow-ups would settle the decision fastest).
+- Independent evaluation data, written by people other than the developer.
 - More providers, including a local model.
-- More public datasets.
-- Richer constraints.
+- Richer constraints (cross-group relations), and planning for follow-up non-response.
+- Persistent, shareable investigations, with real accounts.
 
 ## Honest status
 
-- **Live AI:** needs a Gemini key on the server. On 12 developer-authored documents, live extraction found every gold claim (recall 1.00), but precision was 0.42. Every claim is therefore confirmed by a person. The free Gemini tier allows about 20 requests a day.
-- **Deployment:** no working public deployment yet. See `docs/DEPLOYMENT.md`. Source: https://github.com/Alvina-Arshad/MissingWorld-AI
+- **Live AI:** needs a Gemini key on the server. All evaluation sets are developer-authored and small (27 extraction documents, 12 Arena scenarios), so they aren't independent validation. Every extracted claim is still confirmed by a person. The free Gemini tier allows about 20 requests a day on the default model.
+- **Honest answers can be unexciting.** With most outcomes unknown and no confirmed assumptions, MissingWorld usually says *not established*. It never gave a confident wrong answer, but it rarely gives a confident right one either. The Optimizer then shows what evidence would settle it.
+- **Deployment:** no working public deployment yet. A free Render deployment is prepared, but not yet created. See `docs/DEPLOYMENT.md`. Source: https://github.com/Alvina-Arshad/MissingWorld-AI
 - **Development:** built with the help of an AI coding assistant. See the README disclosure.
 
 ## Built with
 
-react · typescript · vite · tailwindcss · react-flow · recharts · python · fastapi · pydantic · pandas · duckdb · z3 · gemini · playwright · hypothesis · docker
+react · typescript · vite · tailwindcss · react-flow · recharts · python · fastapi · pydantic · pandas · duckdb · z3 · gemini · playwright · axe-core · hypothesis · docker

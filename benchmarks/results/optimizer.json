@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T06:48:55Z",
+  "generated_at": "2026-12-20T13:29:36Z",
   "seed": 20261221,
   "exactness": {
     "max_width_reduction": {
@@ -7,8 +7,8 @@
       "agree_with_enumeration": 300,
       "infeasible_correctly_reported": 76,
       "solutions_verified": 224,
-      "median_ms": 1.508,
-      "p95_ms": 6.702,
+      "median_ms": 1.599,
+      "p95_ms": 7.226,
       "failures": []
     },
     "min_cost_target_width": {
@@ -16,8 +16,8 @@
       "agree_with_enumeration": 300,
       "infeasible_correctly_reported": 128,
       "solutions_verified": 172,
-      "median_ms": 1.246,
-      "p95_ms": 5.145,
+      "median_ms": 1.329,
+      "p95_ms": 5.289,
       "failures": []
     },
     "min_cost_decision_reachable": {
@@ -25,8 +25,8 @@
       "agree_with_enumeration": 300,
       "infeasible_correctly_reported": 144,
       "solutions_verified": 156,
-      "median_ms": 1.806,
-      "p95_ms": 6.916,
+      "median_ms": 1.933,
+      "p95_ms": 7.434,
       "failures": []
     }
   },
@@ -192,5 +192,5 @@
       "guaranteed_width_after_100_follow_ups": 0.4560862865947612
     }
   },
-  "total_seconds": 38.0
+  "total_seconds": 41.1
 }
