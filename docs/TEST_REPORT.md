@@ -4,13 +4,13 @@ These are the latest local results, from 2026-12-20 on macOS arm64 with Python 3
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend unit, property and API tests | `cd backend && .venv/bin/python -m pytest -q` | **92 passed** |
+| Backend unit, property and API tests | `cd backend && .venv/bin/python -m pytest -q` | **93 passed** |
 | Frontend unit tests | `cd frontend && npm test` | **4 passed** |
 | Type check and production build | `cd frontend && npx tsc --noEmit && npm run build` | **clean** |
 | Browser end-to-end and accessibility | `cd frontend && npx playwright test` | **11 passed** |
 | Deterministic benchmarks | `backend/.venv/bin/python benchmarks/run_benchmarks.py` | all suites pass (see BENCHMARK_REPORT.md) |
 
-## Backend (92)
+## Backend (93)
 
 **`test_core.py`:** mathematics
 
@@ -28,6 +28,7 @@ These are the latest local results, from 2026-12-20 on macOS arm64 with Python 3
 - Z3 boundary worlds match brute force (Hypothesis)
 - infeasible group constraints are reported with a reason
 - allocations respect the boxes and the total; infeasible totals are rejected
+- concurrent solves from 16 threads are safe (Z3 calls are serialised; without the lock this test crashes the process)
 
 **`test_analysis.py`:** pipeline
 

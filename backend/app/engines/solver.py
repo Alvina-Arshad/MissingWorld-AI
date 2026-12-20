@@ -12,7 +12,9 @@ linear sum constraint) the closed form is also exact; tests compare both.
 """
 from __future__ import annotations
 
+import functools
 import math
+import threading
 import time
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -21,6 +23,20 @@ from typing import Optional
 import z3
 
 from .core import to_fraction
+
+# Z3's default context is not thread-safe, and FastAPI runs sync endpoints in a
+# thread pool. Concurrent requests corrupted the shared context ("ASSERTION
+# VIOLATION", "Value cannot be converted into a Z3 Boolean value"). Solves take
+# well under a millisecond, so serialising them costs nothing.
+_Z3_LOCK = threading.RLock()
+
+
+def _z3_serialised(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with _Z3_LOCK:
+            return fn(*args, **kwargs)
+    return wrapper
 
 
 @dataclass
@@ -81,6 +97,7 @@ def box_infeasibility(groups: list[GroupSpec]) -> Optional[str]:
     return None
 
 
+@_z3_serialised
 def solve_boundary(groups: list[GroupSpec], N: int, y: int, op: str, t: Fraction, want: str) -> SolveResult:
     """Find the satisfying world closest to the decision boundary (want='satisfy')
     or the failing world closest to it (want='fail').
@@ -127,6 +144,7 @@ def solve_boundary(groups: list[GroupSpec], N: int, y: int, op: str, t: Fraction
     return SolveResult("sat", bool(optimal), alloc, tot, objective, constraints, elapsed, verified)
 
 
+@_z3_serialised
 def allocate_total(groups: list[GroupSpec], k: int) -> SolveResult:
     """Allocate exactly k hypothetical positives across groups within their boxes,
     as close as possible (L1) to a proportional split of k by unknown counts."""

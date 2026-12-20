@@ -47,7 +47,7 @@ All figures come from `benchmarks/run_benchmarks.py`, on developer-authored eval
 - **Exact decisions:** 1,000 of 1,000 random threshold decisions match exhaustive enumeration, across all operators and equality boundaries.
 - **Solver:** 500 of 500 Z3 subgroup problems match enumeration (median 0.39 ms).
 - **Masking experiment:** on UCI Student Performance with simulated outcome-dependent non-response, the naive generalisation was wrong in 100% of 500 replications. The Wilson CI covered the truth in 0%. MissingWorld's bounds covered it in 100% and never gave a definitive wrong verdict.
-- **Tests:** 92 backend tests, including Hypothesis properties and AI-boundary tests with a mocked provider, plus 11 Playwright tests with axe-core.
+- **Tests:** 93 backend tests, including Hypothesis properties and AI-boundary tests with a mocked provider, plus 11 Playwright tests with axe-core.
 - **Live Gemini extraction** (`gemini-3.5-flash-lite`, 12 developer-authored documents, 13 gold claims): recall 1.00, precision 0.42, F1 0.59.
   - All 12 structured outputs were valid, and all 103 quotes were found verbatim in the source. The injection document was flagged.
   - Population scope was right in 69% of matched claims, and 3 of 4 unsupported generalisations were flagged.

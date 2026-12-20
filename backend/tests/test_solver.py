@@ -71,3 +71,21 @@ def test_allocation_respects_boxes_and_total():
 def test_allocation_infeasible_total():
     groups = [GroupSpec("A", 4, F(0), F(1, 2))]
     assert allocate_total(groups, 3).status == "unsat"
+
+
+def test_concurrent_solves_are_safe():
+    """Z3's shared context is not thread-safe; requests run in a thread pool."""
+    from concurrent.futures import ThreadPoolExecutor
+    from fractions import Fraction
+    from app.engines.solver import GroupSpec, allocate_total, solve_boundary
+
+    groups = [GroupSpec("a", 400, Fraction(0), Fraction(1)), GroupSpec("b", 400, Fraction(0), Fraction(1))]
+
+    def work(i):
+        r = solve_boundary(groups, 1000, 196, ">=", Fraction(4, 5), "satisfy" if i % 2 else "fail")
+        a = allocate_total(groups, 604)
+        return r.status, sum(a.allocation.values()) if a.allocation else None
+
+    with ThreadPoolExecutor(max_workers=16) as ex:
+        results = list(ex.map(work, range(400)))
+    assert all(s == "sat" and tot == 604 for s, tot in results)

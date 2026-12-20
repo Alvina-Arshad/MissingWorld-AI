@@ -5,7 +5,7 @@
 - [x] All 12 P0 modules implemented, with no placeholder pages
 - [x] Main synthetic demo reproduces the specification exactly (98%, 20%, 19.6–99.6%, 604/800, 75.5%)
 - [x] Public dataset experiment (UCI, CC BY 4.0) with hidden ground truth
-- [x] 92 backend tests, 4 Vitest tests and 11 Playwright tests passing, including axe on all pages
+- [x] 93 backend tests, 4 Vitest tests and 11 Playwright tests passing, including axe on all pages
 - [x] Benchmarks run, with results in `benchmarks/results/latest.json`
 - [x] 22 final P0 screenshots (1440×960 plus mobile) in `docs/screenshots/p0/`
 - [x] Dockerfile, docker-compose and CI workflow

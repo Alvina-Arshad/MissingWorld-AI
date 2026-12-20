@@ -156,7 +156,7 @@ Read [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) before quoting these n
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest -q          # 92 tests: unit, property-based (Hypothesis), API, AI-boundary
+cd backend && .venv/bin/python -m pytest -q          # 93 tests: unit, property-based (Hypothesis), API, AI-boundary
 cd frontend && npm test                               # Vitest
 cd frontend && npx playwright test                    # 11 browser tests incl. axe-core on all 12 pages
 ```
