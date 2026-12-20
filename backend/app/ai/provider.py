@@ -80,15 +80,16 @@ class GeminiProvider(AIProvider):
 
     def __init__(self) -> None:
         self._key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
-        self._model = os.environ.get("MW_GEMINI_MODEL", "gemini-2.5-flash")
+        self._model = os.environ.get("MW_GEMINI_MODEL", "gemini-3.8-flash")
         self.allowed_models = [m.strip() for m in os.environ.get(
-            "MW_ALLOWED_MODELS", "gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.5-pro").split(",") if m.strip()]
+            "MW_ALLOWED_MODELS", "gemini-3.8-flash,gemini-3.5-flash,gemini-3.5-flash-lite").split(",") if m.strip()]
         if self._model not in self.allowed_models:
             self.allowed_models.insert(0, self._model)
         self.timeout = float(os.environ.get("MW_AI_TIMEOUT_SECONDS", "45"))
         self.max_retries = int(os.environ.get("MW_AI_MAX_RETRIES", "2"))
         self.limiter = _RateLimiter(int(os.environ.get("MW_AI_GLOBAL_PER_MINUTE", "30")))
-        self.temperature = float(os.environ.get("MW_AI_TEMPERATURE", "0.1"))
+        t = os.environ.get("MW_AI_TEMPERATURE", "").strip()
+        self.temperature: Optional[float] = float(t) if t else None  # None = provider default
         self._client: Optional[httpx.Client] = None
 
     @property
@@ -168,7 +169,7 @@ class GeminiProvider(AIProvider):
         body = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
-            "generationConfig": {"temperature": self.temperature, "responseMimeType": "application/json", "responseSchema": schema},
+            "generationConfig": {**self._temp(), "responseMimeType": "application/json", "responseSchema": schema},
         }
         resp, ms = self._post(m, body)
         cand = self._candidate(resp)
@@ -186,13 +187,19 @@ class GeminiProvider(AIProvider):
             "contents": contents,
             "tools": [{"functionDeclarations": tools}],
             "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
-            "generationConfig": {"temperature": self.temperature},
+            "generationConfig": self._temp(),
         }
         resp, ms = self._post(m, body)
         cand = self._candidate(resp)
         return AIResponse(data=cand.get("content") or {}, raw_text="", model=resp.get("modelVersion", m), usage=self._usage(resp), latency_ms=ms)
 
+    def _temp(self) -> dict:
+        return {} if self.temperature is None else {"temperature": self.temperature}
+
     def check(self) -> dict:
+        """List models, then make one tiny real generation call on the configured model.
+
+        Listing alone is not enough: some listed models reject generation for new API keys."""
         if not self.configured:
             return {"ok": False, "kind": "missing_credentials", "message": "GEMINI_API_KEY is not set on the server."}
         try:
@@ -203,8 +210,14 @@ class GeminiProvider(AIProvider):
             return {"ok": False, "kind": "provider_error", "message": f"Provider returned HTTP {r.status_code}."}
         names = [md.get("name", "").removeprefix("models/") for md in r.json().get("models", [])
                  if "generateContent" in md.get("supportedGenerationMethods", [])]
-        return {"ok": True, "available_models": [n for n in names if n in self.allowed_models] or names[:10],
-                "configured_model_available": self._model in names}
+        listed = [n for n in names if n in self.allowed_models]
+        try:
+            probe = self.generate_json("Reply with the requested JSON only.", "Return ok = true.",
+                                       {"type": "OBJECT", "properties": {"ok": {"type": "BOOLEAN"}}, "required": ["ok"]})
+        except ProviderError as e:
+            return {"ok": False, "kind": e.kind, "message": e.message, "available_models": listed}
+        return {"ok": True, "available_models": listed or names[:10], "configured_model_available": True,
+                "model": probe.model, "latency_ms": round(probe.latency_ms, 1)}
 
 
 _provider: Optional[AIProvider] = None

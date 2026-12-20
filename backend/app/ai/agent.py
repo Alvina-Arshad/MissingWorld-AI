@@ -276,7 +276,10 @@ def run_agent(provider: AIProvider, ctx: AgentContext, model: Optional[str] = No
             steps.append(TraceStep(step=len(steps) + 1, name=name.replace("_", " ").capitalize(), tool=name, inputs=safe_inputs,
                                    summary=_summ(name, res), status="error" if "error" in res else "ok",
                                    duration_ms=round((time.perf_counter() - t0) * 1000, 2), actor="ai_agent"))
-            responses.append({"functionResponse": {"name": name, "response": {"result": res}}})
+            fr = {"name": name, "response": {"result": res}}
+            if call.get("id"):
+                fr["id"] = call["id"]  # Gemini 3 pairs responses with call ids
+            responses.append({"functionResponse": fr})
         if final is not None:
             break
         contents.append({"role": "user", "parts": responses})

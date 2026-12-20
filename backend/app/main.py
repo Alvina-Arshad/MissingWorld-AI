@@ -1,6 +1,10 @@
 """MissingWorld AI — FastAPI application."""
 from __future__ import annotations
 
+from .envfile import load_env_file
+
+load_env_file()
+
 import csv
 import io
 import logging
@@ -31,6 +35,7 @@ from .models import ENGINE_VERSION, AnalysisRequest, AnalysisResult, DatasetRole
 from .report import build_report, to_markdown, worlds_csv, _safe_cell
 
 log = logging.getLogger("missingworld")
+logging.getLogger("httpx").setLevel(logging.WARNING)  # do not log outbound request lines
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 AI_SESSION_LIMIT = int(os.environ.get("MW_AI_SESSION_LIMIT", "25"))

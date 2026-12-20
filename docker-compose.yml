@@ -7,7 +7,7 @@ services:
     environment:
       # Leave GEMINI_API_KEY empty to run without live AI (deterministic engines still work).
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      MW_GEMINI_MODEL: ${MW_GEMINI_MODEL:-gemini-2.5-flash}
+      MW_GEMINI_MODEL: ${MW_GEMINI_MODEL:-gemini-3.8-flash}
       MW_AI_SESSION_LIMIT: ${MW_AI_SESSION_LIMIT:-25}
       MW_AI_GLOBAL_PER_MINUTE: ${MW_AI_GLOBAL_PER_MINUTE:-30}
       MW_CORS_ORIGINS: ${MW_CORS_ORIGINS:-http://localhost:8000}
