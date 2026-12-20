@@ -1,6 +1,6 @@
 import {
   BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, Layers, LayoutDashboard,
-  Menu, Network, PlayCircle, Scale, Settings as SettingsIcon, ShieldCheck, Users, X,
+  Menu, Network, PlayCircle, Scale, Settings as SettingsIcon, ShieldCheck, Trophy, Users, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
@@ -22,6 +22,7 @@ const NAV: { section: string; items: Item[] }[] = [
   { section: "Analyze", items: [
     { to: "/population", label: "Population Explorer", icon: <Users size={16} /> },
     { to: "/reality", label: "Reality Split", icon: <GitBranch size={16} /> },
+    { to: "/adversarial", label: "Adversarial Evidence", icon: <Swords size={16} /> },
     { to: "/tipping", label: "Tipping Point Lab", icon: <FlaskConical size={16} /> },
     { to: "/robustness", label: "Decision Robustness", icon: <Scale size={16} /> },
   ] },
@@ -29,7 +30,7 @@ const NAV: { section: string; items: Item[] }[] = [
     { to: "/optimizer", label: "Evidence Optimizer", icon: <Crosshair size={16} /> },
     { to: "/repair", label: "Evidence Repair Studio", icon: <Wrench size={16} /> },
   ] },
-  { section: "Research", items: [{ to: "/arena", label: "AI Challenge Arena", icon: <Swords size={16} /> }] },
+  { section: "Research", items: [{ to: "/arena", label: "AI Challenge Arena", icon: <Trophy size={16} /> }] },
   { section: "Verify & export", items: [
     { to: "/reports", label: "Integrity Reports", icon: <FileText size={16} /> },
     { to: "/replay", label: "Investigation Replay", icon: <History size={16} /> },

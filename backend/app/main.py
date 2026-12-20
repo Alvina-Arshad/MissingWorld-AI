@@ -558,7 +558,8 @@ def _adversarial_problem(sid: str, body: AdversarialRequest):
         raise AnalysisError("The adversarial engine needs a decision threshold: confirm one in the claim or set it here.")
     groups = [AdvGroup(name=g.name, m=g.m, observed_n=g.observed_n, observed_y=g.observed_y, min_rate=str(g.min_rate), max_rate=str(g.max_rate),
                        weight=body.weights.get(g.name, 1), locked=g.name in body.locked) for g in opt.groups]
-    conds = [AdvCondition(label=f"Overall rate {op} {float(tv) * 100:g}%", groups=None, op=op, threshold=str(tv))]
+    sym = {">=": "≥", ">": ">", "<=": "≤", "<": "<"}
+    conds = [AdvCondition(label=f"Overall rate {sym.get(op, op)} {float(tv) * 100:g}%", groups=None, op=op, threshold=str(tv))]
     for c in body.subgroup_conditions[:4]:
         conds.append(AdvCondition(label=str(c.get("label") or f"{c.get('group')} {c.get('op', '>=')} {c.get('threshold')}")[:160],
                                   groups=[str(c.get("group"))], op=c.get("op", ">="), threshold=str(c.get("threshold"))))
