@@ -541,7 +541,11 @@ class _Ctx:
         self.e, self.base = _base(spec)
         self.re, self.rbase = _base(spec, real=True)
         self.by_id = {c.id: c for c in spec.claims}
+        self.labels = {g.id: g.label for g in spec.groups}
         self.checks = 0
+
+    def gl(self, gid: Optional[str]) -> str:
+        return self.labels.get(gid or "", gid or "")
 
     def solver(self) -> z3.Solver:
         s = z3.Solver()
@@ -651,7 +655,8 @@ def _implied(ctx: _Ctx, c: MCClaim, others: list[str]) -> dict:
     """What the other claims force for this claim's quantity."""
     e = ctx.e
     if c.kind in ("size", "count"):
-        what = f"the size of {c.group}" if c.kind == "size" else f"the number of {c.measure} outcomes in {c.group}"
+        G = ctx.gl(c.group)
+        what = f"the size of {G}" if c.kind == "size" else f"the number of {c.measure} outcomes in {G}"
         r = _range(ctx, e.n[c.group] if c.kind == "size" else e.q(c.group, c.measure), others)
         lo, hi = r.get("min"), r.get("max")
         rng = ("any value" if lo is None and hi is None else f"at least {lo:,}" if hi is None
@@ -661,7 +666,7 @@ def _implied(ctx: _Ctx, c: MCClaim, others: list[str]) -> dict:
     if c.kind == "rate":
         nr = _range(ctx, e.n[c.group], others)
         qr = _range(ctx, e.q(c.group, c.measure), others)
-        out = {"quantity": f"{c.measure} rate in {c.group}", "unit": "rate", "stated": rate_band(c).describe(),
+        out = {"quantity": f"{c.measure} rate in {ctx.gl(c.group)}", "unit": "rate", "stated": rate_band(c).describe(),
                "stated_value": str(parse_rational(c.value)), "n": nr, "q": qr}
         if nr.get("min") is not None and nr.get("min") == nr.get("max") and nr["min"] > 0 and qr.get("min") is not None and qr.get("max") is not None:
             n = nr["min"]
@@ -683,7 +688,7 @@ def _implied(ctx: _Ctx, c: MCClaim, others: list[str]) -> dict:
             if b.lo is not None and hi < b.lo:
                 gap_band = b.lo - hi
             out["gap_pp_from_permitted_band"] = str(gap_band * 100)
-            out["explanation"] = (f"The other claims force {c.group} to have exactly {n:,} members and "
+            out["explanation"] = (f"The other claims force {ctx.gl(c.group)} to have exactly {n:,} members and "
                                   f"{qr['min']:,}{'' if qr['min'] == qr['max'] else '–' + format(qr['max'], ',')} {c.measure} outcomes, "
                                   f"a rate of {out['rate_text']}. This claim states {b.describe()}"
                                   f"{' (rounding model)' if c.rounding != 'exact' else ''}: "
@@ -691,7 +696,7 @@ def _implied(ctx: _Ctx, c: MCClaim, others: list[str]) -> dict:
         else:
             out["explanation"] = "The other claims do not fix this group's size, so the implied rate is reported as count ranges."
         return out
-    return {"quantity": f"rate comparison {c.group} vs {c.other_group}", "unit": "comparison",
+    return {"quantity": f"rate comparison {ctx.gl(c.group)} vs {ctx.gl(c.other_group)}", "unit": "comparison",
             "explanation": "Comparisons are reported as part of the conflict; their implied range is not computed."}
 
 
@@ -906,7 +911,7 @@ def _solve(ctx: _Ctx) -> dict:
     if res["minimum_conflict"]["status"] == "minimum" and res["minimum_conflict"].get("claims") is None:
         res["minimum_conflict"].update({"size": len(mus), "claims": mus})
     res["repair"] = repair(ctx)
-    res["message"] = (f"The claims cannot all be true together. {len(mus)} claims conflict"
+    res["message"] = (f"The claims cannot all be true together. {len(shown)} claims conflict"
                       f"{'' if certain else ' (minimality not established: solver unknown on a sub-check)'}.")
     return res
 
@@ -919,7 +924,8 @@ def _group_ranges(ctx: _Ctx, ids: list[str]) -> dict:
 
 
 def _decide(ctx: _Ctx, d: MCDecision, ids: list[str]) -> dict:
-    res = {"id": d.id, "label": d.label, "group": d.group, "condition": f"{d.measure} rate in {d.group} {d.op} {_pct(parse_rational(d.threshold))}"}
+    op = {">=": "≥", ">": ">", "<=": "≤", "<": "<"}[d.op]
+    res = {"id": d.id, "label": d.label, "group": d.group, "condition": f"{d.measure.capitalize()} rate in {ctx.gl(d.group)} {op} {_pct(parse_rational(d.threshold))}"}
     worlds = {}
     for holds in (True, False):
         st, m = ctx.check_subset(ids, _decision_cons(ctx.e, d, holds))

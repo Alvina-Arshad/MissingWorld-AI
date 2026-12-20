@@ -1,5 +1,5 @@
 import {
-  BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, LayoutDashboard,
+  BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, Layers, LayoutDashboard,
   Menu, Network, PlayCircle, Scale, Settings as SettingsIcon, ShieldCheck, Users, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -11,14 +11,15 @@ import { useTour } from "./Tour";
 
 interface Item { to: string; label: string; icon: ReactNode }
 const NAV: { section: string; items: Item[] }[] = [
-  { section: "Investigation", items: [
+  { section: "Investigate", items: [
     { to: "/", label: "Overview", icon: <LayoutDashboard size={16} /> },
     { to: "/data", label: "Data Workspace", icon: <Database size={16} /> },
     { to: "/investigator", label: "AI Claim Investigator", icon: <FileSearch size={16} /> },
+    { to: "/multiclaim", label: "Multi-Claim Reality Engine", icon: <Layers size={16} /> },
     { to: "/graph", label: "Evidence Graph", icon: <Network size={16} /> },
     { to: "/verification", label: "Statistical Verification", icon: <ShieldCheck size={16} /> },
   ] },
-  { section: "Analysis", items: [
+  { section: "Analyze", items: [
     { to: "/population", label: "Population Explorer", icon: <Users size={16} /> },
     { to: "/reality", label: "Reality Split", icon: <GitBranch size={16} /> },
     { to: "/tipping", label: "Tipping Point Lab", icon: <FlaskConical size={16} /> },
@@ -28,12 +29,10 @@ const NAV: { section: string; items: Item[] }[] = [
     { to: "/optimizer", label: "Evidence Optimizer", icon: <Crosshair size={16} /> },
     { to: "/repair", label: "Evidence Repair Studio", icon: <Wrench size={16} /> },
   ] },
-  { section: "Output", items: [
+  { section: "Research", items: [{ to: "/arena", label: "AI Challenge Arena", icon: <Swords size={16} /> }] },
+  { section: "Verify & export", items: [
     { to: "/reports", label: "Integrity Reports", icon: <FileText size={16} /> },
     { to: "/replay", label: "Investigation Replay", icon: <History size={16} /> },
-  ] },
-  { section: "Research", items: [{ to: "/arena", label: "AI Challenge Arena", icon: <Swords size={16} /> }] },
-  { section: "System", items: [
     { to: "/settings", label: "Settings", icon: <SettingsIcon size={16} /> },
     { to: "/methodology", label: "Help & Methodology", icon: <BookOpen size={16} /> },
   ] },

@@ -19,6 +19,7 @@ const Optimizer = lazy(() => import("./pages/Optimizer"));
 const Repair = lazy(() => import("./pages/Repair"));
 const Replay = lazy(() => import("./pages/Replay"));
 const Arena = lazy(() => import("./pages/Arena"));
+const MultiClaim = lazy(() => import("./pages/MultiClaim"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Methodology = lazy(() => import("./pages/Methodology"));
 
@@ -37,6 +38,7 @@ export default function App() {
                 <Route index element={<Overview />} />
                 <Route path="data" element={<DataWorkspace />} />
                 <Route path="investigator" element={<ClaimInvestigator />} />
+                <Route path="multiclaim" element={<MultiClaim />} />
                 <Route path="graph" element={<EvidenceGraph />} />
                 <Route path="verification" element={<Verification />} />
                 <Route path="population" element={<Population />} />
