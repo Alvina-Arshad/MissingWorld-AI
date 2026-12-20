@@ -58,19 +58,30 @@ class AIProvider(ABC):
 
 
 class _RateLimiter:
-    """Global sliding-window limiter protecting the shared public API quota."""
+    """Global limiter protecting the shared public API quota: a sliding one-minute
+    window plus an optional rolling 24-hour cap (MW_AI_GLOBAL_PER_DAY, 0 = off)."""
 
-    def __init__(self, per_minute: int):
+    def __init__(self, per_minute: int, per_day: int = 0):
         self.per_minute = per_minute
+        self.per_day = per_day
         self.calls: list[float] = []
+        self.day_calls: list[float] = []
         self.lock = threading.Lock()
+        self.last_refusal: str = ""
 
     def acquire(self) -> bool:
         with self.lock:
             now = time.time()
             self.calls = [t for t in self.calls if now - t < 60]
             if len(self.calls) >= self.per_minute:
+                self.last_refusal = "minute"
                 return False
+            if self.per_day > 0:
+                self.day_calls = [t for t in self.day_calls if now - t < 86400]
+                if len(self.day_calls) >= self.per_day:
+                    self.last_refusal = "day"
+                    return False
+                self.day_calls.append(now)
             self.calls.append(now)
             return True
 
@@ -88,7 +99,8 @@ class GeminiProvider(AIProvider):
         self.timeout = float(os.environ.get("MW_AI_TIMEOUT_SECONDS", "90"))
         self.max_retries = int(os.environ.get("MW_AI_MAX_RETRIES", "2"))
         self.fallback = os.environ.get("MW_AI_MODEL_FALLBACK", "1") != "0"
-        self.limiter = _RateLimiter(int(os.environ.get("MW_AI_GLOBAL_PER_MINUTE", "30")))
+        self.limiter = _RateLimiter(int(os.environ.get("MW_AI_GLOBAL_PER_MINUTE", "30")),
+                                    int(os.environ.get("MW_AI_GLOBAL_PER_DAY", "0")))
         t = os.environ.get("MW_AI_TEMPERATURE", "").strip()
         self.temperature: Optional[float] = float(t) if t else None  # None = provider default
         self._client: Optional[httpx.Client] = None
@@ -133,6 +145,8 @@ class GeminiProvider(AIProvider):
         if not self.configured:
             raise ProviderError("missing_credentials", "No AI provider key is configured on the server (GEMINI_API_KEY).", 503)
         if not self.limiter.acquire():
+            if self.limiter.last_refusal == "day":
+                raise ProviderError("quota_exceeded", "This server's daily AI request cap is used up. Deterministic verification, bounds and worlds still work; saved AI results remain available.", 429)
             raise ProviderError("rate_limited", "The shared AI request limit was reached. Please retry in a minute.", 429)
         url = f"{GEMINI_BASE}/models/{model}:generateContent"
         last: Optional[ProviderError] = None

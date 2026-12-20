@@ -1,0 +1,32 @@
+# Render Blueprint for MissingWorld AI (free Docker web service).
+# Dashboard: New -> Blueprint -> select this repository. Render reads this file.
+# GEMINI_API_KEY uses sync: false, so Render asks for its value once and stores it
+# as a secret on Render. It is never committed and never sent to the browser.
+services:
+  - type: web
+    name: missingworld-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MW_GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: MW_ALLOWED_MODELS
+        value: gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.5-flash
+      # Public-demo limits: protect the shared free-tier Gemini quota.
+      - key: MW_AI_SESSION_LIMIT
+        value: "15"
+      - key: MW_AI_GLOBAL_PER_MINUTE
+        value: "20"
+      - key: MW_AI_GLOBAL_PER_DAY
+        value: "200"
+      - key: MW_AI_TIMEOUT_SECONDS
+        value: "60"
+      # Only needed if the frontend is served from another origin (e.g. Deployxa static hosting).
+      - key: MW_CORS_ORIGINS
+        value: https://missingworld-ai.deployxa.online

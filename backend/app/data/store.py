@@ -18,6 +18,7 @@ from ..models import Dataset, Document
 
 SESSION_TTL_SECONDS = 2 * 60 * 60
 MAX_ITEMS_PER_SESSION = 20
+MAX_SESSIONS = 2000  # oldest idle sessions are evicted beyond this (memory guard for a public server)
 
 
 @dataclass
@@ -43,12 +44,21 @@ class Store:
 
     def _session(self, sid: str) -> Session:
         now = time.time()
+        if sid.startswith("ephemeral-"):
+            return Session()  # header-less request: never stored, never shared
         expired = [k for k, s in self._sessions.items() if now - s.touched > SESSION_TTL_SECONDS]
         for k in expired:
             del self._sessions[k]
+        if sid not in self._sessions and len(self._sessions) >= MAX_SESSIONS:
+            oldest = min(self._sessions, key=lambda k: self._sessions[k].touched)
+            del self._sessions[oldest]
         s = self._sessions.setdefault(sid, Session())
         s.touched = now
         return s
+
+    def session_count(self) -> int:
+        with self._lock:
+            return len(self._sessions)
 
     def session(self, sid: str) -> Session:
         with self._lock:

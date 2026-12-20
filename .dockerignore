@@ -11,4 +11,3 @@ frontend/playwright-report
 .env.*
 !.env.example
 docs/screenshots
-benchmarks/results

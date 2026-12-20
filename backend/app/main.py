@@ -92,9 +92,19 @@ async def _unhandled(_, e: Exception):
     return JSONResponse({"error": "internal_error", "message": "An internal error occurred. No details are exposed."}, status_code=500)
 
 
+def _valid_sid(x_mw_session: Optional[str]) -> bool:
+    return bool(x_mw_session) and 8 <= len(x_mw_session) <= 64 and x_mw_session.replace("-", "").isalnum()
+
+
 def sid_of(x_mw_session: Optional[str]) -> str:
-    if not x_mw_session or len(x_mw_session) > 64 or not x_mw_session.replace("-", "").isalnum():
-        return "anonymous"
+    """Session id from the X-MW-Session header.
+
+    A request without a valid header gets a fresh, throwaway session: nothing it
+    uploads can be seen by any other request, and it never sees anyone else's data.
+    (Earlier versions pooled header-less requests in one shared "anonymous" session.)
+    """
+    if not _valid_sid(x_mw_session):
+        return f"ephemeral-{uuid.uuid4().hex}"
     return x_mw_session
 
 
@@ -302,6 +312,8 @@ class ExtractRequest(BaseModel):
 
 
 def _ai_guard(sid: str, consent: bool):
+    if sid.startswith("ephemeral-"):
+        raise ProviderError("session_required", "AI requests need a browser session (X-MW-Session header).", 400)
     if not consent:
         raise ProviderError("consent_required", "Explicit consent is required before content is sent to the external AI provider.", 400)
     if not get_provider().configured:
