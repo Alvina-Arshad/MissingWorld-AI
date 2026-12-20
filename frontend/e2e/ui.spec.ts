@@ -35,6 +35,12 @@ test("settings toggles accessibility preferences", async ({ page }) => {
 });
 
 test("mobile navigation drawer works without horizontal overflow", async ({ page }) => {
+  // Simulate a server with a configured AI key: its longer top-bar badge once overflowed at 768px in production.
+  await page.route("**/api/config", async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    await route.fulfill({ response: res, json: { ...body, ai: { ...body.ai, configured: true, model: "gemini-3.5-flash-lite" } } });
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await loadConfirmedDemo(page);
   await page.getByRole("button", { name: "Open navigation" }).click();

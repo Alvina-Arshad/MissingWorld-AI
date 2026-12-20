@@ -167,7 +167,7 @@ export default function Layout() {
           </div>
           <span className={`hidden md:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded px-2 h-7 text-[0.6875rem] font-medium border ${ai?.configured ? "border-[#C3DDD3] text-pos bg-[#E7F2EE]" : "border-line text-muted bg-subtle"}`}
             title={ai?.configured ? `Live AI configured: ${ai.provider} ${ai.model}. If its quota is used up the server falls back to: ${(ai.allowed_models ?? []).filter((m) => m !== ai.model).join(", ") || "none"}. Each result shows the model that actually answered.` : "No AI key configured on the server"}>
-            <Gauge size={13} aria-hidden />{ai ? (ai.configured ? `AI on · ${ai.model}` : "AI offline") : "AI …"}
+            <Gauge size={13} aria-hidden />{ai ? (ai.configured ? <>AI on<span className="hidden xl:inline">&nbsp;· {ai.model}</span></> : "AI offline") : "AI …"}
           </span>
           <span className={`hidden md:inline-flex shrink-0 whitespace-nowrap items-center rounded px-2 h-7 text-[0.6875rem] font-medium border ${isDemo ? "border-[#F1D9B5] text-warn bg-warnbg" : "border-line text-ink2 bg-subtle"}`}>
             {isDemo ? (inv.demoId === "aldermoor" ? "Synthetic demo data" : "Public data · controlled mask") : inv.claim ? "Your data" : "No data"}

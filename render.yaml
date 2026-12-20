@@ -14,10 +14,12 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
+      # flash-lite: the model behind every published live benchmark, with a larger free quota.
+      # gemini-3.8-flash returned HTTP 503 (overloaded) from production on 2026-12-20.
       - key: MW_GEMINI_MODEL
-        value: gemini-3.8-flash
+        value: gemini-3.5-flash-lite
       - key: MW_ALLOWED_MODELS
-        value: gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.5-flash
+        value: gemini-3.5-flash-lite,gemini-3.5-flash,gemini-3.8-flash
       # Public-demo limits: protect the shared free-tier Gemini quota.
       - key: MW_AI_SESSION_LIMIT
         value: "15"
