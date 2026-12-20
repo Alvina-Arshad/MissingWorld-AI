@@ -1,0 +1,30 @@
+{
+  "benchmark": "decision_strategy_vs_enumeration",
+  "engine": "decision/1.0",
+  "seed": 20261223,
+  "problems": 600,
+  "by_objective": {
+    "worst_case": 300,
+    "expected": 300
+  },
+  "comparisons": 8456,
+  "agreements": 8456,
+  "disagreements": 0,
+  "checks_by_kind": {
+    "immediate_approve": 600,
+    "immediate_reject": 600,
+    "plan_residual": 5680,
+    "best_collect_total": 488,
+    "best_collect_reported": 488,
+    "recommended": 600
+  },
+  "reference_recommendations": {
+    "approve": 251,
+    "reject": 279,
+    "collect": 70
+  },
+  "engine_median_ms": 0.105,
+  "engine_p95_ms": 3.035,
+  "failures": [],
+  "scope": "Small problems (<= 3 groups, <= 5 unknown outcomes each) where full enumeration is feasible. Agreement here does not test the candidate-plan search used for very large problems."
+}

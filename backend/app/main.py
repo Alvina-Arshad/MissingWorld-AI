@@ -42,6 +42,7 @@ from . import replay as replay_mod
 from .api.p2 import router as p2_router
 from .engines.multiclaim import MultiClaimError
 from .engines.adversarial import AdversarialError
+from .engines.decision import DecisionError
 from .session import sid_of, valid_sid
 from .repair import build_repair, reword_with_ai
 
@@ -82,6 +83,11 @@ async def _ingest_err(_, e: IngestError):
 @app.exception_handler(AnalysisError)
 async def _analysis_err(_, e: AnalysisError):
     return JSONResponse({"error": "analysis_error", "message": str(e)}, status_code=422)
+
+
+@app.exception_handler(DecisionError)
+async def _dec_err(_, e: DecisionError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
 
 
 @app.exception_handler(AdversarialError)
@@ -591,6 +597,64 @@ def adversarial_plan(body: AdversarialRequest, x_mw_session: Optional[str] = Hea
     out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
     _record(sid, "adversarial_run", {"objective": body.objective, "reference": body.reference, "verdict": out["verdict"],
                                      "counterexample": out.get("counterexample"), "datasets": info["datasets"], "engine": out["engine"]})
+    return out
+
+
+class DecisionGroupCfg(BaseModel):
+    name: str
+    cost: Optional[int] = Field(None, ge=0, le=10**9)
+    capacity: Optional[int] = Field(None, ge=0)
+    p: Optional[str] = Field(None, max_length=24)
+
+
+class DecisionRequest(BaseModel):
+    analysis: AnalysisRequest
+    groups: list[DecisionGroupCfg] = []
+    fixed_false_approve: int = Field(100, ge=0, le=10**12)
+    per_outcome_false_approve: int = Field(0, ge=0, le=10**9)
+    fixed_false_reject: int = Field(100, ge=0, le=10**12)
+    per_outcome_false_reject: int = Field(0, ge=0, le=10**9)
+    delay_cost: int = Field(0, ge=0, le=10**12)
+    budget: Optional[int] = Field(None, ge=0, le=10**12)
+    objective: Literal["worst_case", "regret", "expected"] = "worst_case"
+    threshold: Optional[float] = Field(None, ge=0, le=1)
+    use_confirmed_group_bounds: bool = True
+
+
+@app.post("/api/decision/plan")
+def decision_plan(body: DecisionRequest, x_mw_session: Optional[str] = Header(None)):
+    from fractions import Fraction as F
+    from pydantic import ValidationError
+    from .engines import decision as dec
+    sid = sid_of(x_mw_session)
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    opt, info = _build_opt_problem(res, OptimizerRequest(analysis=body.analysis, use_confirmed_group_bounds=body.use_confirmed_group_bounds, budget_curve=False))
+    th = body.analysis.claim.threshold
+    if body.threshold is not None:
+        op, tv = (th.operator.value if th else ">="), F(body.threshold).limit_denominator(10000)
+    elif th is not None:
+        op, tv = th.operator.value, to_fraction(th.value)
+    else:
+        raise AnalysisError("The decision optimizer needs a decision threshold: confirm one in the claim or set it here.")
+    cfg = {g.name: g for g in body.groups}
+    groups = []
+    for g in opt.groups:
+        c = cfg.get(g.name)
+        groups.append(dec.DGroup(name=g.name, m=g.m, lo=g.L, hi=g.U, cost=(c.cost if c and c.cost is not None else 1),
+                                 capacity=(c.capacity if c else None), p=(c.p if c else None)))
+    try:
+        p = dec.DProblem(N=opt.N, y=opt.y, groups=groups, op=op, threshold=str(tv), objective=body.objective,
+                         fixed_false_approve=body.fixed_false_approve, per_outcome_false_approve=body.per_outcome_false_approve,
+                         fixed_false_reject=body.fixed_false_reject, per_outcome_false_reject=body.per_outcome_false_reject,
+                         delay_cost=body.delay_cost, budget=body.budget)
+    except ValidationError as e:
+        raise DecisionError("; ".join(err["msg"].replace("Value error, ", "") for err in e.errors()[:3])) from None
+    out = dec.solve(p)
+    out["problem"] = p.model_dump(mode="json")
+    out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
+    _record(sid, "decision_run", {"objective": body.objective, "recommended": out["recommended"], "strategies": out["strategies"],
+                                  "datasets": _refs(o, r), "engine": out["engine"]})
     return out
 
 
