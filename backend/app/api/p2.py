@@ -10,6 +10,7 @@ from fastapi import APIRouter, Header, HTTPException
 from ..data.store import STORE
 from ..engines import adversarial as adv
 from ..engines import decision as dec
+from ..engines import sensitivity as sens
 from ..engines import multiclaim as mc
 from ..session import sid_of
 
@@ -248,3 +249,10 @@ def certificate_tamper(body: TamperRequest):
     if body.reseal:
         c = cert_issue.reseal(c)
     return {"certificate": c, "change": what, "resealed": body.reseal}
+
+
+@router.post("/sensitivity/solve")
+def sensitivity_solve(problem: sens.SProblem, x_mw_session: Optional[str] = Header(None)):
+    out = sens.solve(problem)
+    STORE.record_event(sid_of(x_mw_session), "sensitivity_run", {"models": {m["id"]: m["verdict"] for m in out["models"]}, "engine": sens.ENGINE})
+    return out

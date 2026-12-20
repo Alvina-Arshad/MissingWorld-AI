@@ -43,6 +43,7 @@ from .api.p2 import router as p2_router
 from .engines.multiclaim import MultiClaimError
 from .engines.adversarial import AdversarialError
 from .engines.decision import DecisionError
+from .engines.sensitivity import SensitivityError
 from .session import sid_of, valid_sid
 from .repair import build_repair, reword_with_ai
 
@@ -83,6 +84,11 @@ async def _ingest_err(_, e: IngestError):
 @app.exception_handler(AnalysisError)
 async def _analysis_err(_, e: AnalysisError):
     return JSONResponse({"error": "analysis_error", "message": str(e)}, status_code=422)
+
+
+@app.exception_handler(SensitivityError)
+async def _sens_err(_, e: SensitivityError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
 
 
 @app.exception_handler(DecisionError)
@@ -655,6 +661,59 @@ def decision_plan(body: DecisionRequest, x_mw_session: Optional[str] = Header(No
     out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
     _record(sid, "decision_run", {"objective": body.objective, "recommended": out["recommended"], "strategies": out["strategies"],
                                   "datasets": _refs(o, r), "engine": out["engine"]})
+    return out
+
+
+class SensitivityGroupCfg(BaseModel):
+    name: str
+    rate_range: Optional[tuple[float, float]] = None
+
+
+class SensitivityRequest(BaseModel):
+    analysis: AnalysisRequest
+    groups: list[SensitivityGroupCfg] = []
+    threshold: Optional[float] = Field(None, ge=0, le=1)
+    resolution: int = Field(25, ge=5, le=61)
+    pair: Optional[tuple[str, str]] = None
+    use_confirmed_group_bounds: bool = True
+
+
+@app.post("/api/sensitivity/plan")
+def sensitivity_plan(body: SensitivityRequest, x_mw_session: Optional[str] = Header(None)):
+    from fractions import Fraction as F
+    from pydantic import ValidationError
+    from .engines import sensitivity as sens
+    sid = sid_of(x_mw_session)
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    opt, info = _build_opt_problem(res, OptimizerRequest(analysis=body.analysis, use_confirmed_group_bounds=body.use_confirmed_group_bounds, budget_curve=False))
+    th = body.analysis.claim.threshold
+    if body.threshold is not None:
+        op, tv = (th.operator.value if th else ">="), F(body.threshold).limit_denominator(10000)
+    elif th is not None:
+        op, tv = th.operator.value, to_fraction(th.value)
+    else:
+        raise AnalysisError("The sensitivity laboratory needs a decision threshold: confirm one in the claim or set it here.")
+    cfg = {g.name: g for g in body.groups}
+    groups = []
+    for g in opt.groups:
+        c = cfg.get(g.name)
+        rr = None
+        if c and c.rate_range is not None:
+            a, b = c.rate_range
+            if not 0 <= a <= b <= 1:
+                raise SensitivityError(f"Group '{g.name}': a rate range needs 0 <= lower <= upper <= 1.")
+            rr = (str(F(a).limit_denominator(10000)), str(F(b).limit_denominator(10000)))
+        groups.append(sens.SGroup(name=g.name, m=g.m, observed_n=g.observed_n, observed_y=g.observed_y, lo=g.L, hi=g.U, rate_range=rr))
+    try:
+        p = sens.SProblem(N=opt.N, y=opt.y, groups=groups, op=op, threshold=str(tv), resolution=body.resolution, pair=body.pair)
+    except ValidationError as e:
+        raise SensitivityError("; ".join(err["msg"].replace("Value error, ", "") for err in e.errors()[:3])) from None
+    out = sens.solve(p)
+    out["problem"] = p.model_dump(mode="json")
+    out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
+    _record(sid, "sensitivity_run", {"models": {m["id"]: m["verdict"] for m in out["models"]}, "tipping": out["tipping"],
+                                     "datasets": _refs(o, r), "engine": out["engine"]})
     return out
 
 
