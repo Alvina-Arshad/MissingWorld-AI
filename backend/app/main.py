@@ -7,6 +7,7 @@ load_env_file()
 
 import csv
 import io
+import json
 import logging
 import os
 import uuid
@@ -20,6 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .ai import arena as arena_mod
 from .ai.agent import AgentContext, run_agent, run_planner
 from .ai.explain import explain
 from .ai.extract import disclosure, extract_claims
@@ -36,6 +38,8 @@ from .engines.optimizer import OptGroup, OptimizerError, OptProblem, analyse
 from .engines.solver import GroupSpec, allocate_total
 from .models import ENGINE_VERSION, AnalysisRequest, AnalysisResult, DatasetRole
 from .report import build_report, to_markdown, worlds_csv, _safe_cell
+from . import replay as replay_mod
+from .repair import build_repair, reword_with_ai
 
 log = logging.getLogger("missingworld")
 logging.getLogger("httpx").setLevel(logging.WARNING)  # do not log outbound request lines
@@ -102,6 +106,14 @@ def _valid_sid(x_mw_session: Optional[str]) -> bool:
 def _record(sid: str, kind: str, payload: dict) -> None:
     """Append an event to the session's investigation timeline (see /api/replay)."""
     STORE.record_event(sid, kind, payload)
+
+
+def _ds_ref(d: StoredDataset, role: str) -> dict:
+    return {"id": d.meta.id, "label": d.meta.label, "role": role, "sha256": d.meta.sha256, "builtin": d.meta.builtin, "rows": d.meta.row_count}
+
+
+def _refs(o: StoredDataset, r: Optional[StoredDataset]) -> list[dict]:
+    return [_ds_ref(o, "observed")] + ([_ds_ref(r, "reference")] if r is not None else [])
 
 
 def sid_of(x_mw_session: Optional[str]) -> str:
@@ -183,10 +195,13 @@ async def upload_dataset(file: UploadFile = File(...), role: str = Form("observe
         raise IngestError("Role must be observed, reference, dictionary or other.") from None
     table = load_table(name, data)
     meta = build_dataset(id=f"ds-{uuid.uuid4().hex[:10]}", label=(label or name)[:80], role=r, filename=name, data=data, table=table)
+    sid = sid_of(x_mw_session)
     try:
-        STORE.add_dataset(sid_of(x_mw_session), StoredDataset(meta, table.df))
+        STORE.add_dataset(sid, StoredDataset(meta, table.df))
     except ValueError as e:
         raise IngestError(str(e)) from None
+    _record(sid, "dataset_added", {"id": meta.id, "label": meta.label, "role": meta.role.value, "filename": meta.filename, "sha256": meta.sha256,
+                                   "rows": meta.row_count, "columns": len(meta.columns), "transformations": len(meta.transformations)})
     return meta.model_dump(mode="json")
 
 
@@ -264,10 +279,13 @@ async def upload_document(file: UploadFile = File(...), label: Optional[str] = F
     name = os.path.basename(file.filename or "document")
     text, warnings = load_document(name, data)
     doc = build_document(id=f"doc-{uuid.uuid4().hex[:10]}", label=(label or name)[:80], filename=name, data=data, text=text, warnings=warnings)
+    sid = sid_of(x_mw_session)
     try:
-        STORE.add_document(sid_of(x_mw_session), doc)
+        STORE.add_document(sid, doc)
     except ValueError as e:
         raise IngestError(str(e)) from None
+    _record(sid, "document_added", {"id": doc.id, "label": doc.label, "filename": doc.filename, "sha256": doc.sha256,
+                                    "characters": doc.char_count, "injection_flags": len(doc.injection_flags)})
     return doc.model_dump(mode="json")
 
 
@@ -281,10 +299,13 @@ def paste_document(body: TextDoc, x_mw_session: Optional[str] = Header(None)):
     data = body.text.encode()
     text, warnings = load_document("pasted.txt", data)
     doc = build_document(id=f"doc-{uuid.uuid4().hex[:10]}", label=body.label[:80] or "Pasted text", filename="pasted.txt", data=data, text=text, warnings=warnings)
+    sid = sid_of(x_mw_session)
     try:
-        STORE.add_document(sid_of(x_mw_session), doc)
+        STORE.add_document(sid, doc)
     except ValueError as e:
         raise IngestError(str(e)) from None
+    _record(sid, "document_added", {"id": doc.id, "label": doc.label, "filename": doc.filename, "sha256": doc.sha256,
+                                    "characters": doc.char_count, "injection_flags": len(doc.injection_flags)})
     return doc.model_dump(mode="json")
 
 
@@ -359,8 +380,17 @@ def ai_extract(body: ExtractRequest, x_mw_session: Optional[str] = Header(None))
     _ai_guard(sid, body.consent)
     log.info("ai_extract pipeline=%s doc_chars=%d datasets=%d", body.pipeline, doc.char_count, len(ds))  # no content logged
     if body.pipeline == "v1":
-        return {"pipeline": "v1", **extract_claims(get_provider(), doc, ds, body.model)}
-    return extract_claims_v2(get_provider(), doc, ds, body.model)
+        out = {"pipeline": "v1", **extract_claims(get_provider(), doc, ds, body.model)}
+    else:
+        out = extract_claims_v2(get_provider(), doc, ds, body.model)
+    _record(sid, "ai_extraction", {"pipeline": out.get("pipeline"), "provider": out.get("provider"), "model": out.get("model"),
+                                   "usage": out.get("usage"), "latency_ms": out.get("latency_ms"), "document_id": doc.id,
+                                   "document_sha256": doc.sha256, "live_ai": True,
+                                   "claims": [{k: c.get(k) for k in ("id", "text", "claim_type", "scope", "reported_value", "threshold",
+                                                                    "generalizes_to_population", "uncertainty_flags")} for c in out.get("claims", [])],
+                                   "supporting_evidence": len(out.get("supporting_evidence") or []), "abstained": out.get("abstained", False),
+                                   "checks": out.get("checks"), "model_flagged_instructions": out.get("model_flagged_instructions")})
+    return out
 
 
 def _datasets_for(sid: str, req: AnalysisRequest):
@@ -380,8 +410,11 @@ def _datasets_for(sid: str, req: AnalysisRequest):
 
 @app.post("/api/analysis")
 def analysis(req: AnalysisRequest, x_mw_session: Optional[str] = Header(None)):
-    o, r = _datasets_for(sid_of(x_mw_session), req)
+    sid = sid_of(x_mw_session)
+    o, r = _datasets_for(sid, req)
     res = run_analysis(req, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    if req.claim.status == "confirmed":
+        _record(sid, "analysis_run", replay_mod.analysis_event(req, res, _refs(o, r)))
     return res.model_dump(mode="json")
 
 
@@ -403,9 +436,15 @@ def agent_run(body: AgentRequest, x_mw_session: Optional[str] = Header(None)):
     doc = STORE.get_document(sid, body.document_id) if body.document_id else None
     ctx = AgentContext(req, o.df, None if r is None else r.df, doc, [o.meta.sha256] + ([r.meta.sha256] if r else []))
     if not body.use_ai or not get_provider().configured:
-        return run_planner(ctx)
-    _ai_guard(sid, body.consent)
-    return run_agent(get_provider(), ctx, body.model)
+        out = run_planner(ctx)
+    else:
+        _ai_guard(sid, body.consent)
+        out = run_agent(get_provider(), ctx, body.model)
+    _record(sid, "agent_run", {"mode": out.get("mode"), "live_ai": out.get("live_ai"), "provider": out.get("provider"), "model": out.get("model"),
+                               "usage": out.get("usage"), "datasets": _refs(o, r),
+                               "steps": [{k: st.get(k) for k in ("step", "name", "tool", "inputs", "summary", "status", "actor")} for st in out.get("steps", [])],
+                               "final": out.get("final")})
+    return out
 
 
 class ExplainRequest(BaseModel):
@@ -420,7 +459,11 @@ def ai_explain(body: ExplainRequest, x_mw_session: Optional[str] = Header(None))
     o, r = _datasets_for(sid, body.analysis)
     res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
     _ai_guard(sid, body.consent)
-    return explain(get_provider(), res, body.model)
+    out = explain(get_provider(), res, body.model)
+    _record(sid, "ai_explanation", {"provider": out.get("provider"), "model": out.get("model"), "usage": out.get("usage"),
+                                    "input_hash": res.input_hash, "live_ai": True,
+                                    "output": {k: v for k, v in out.items() if k not in ("usage",)}})
+    return out
 
 
 # ---- evidence collection optimizer --------------------------------------------
@@ -449,6 +492,12 @@ class OptimizerRequest(BaseModel):
 def _optimizer_problem(sid: str, body: OptimizerRequest):
     o, r = _datasets_for(sid, body.analysis)
     res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    p, info = _build_opt_problem(res, body)
+    info["datasets"] = _refs(o, r)
+    return p, info
+
+
+def _build_opt_problem(res, body: OptimizerRequest):
     b = res.bounds
     if b.kind not in ("binary_proportion", "count"):
         raise AnalysisError("The optimizer supports binary outcome claims (proportions, counts and threshold comparisons).")
@@ -489,10 +538,161 @@ def optimizer_plan(body: OptimizerRequest, x_mw_session: Optional[str] = Header(
     except OptimizerError as e:
         raise AnalysisError(str(e)) from None
     out["population"] = info
-    _record(sid, "optimizer_run", {"request": body.model_dump(mode="json"), "status": out["status"],
+    _record(sid, "optimizer_run", {"request": body.model_dump(mode="json"), "status": out["status"], "datasets": info["datasets"],
                                    "plan": (out["optimal"] or {}).get("plan"), "value": (out["optimal"] or {}).get("value"),
                                    "cost": (out["optimal"] or {}).get("cost"), "input_hash": info["input_hash"]})
     return out
+
+
+# ---- AI Challenge Arena -------------------------------------------------------
+RESULTS_DIR = Path(os.environ.get("MW_RESULTS_DIR", Path(__file__).resolve().parents[2] / "benchmarks" / "results"))
+
+
+@app.get("/api/arena/scenarios")
+def arena_scenarios():
+    return {"version": arena_mod.ARENA_VERSION, "scenarios": [arena_mod.public_scenario(s) for s in arena_mod.SCENARIOS],
+            "prompt": {"system_shared": arena_mod.SYSTEM_SHARED, "assisted_only_paragraph": arena_mod.TOOLS_PARAGRAPH},
+            "tools": [{"name": t["name"], "description": t["description"]} for t in arena_mod.TOOLS],
+            "max_turns": arena_mod.MAX_TURNS}
+
+
+@app.get("/api/arena/results")
+def arena_results():
+    f = RESULTS_DIR / "arena.json"
+    if not f.exists():
+        raise HTTPException(404, "No saved arena results on this server.")
+    data = json.loads(f.read_text())
+    raw_f = RESULTS_DIR / "arena_raw.json"
+    if raw_f.exists():  # attach the preserved raw model output to each stored run
+        raw = {(x["scenario_id"], x.get("rep", 0), x["condition"]): x.get("raw_response") for x in json.loads(raw_f.read_text()).get("runs", [])}
+        for r in data.get("results", []):
+            r["raw_response"] = raw.get((r["scenario_id"], r.get("rep", 0), r["condition"]))
+    models = ", ".join(data.get("models_that_answered") or []) or data.get("requested_model", "?")
+    data["mode"] = "saved"
+    data["label"] = (f"Saved results from a live run on {str(data.get('run_started_utc', '?'))[:10]} ({models}). "
+                     "Shown from storage: this is not a new inference.")
+    return data
+
+
+class ArenaRunRequest(BaseModel):
+    scenario_id: str
+    consent: bool = False
+    model: Optional[str] = None
+
+
+@app.post("/api/arena/run")
+def arena_run(body: ArenaRunRequest, x_mw_session: Optional[str] = Header(None)):
+    """Run one built-in scenario live in both conditions (same model). Counts as two AI requests for the session."""
+    sid = sid_of(x_mw_session)
+    s = arena_mod.SCENARIO_BY_ID.get(body.scenario_id)
+    if s is None:
+        raise HTTPException(404, "Unknown arena scenario.")
+    _ai_guard(sid, body.consent)
+    if not STORE.count_ai_call(sid, AI_SESSION_LIMIT):
+        raise ProviderError("quota_exceeded", f"This session reached its limit of {AI_SESSION_LIMIT} AI requests.", 429)
+    runs = arena_mod.run_scenario(get_provider(), s, body.model)
+    errs = [r for r in runs if r.get("provider_error")]
+    if len(errs) == len(runs):
+        kind, msg = errs[0]["error"].split(": ", 1) if ": " in errs[0]["error"] else ("provider_error", errs[0]["error"])
+        raise ProviderError(kind, msg, 429 if kind in ("quota_exceeded", "rate_limited") else 502)
+    _record(sid, "arena_run", {"scenario_id": s.id, "models": sorted({r["model"] for r in runs if r.get("model")}),
+                               "verdicts": {r["condition"]: (r.get("answer") or {}).get("verdict") for r in runs},
+                               "correct": {r["condition"]: r["score"]["verdict_correct"] for r in runs}})
+    return {"mode": "live", "label": "Live run: both conditions were just answered by the model named in each result.",
+            "scenario_id": s.id, "truth": arena_mod.reference_answer(s), "runs": runs}
+
+
+# ---- evidence repair studio ------------------------------------------------------
+@app.post("/api/repair")
+def repair(req: AnalysisRequest, x_mw_session: Optional[str] = Header(None)):
+    sid = sid_of(x_mw_session)
+    if req.claim.status != "confirmed":
+        raise AnalysisError("Confirm the claim specification before repairing it.")
+    o, r = _datasets_for(sid, req)
+    res = run_analysis(req, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    out = build_repair(res)
+    _record(sid, "evidence_repair", {"request": req.model_dump(mode="json"), "datasets": _refs(o, r), "input_hash": res.input_hash,
+                                     "statement": out["corrected_statement"], "statement_fingerprint": out["statement_fingerprint"],
+                                     "problems": [p["id"] for p in out["problems"]], "all_numbers_grounded": out["validation"]["all_numbers_grounded"]})
+    return out
+
+
+class RewordRequest(BaseModel):
+    analysis: AnalysisRequest
+    consent: bool = False
+    model: Optional[str] = None
+
+
+@app.post("/api/repair/ai-wording")
+def repair_ai_wording(body: RewordRequest, x_mw_session: Optional[str] = Header(None)):
+    """Optional plain-language rewording by the AI. Rejected unless every number is an engine value."""
+    sid = sid_of(x_mw_session)
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    rep = build_repair(res)
+    _ai_guard(sid, body.consent)
+    out = reword_with_ai(get_provider(), rep, body.model)
+    _record(sid, "repair_ai_wording", {"provider": out["provider"], "model": out["model"], "usage": out["usage"], "live_ai": True,
+                                       "accepted": out["accepted"], "statement": out["statement"], "reason": out["reason"]})
+    return out
+
+
+# ---- investigation replay -------------------------------------------------------
+@app.get("/api/replay/timeline")
+def replay_timeline(x_mw_session: Optional[str] = Header(None)):
+    sid = sid_of(x_mw_session)
+    tl = replay_mod.timeline(STORE.events(sid))
+    return {"events": tl, "count": len(tl), "chain_head": tl[-1]["chain_hash"] if tl else None,
+            "note": "Recorded by the server for this browser session. AI steps show the model that actually answered."}
+
+
+class ExportRequest(BaseModel):
+    include_data: bool = False
+
+
+@app.post("/api/replay/export")
+def replay_export(body: ExportRequest, x_mw_session: Optional[str] = Header(None)):
+    sid = sid_of(x_mw_session)
+    events = STORE.events(sid)
+    if not events:
+        raise AnalysisError("Nothing to export yet: run at least one verified analysis first.")
+    metas = {d.id: {"id": d.id, "label": d.label, "role": d.role.value, "sha256": d.sha256, "builtin": d.builtin, "rows": d.row_count}
+             for d in STORE.list_datasets(sid)}
+
+    def csv_of(did: str):
+        d = STORE.get_dataset(sid, did)
+        return None if d is None else replay_mod.dataframe_csv(d.df)
+
+    try:
+        return replay_mod.export_bundle(events, metas, body.include_data, csv_of)
+    except ValueError as e:
+        raise AnalysisError(str(e)) from None
+
+
+@app.post("/api/replay/verify")
+async def replay_verify(request: Request):
+    raw = await request.body()
+    if len(raw) > replay_mod.MAX_EMBED_BYTES + 2 * 1024 * 1024:
+        raise HTTPException(413, "Replay bundle too large.")
+    try:
+        bundle = json.loads(raw)
+    except ValueError:
+        raise AnalysisError("The replay bundle is not valid JSON.") from None
+
+    def builtin(did: str):
+        d = STORE.builtin_datasets.get(did)
+        return None if d is None else (d.meta.sha256, d.df)
+
+    def problem(res, request_dict):
+        return _build_opt_problem(res, OptimizerRequest.model_validate({**request_dict, "budget_curve": False}))[0]
+
+    def optimizer(res, request_dict):
+        return analyse(problem(res, request_dict), curve=False, illustrative=False)
+
+    try:
+        return replay_mod.verify_bundle(bundle, builtin, run_analysis, optimizer, problem)
+    except (ValueError, KeyError, TypeError) as e:
+        raise AnalysisError(f"The replay bundle could not be verified: {e}") from None
 
 
 # ---- reports & exports -------------------------------------------------------
@@ -525,7 +725,9 @@ def _report(sid, body: ReportRequest):
 
 @app.post("/api/report")
 def report(body: ReportRequest, x_mw_session: Optional[str] = Header(None)):
-    _, rep = _report(sid_of(x_mw_session), body)
+    sid = sid_of(x_mw_session)
+    res, rep = _report(sid, body)
+    _record(sid, "report_generated", {"report_id": rep.report_id, "verdict": res.verdict.value, "input_hash": res.input_hash})
     return rep.model_dump(mode="json")
 
 

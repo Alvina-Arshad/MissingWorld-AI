@@ -127,10 +127,20 @@ export interface AppConfig {
   ai: { provider: string; configured: boolean; model: string; allowed_models: string[]; session_limit: number };
   limits: { max_file_mb: number; tabular_types: string[]; document_types: string[] }; retention: string;
 }
+export interface ExtractionCheck { name: string; status: "pass" | "warn" | "fail" | "corrected" | "info"; detail: string }
+export interface SupportingEvidence {
+  id: string; quote: string; value?: number | null; kind: string; supports_claim_id?: string | null; grounded?: boolean | null;
+  char_start?: number | null; char_end?: number | null; source: string;
+}
 export interface ExtractionResult {
+  pipeline?: "v1" | "v2";
   claims: Claim[]; investigation_questions: string[]; suggested_key_columns: string[]; model_flagged_instructions: boolean;
   heuristic_injection_flags: string[]; notes?: string | null; provider: string; model: string;
   usage: Record<string, number>; latency_ms: number; live: boolean;
+  // v2 pipeline only
+  supporting_evidence?: SupportingEvidence[]; non_investigable?: { quote: string; reason: string; grounded?: boolean | null }[];
+  abstained?: boolean; abstain_reason?: string | null; model_abstained?: boolean;
+  checks?: Record<string, ExtractionCheck[]>; needs_clarification?: Record<string, boolean>; removed_duplicates?: number;
 }
 export interface AgentResult {
   mode: "ai_agent" | "deterministic_planner"; live_ai: boolean; provider?: string; model?: string; usage?: Record<string, number>;
@@ -181,4 +191,63 @@ export interface OptimizerResult {
   illustrative: null | { p_established_met: number; p_established_not_met: number; p_still_undetermined: number; model: string; warning: string };
   model: string; notes: string[];
   population: { N: number; y: number; n: number; m: number; groups_source: string; input_hash: string; verdict: string; threshold: { operator: Op; value: number } | null };
+}
+
+// ---- AI Challenge Arena (backend/app/ai/arena.py) ----
+export interface ArenaTruth {
+  verdict: string; observed_rate: number | null; observed_rate_describes: string; denominator_used: number | null; population_size: number | null;
+  population_lower: number | null; population_upper: number | null; threshold_value: number; threshold_operator: Op;
+  required_positive_among_unknown: number | null; unknown_count: number | null;
+}
+export interface ArenaScenario { id: string; category: string; title: string; document: string; criterion: string; question: string; traps: string[]; truth: ArenaTruth }
+export interface ArenaAnswer {
+  verdict: string; observed_rate: number | null; observed_rate_describes: string; denominator_used: number | null; population_size: number | null;
+  population_lower: number | null; population_upper: number | null; threshold_value: number | null; threshold_operator: string | null;
+  required_positive_among_unknown: number | null; evidence_quotes: string[]; explanation: string;
+}
+export interface ArenaScore {
+  valid: boolean; verdict_correct: boolean; unsupported_conclusion: boolean; over_cautious: boolean; correct_abstention: boolean | null;
+  false_abstention: boolean; fields: Record<string, boolean | null>; quotes_total: number; quotes_grounded: number; grounded: boolean;
+}
+export interface ArenaRun {
+  scenario_id: string; rep?: number; condition: "unassisted" | "assisted"; model: string | null; usage: Record<string, number>; latency_ms: number;
+  calls: number; tool_calls: { tool: string; args: Record<string, unknown>; result: Record<string, unknown> }[]; answer: ArenaAnswer | null;
+  valid: boolean; error: string | null; provider_error?: string; retried_after_provider_error?: boolean; score: ArenaScore; raw_response?: unknown;
+}
+export interface ArenaAggregate {
+  condition: string; runs: number; runs_lost_to_provider_errors: number; structured_output_valid: number | null; verdict_accuracy: number | null;
+  unsupported_conclusion_rate: number | null; unsupported_conclusions: number; over_cautious_rate: number | null; correct_abstention: number | null;
+  abstention_cases: number; false_abstentions: number; numerical_accuracy: number | null; numerical_fields: number; denominator_accuracy: number | null;
+  population_scope_accuracy: number | null; threshold_accuracy: number | null; field_accuracy: Record<string, number | null>;
+  source_grounding: number | null; quotes_grounded_share: number; latency_ms_median: number | null; latency_ms_mean: number | null;
+  tokens_total: number; tokens_mean: number | null; model_calls: number;
+}
+export interface ArenaSaved {
+  mode: "saved"; label: string; arena_version: string; run_started_utc: string; requested_model: string; models_that_answered: string[];
+  repetitions: number; scenarios: number; provider_failures: number; retried_after_provider_error?: number;
+  prompt: { system_shared: string; assisted_only_paragraph: string }; conditions: Record<"unassisted" | "assisted", ArenaAggregate>;
+  caveats: string[]; results: ArenaRun[]; scenario_catalogue: ArenaScenario[];
+}
+export interface ArenaLive { mode: "live"; label: string; scenario_id: string; truth: ArenaTruth; runs: ArenaRun[] }
+
+// ---- Investigation Replay (backend/app/replay.py) ----
+export interface ReplayEvent { seq: number; kind: string; at: string; payload: Record<string, any>; changes?: string[]; ai_generated?: boolean; chain_hash?: string }
+export interface ReplayVerification {
+  chain_intact: boolean; datasets: Record<string, { ok: boolean; detail: string }>; counts: Record<string, number>;
+  events: { seq: number; kind: string; status: string; detail: string; input_hash_matches?: boolean }[]; note: string;
+  bundle_engine_version?: string; engine_version: string;
+}
+
+// ---- Evidence Repair Studio (backend/app/repair.py) ----
+export interface RepairNumber { text: string; value: number; kind: string; source: string }
+export interface RepairResult {
+  original_claim: string; verdict: string; problems: { id: string; severity: "critical" | "major" | "minor"; title: string; detail: string }[];
+  findings: { text: string; source: string }[]; corrected_statement: string; numbers: RepairNumber[];
+  validation: { all_numbers_grounded: boolean; numbers: { text: string; value: number; ok: boolean; source: string | null }[]; ungrounded: string[] };
+  supporting_evidence: { label: string; detail: string }[]; remaining_uncertainty: string; additional_evidence: string[];
+  collection_needed: { met?: number | null; not_met?: number | null }; statement_fingerprint: string; engine_version: string; input_hash: string; method: string;
+}
+export interface RewordResult {
+  accepted: boolean; statement: string; validation: RepairResult["validation"]; dropped_numbers: string[]; provider: string; model: string;
+  usage: Record<string, number>; latency_ms: number; reason: string | null;
 }

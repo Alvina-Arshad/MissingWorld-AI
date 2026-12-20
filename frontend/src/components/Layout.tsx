@@ -1,5 +1,5 @@
 import {
-  BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, LayoutDashboard,
+  BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, LayoutDashboard,
   Menu, Network, PlayCircle, Scale, Settings as SettingsIcon, ShieldCheck, Users, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -26,8 +26,13 @@ const NAV: { section: string; items: Item[] }[] = [
   ] },
   { section: "Decide", items: [
     { to: "/optimizer", label: "Evidence Optimizer", icon: <Crosshair size={16} /> },
+    { to: "/repair", label: "Evidence Repair Studio", icon: <Wrench size={16} /> },
   ] },
-  { section: "Output", items: [{ to: "/reports", label: "Integrity Reports", icon: <FileText size={16} /> }] },
+  { section: "Output", items: [
+    { to: "/reports", label: "Integrity Reports", icon: <FileText size={16} /> },
+    { to: "/replay", label: "Investigation Replay", icon: <History size={16} /> },
+  ] },
+  { section: "Research", items: [{ to: "/arena", label: "AI Challenge Arena", icon: <Swords size={16} /> }] },
   { section: "System", items: [
     { to: "/settings", label: "Settings", icon: <SettingsIcon size={16} /> },
     { to: "/methodology", label: "Help & Methodology", icon: <BookOpen size={16} /> },

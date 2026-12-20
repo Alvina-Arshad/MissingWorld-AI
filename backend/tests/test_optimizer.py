@@ -209,3 +209,15 @@ def test_illustrative_probabilities_are_labelled_and_coherent():
     assert illustrative_probabilities(p, {"All": 603})["p_established_met"] == 0  # 604 positives needed
     boxed = OptProblem(N=1000, y=196, groups=[OptGroup("All", 800, min_rate=F(1, 10))], operator=">=", threshold=F(4, 5))
     assert illustrative_probabilities(boxed, {"All": 700}) is None  # only offered without rate assumptions
+
+
+def test_plan_is_canonical_whatever_the_solver_did_before():
+    # Investigation Replay re-computes plans, so equal inputs must give the identical plan even
+    # when many plans tie on every objective (here: equal costs, widths and weights).
+    p = OptProblem(N=1000, y=100, budget=90, groups=[OptGroup(name=f"G{i}", m=150) for i in range(5)])
+    first = solve(p)["plan"]
+    for other in (OptProblem(N=500, y=10, budget=77, groups=[OptGroup(name="X", m=300, cost=3), OptGroup(name="Y", m=90)]),
+                  OptProblem(N=1000, y=100, budget=91, groups=[OptGroup(name=f"G{i}", m=150) for i in range(5)])):
+        solve(other)
+        assert solve(p)["plan"] == first
+    assert sum(first.values()) == 90 and max(first.values()) - min(first.values()) <= 1   # still spread evenly

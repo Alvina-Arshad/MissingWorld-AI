@@ -1,10 +1,10 @@
-import { Bot, Check, CircleSlash, Play, RotateCcw, Sparkles, Square, X } from "lucide-react";
+import { AlertTriangle, Bot, Check, CircleSlash, Info, Play, RotateCcw, Sparkles, Square, Wrench, X, XCircle } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Badge, Card, Empty, Modal, Note, PageHeader, ProvBadge, Spinner } from "../components/ui";
 import { api } from "../lib/api";
 import { pct } from "../lib/format";
-import type { AgentResult, Claim, ClaimScope, ClaimType, DocumentT, EvidenceReference, ExtractionResult, Op } from "../lib/types";
+import type { AgentResult, Claim, ClaimScope, ClaimType, DocumentT, EvidenceReference, ExtractionCheck, ExtractionResult, Op } from "../lib/types";
 import { useInv } from "../state/Investigation";
 
 const SCOPES: [ClaimScope, string][] = [["respondents", "Respondents only"], ["observed_dataset", "Observed dataset"], ["reference_population", "Entire reference population"], ["subgroup", "Subgroup"], ["causal", "Causal claim"]];
@@ -21,7 +21,7 @@ function Highlighted({ doc, spans, active }: { doc: DocumentT; spans: { ref: Evi
     if (s < pos) return; // overlapping spans: keep the first
     out.push(text.slice(pos, s));
     out.push(<mark key={i} data-field={m.label} title={m.label}
-      className={`rounded-sm px-0.5 ${active === m.label ? "bg-[#FFE2B3] outline outline-1 outline-warn" : m.label === "claim" ? "bg-brand-soft" : "bg-[#F3EBD9]"}`}>{text.slice(s, e)}</mark>);
+      className={`rounded-sm px-0.5 ${active === m.label ? "bg-[#FFE2B3] outline outline-1 outline-warn" : m.label === "claim" ? "bg-brand-soft" : m.label.startsWith("evidence:") ? "bg-[#E7F2EE]" : "bg-[#F3EBD9]"}`}>{text.slice(s, e)}</mark>);
     pos = e;
   });
   out.push(text.slice(pos));
@@ -50,8 +50,14 @@ export default function ClaimInvestigator() {
     if (claim.evidence) s.push({ ref: claim.evidence, label: "claim" });
     Object.entries(claim.field_evidence ?? {}).forEach(([k, v]) => s.push({ ref: v, label: k }));
     if (claim.threshold?.evidence) s.push({ ref: claim.threshold.evidence, label: "threshold" });
+    (extraction?.supporting_evidence ?? []).filter((e) => e.supports_claim_id === claim.id && e.grounded && e.char_start != null)
+      .forEach((e) => s.push({ ref: { document_id: documentId, quote: e.quote, char_start: e.char_start, char_end: e.char_end, grounded: true }, label: `evidence:${e.kind}` }));
     return s;
-  }, [claim]);
+  }, [claim, extraction, documentId]);
+  const v2 = extraction?.pipeline === "v2" ? extraction : null;
+  const claimChecks: ExtractionCheck[] = (claim && v2?.checks?.[claim.id]) || [];
+  const clarify = !!(claim && v2?.needs_clarification?.[claim.id]);
+  const support = v2?.supporting_evidence ?? [];
 
   const obs = datasets.find((d) => d.id === mapping.observed_dataset_id);
   const ref = datasets.find((d) => d.id === mapping.reference_dataset_id);
@@ -152,8 +158,42 @@ export default function ClaimInvestigator() {
                 ))}
               </ul>
             ) : <Empty title="No claims yet" action={<button className="btn-secondary" onClick={() => inv.loadDemo("aldermoor")}>Load demo claim</button>}>Run AI extraction on a document, or specify the claim manually in the Data Workspace.</Empty>}
-            {extraction && <div className="px-4 py-2 border-t border-line text-[0.6875rem] text-muted">Live AI · {extraction.provider} {extraction.model} · {extraction.usage.total_tokens ?? "?"} tokens · {Math.round(extraction.latency_ms)} ms{extraction.model_flagged_instructions ? " · model flagged embedded instructions" : ""}</div>}
+            {extraction && <div className="px-4 py-2 border-t border-line text-[0.6875rem] text-muted">Live AI · {extraction.provider} {extraction.model} · {extraction.usage.total_tokens ?? "?"} tokens · {Math.round(extraction.latency_ms)} ms{extraction.model_flagged_instructions ? " · model flagged embedded instructions" : ""}{v2 ? ` · extraction pipeline v2${v2.removed_duplicates ? ` · ${v2.removed_duplicates} duplicate(s) merged` : ""}` : ""}</div>}
           </Card>
+
+          {v2?.abstained && (
+            <Note tone="warn"><b>The AI abstained: no investigable claim.</b> {v2.abstain_reason} Nothing was invented to fill the gap. You can still specify a claim manually in the Data Workspace.</Note>
+          )}
+
+          {v2 && (support.length > 0 || (v2.non_investigable?.length ?? 0) > 0) && (
+            <Card title="Supporting evidence" id="ci-support" subtitle="Counts and context the AI kept as evidence rather than as claims. Quotes are checked against the source text.">
+              {support.length > 0 && (
+                <ul className="grid gap-2">
+                  {[...support].sort((x, y) => Number(y.supports_claim_id === claim?.id) - Number(x.supports_claim_id === claim?.id)).map((e) => (
+                    <li key={e.id} className={`rounded-md border px-3 py-2 ${e.supports_claim_id === claim?.id ? "border-[#C3DDD3]" : "border-line"}`}
+                      onMouseEnter={() => setActiveField(`evidence:${e.kind}`)} onMouseLeave={() => setActiveField(null)}>
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                        <Badge tone="neutral">{e.kind.replace(/_/g, " ")}</Badge>
+                        {e.value != null && <span className="num text-[0.75rem] font-semibold">{e.value.toLocaleString()}</span>}
+                        {e.grounded ? <Badge tone="pos">quoted</Badge> : <Badge tone="neg">quote not found</Badge>}
+                        {e.supports_claim_id === claim?.id ? <Badge tone="brand">supports selected claim</Badge> : e.supports_claim_id ? <Badge>other claim</Badge> : null}
+                        {e.source !== "model" && <Badge tone="warn">moved by deterministic check</Badge>}
+                      </div>
+                      <q className="text-[0.8125rem] text-ink2">{e.quote}</q>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {(v2.non_investigable?.length ?? 0) > 0 && (
+                <details className="mt-3">
+                  <summary className="text-[0.8125rem] font-medium cursor-pointer">Not investigable ({v2.non_investigable!.length})</summary>
+                  <ul className="grid gap-1.5 mt-2">
+                    {v2.non_investigable!.map((n, i) => <li key={i} className="text-[0.8125rem]"><q className="text-ink2">{n.quote}</q> <span className="text-muted">— {n.reason}</span></li>)}
+                  </ul>
+                </details>
+              )}
+            </Card>
+          )}
 
           {claim && (
             <Card title="Structured claim specification" id="ci-spec" actions={<><ProvBadge kind={claim.provenance} />{confirmed ? <Badge tone="pos" icon={<Check size={11} />}>Confirmed</Badge> : claim.status === "rejected" ? <Badge tone="neg">Rejected</Badge> : <Badge tone="warn">Proposed</Badge>}</>}>
@@ -240,6 +280,21 @@ export default function ClaimInvestigator() {
                 ))}
               </ul>
             ) : <p className="text-ink2">Select a claim.</p>}
+            {claimChecks.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-line">
+                <div className="flex items-center justify-between gap-2 mb-1.5"><span className="label">Deterministic extraction checks</span>{clarify && <Badge tone="warn">needs clarification</Badge>}</div>
+                <ul className="grid gap-1.5">
+                  {claimChecks.map((c, i) => (
+                    <li key={i} className="flex items-start gap-2 text-[0.75rem]">
+                      {c.status === "pass" ? <Check size={14} className="text-pos shrink-0 mt-0.5" aria-hidden /> : c.status === "fail" ? <XCircle size={14} className="text-neg shrink-0 mt-0.5" aria-hidden />
+                        : c.status === "corrected" ? <Wrench size={14} className="text-brand shrink-0 mt-0.5" aria-hidden /> : c.status === "warn" ? <AlertTriangle size={14} className="text-warn shrink-0 mt-0.5" aria-hidden /> : <Info size={14} className="text-muted shrink-0 mt-0.5" aria-hidden />}
+                      <span><b className="font-medium">{c.name.replace(/_/g, " ")}</b> <span className="text-ink2">{c.detail}</span></span><span className="sr-only">{c.status}</span>
+                    </li>
+                  ))}
+                </ul>
+                {clarify && <p className="text-[0.75rem] text-warn mt-2">Resolve the ambiguity above before confirming: edit the specification so it states exactly what was measured.</p>}
+              </div>
+            )}
           </Card>
           <Card title="Evidence mapping" id="ci-map">
             <dl className="grid gap-2 text-[0.8125rem]">

@@ -49,7 +49,8 @@ test("mobile navigation drawer works without horizontal overflow", async ({ page
 
 const PAGES: [string, string][] = [["Overview", "/"], ["Data Workspace", "/data"], ["AI Claim Investigator", "/investigator"], ["Evidence Graph", "/graph"],
   ["Statistical Verification", "/verification"], ["Population Explorer", "/population"], ["Reality Split", "/reality"], ["Tipping Point Lab", "/tipping"],
-  ["Decision Robustness", "/robustness"], ["Evidence Optimizer", "/optimizer"], ["Integrity Reports", "/reports"], ["Settings", "/settings"], ["Help & Methodology", "/methodology"]];
+  ["Decision Robustness", "/robustness"], ["Evidence Optimizer", "/optimizer"], ["Evidence Repair Studio", "/repair"], ["Integrity Reports", "/reports"],
+  ["Investigation Replay", "/replay"], ["AI Challenge Arena", "/arena"], ["Settings", "/settings"], ["Help & Methodology", "/methodology"]];
 
 test("axe: no serious or critical violations on any page", async ({ page }) => {
   await loadConfirmedDemo(page);

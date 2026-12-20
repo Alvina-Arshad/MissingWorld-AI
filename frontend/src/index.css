@@ -63,3 +63,7 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0ms !impor
 @media (max-width: 767px) {
   .tbl { display: block; max-width: 100%; overflow-x: auto; }
 }
+/* Compact fixed-layout table for narrow cards: it can never grow wider than its container. */
+.tbl.tbl-compact { display: table; table-layout: fixed; max-width: 100%; }
+.tbl.tbl-compact th, .tbl.tbl-compact td { padding: 0.375rem 0.3125rem; overflow-wrap: break-word; }
+.tbl.tbl-compact th { white-space: normal; }

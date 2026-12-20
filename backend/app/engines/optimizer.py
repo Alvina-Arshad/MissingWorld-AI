@@ -277,6 +277,11 @@ def solve(p: OptProblem) -> dict:
         if g.capacity > 0:
             opt.add(1000 * xs[g.name] >= z * g.capacity)
     opt.maximize(z)
+    # Last, a canonical choice so the same inputs always give the same plan (Investigation Replay
+    # re-computes plans): among plans equal on every criterion above, collect as many as possible
+    # in the first group of the table, then the second, and so on. This fixes every variable.
+    for g in p.groups:
+        opt.maximize(xs[g.name])
     res = opt.check()
     ms = round((time.perf_counter() - t0) * 1000, 3)
     if res != z3.sat:

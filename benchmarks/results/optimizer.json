@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T05:56:13Z",
+  "generated_at": "2026-12-20T06:48:55Z",
   "seed": 20261221,
   "exactness": {
     "max_width_reduction": {
@@ -7,8 +7,8 @@
       "agree_with_enumeration": 300,
       "infeasible_correctly_reported": 76,
       "solutions_verified": 224,
-      "median_ms": 1.426,
-      "p95_ms": 5.976,
+      "median_ms": 1.508,
+      "p95_ms": 6.702,
       "failures": []
     },
     "min_cost_target_width": {
@@ -16,8 +16,8 @@
       "agree_with_enumeration": 300,
       "infeasible_correctly_reported": 128,
       "solutions_verified": 172,
-      "median_ms": 1.183,
-      "p95_ms": 4.685,
+      "median_ms": 1.246,
+      "p95_ms": 5.145,
       "failures": []
     },
     "min_cost_decision_reachable": {
@@ -25,8 +25,8 @@
       "agree_with_enumeration": 300,
       "infeasible_correctly_reported": 144,
       "solutions_verified": 156,
-      "median_ms": 1.8,
-      "p95_ms": 6.776,
+      "median_ms": 1.806,
+      "p95_ms": 6.916,
       "failures": []
     }
   },
@@ -131,7 +131,25 @@
         "threshold": {
           "operator": ">=",
           "value": 0.8
-        }
+        },
+        "datasets": [
+          {
+            "id": "demo-aldermoor-survey",
+            "label": "Aldermoor survey responses",
+            "role": "observed",
+            "sha256": "7da8ed647c4f11a3c37393df5eb53e69d276437359d2a97e8e052b71815f9db4",
+            "builtin": true,
+            "rows": 203
+          },
+          {
+            "id": "demo-aldermoor-population",
+            "label": "Aldermoor enrolled students",
+            "role": "reference",
+            "sha256": "6a6de8f7363f0ef2be4fbb957fabe997291b7475dbcc1e467893ebcc54ec15a0",
+            "builtin": true,
+            "rows": 1000
+          }
+        ]
       },
       "width_now": 0.8,
       "guaranteed_width_after_100_follow_ups": 0.7
@@ -150,11 +168,29 @@
         "threshold": {
           "operator": ">=",
           "value": 0.85
-        }
+        },
+        "datasets": [
+          {
+            "id": "uci-por-observed-mnar",
+            "label": "UCI masked responses (outcome-dependent)",
+            "role": "observed",
+            "sha256": "60f802192e34356c2dccd894417b584716bbdac79deb693a5c7176b592fee6d2",
+            "builtin": true,
+            "rows": 253
+          },
+          {
+            "id": "uci-por-reference",
+            "label": "UCI Portuguese course \u2014 enrolled students",
+            "role": "reference",
+            "sha256": "4f21adf4701575fde4034bf8bd1e656b0b1f7da0b20d98bb41b43f7dd2e39e0e",
+            "builtin": true,
+            "rows": 649
+          }
+        ]
       },
       "width_now": 0.6101694915254238,
       "guaranteed_width_after_100_follow_ups": 0.4560862865947612
     }
   },
-  "total_seconds": 26.8
+  "total_seconds": 38.0
 }
