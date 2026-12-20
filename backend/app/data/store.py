@@ -18,7 +18,8 @@ from ..models import Dataset, Document
 
 SESSION_TTL_SECONDS = 2 * 60 * 60
 MAX_ITEMS_PER_SESSION = 20
-MAX_SESSIONS = 2000  # oldest idle sessions are evicted beyond this (memory guard for a public server)
+MAX_SESSIONS = 2000
+MAX_EVENTS_PER_SESSION = 400  # oldest idle sessions are evicted beyond this (memory guard for a public server)
 
 
 @dataclass
@@ -33,6 +34,8 @@ class Session:
     documents: dict[str, Document] = field(default_factory=dict)
     touched: float = field(default_factory=time.time)
     ai_calls: int = 0
+    events: list[dict] = field(default_factory=list)
+    event_seq: int = 0
 
 
 class Store:
@@ -122,6 +125,25 @@ class Store:
         with self._lock:
             s = self._sessions.pop(sid, None)
             return 0 if s is None else len(s.datasets) + len(s.documents)
+
+    # investigation timeline (replay) ---------------------------------------
+    def record_event(self, sid: str, kind: str, payload: dict) -> None:
+        if sid.startswith("ephemeral-"):
+            return
+        with self._lock:
+            s = self._session(sid)
+            if kind == "analysis_run" and s.events and s.events[-1]["kind"] == "analysis_run" \
+                    and s.events[-1]["payload"].get("input_hash") == payload.get("input_hash"):
+                return  # identical re-computation (e.g. a re-render): not a new step
+            s.event_seq += 1
+            s.events.append({"seq": s.event_seq, "kind": kind, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                             "payload": payload})
+            if len(s.events) > MAX_EVENTS_PER_SESSION:
+                del s.events[: len(s.events) - MAX_EVENTS_PER_SESSION]
+
+    def events(self, sid: str) -> list[dict]:
+        with self._lock:
+            return list(self._session(sid).events)
 
     def count_ai_call(self, sid: str, limit: int) -> bool:
         with self._lock:

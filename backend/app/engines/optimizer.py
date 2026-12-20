@@ -261,6 +261,14 @@ def solve(p: OptProblem) -> dict:
                 opt.add(lower_max > bound)
         opt.minimize(cost)
         opt.maximize(value)
+    # Final tie-break among equally good plans: cover every group as evenly as possible
+    # (maximise the minimum share of each group's unknowns collected, in 0.1% units; linear).
+    z = z3.Int("min_coverage_permille")
+    opt.add(z >= 0, z <= 1000)
+    for g in p.groups:
+        if g.capacity > 0:
+            opt.add(1000 * xs[g.name] >= z * g.capacity)
+    opt.maximize(z)
     res = opt.check()
     ms = round((time.perf_counter() - t0) * 1000, 3)
     if res != z3.sat:

@@ -1,0 +1,160 @@
+{
+  "generated_at": "2026-12-20T05:56:13Z",
+  "seed": 20261221,
+  "exactness": {
+    "max_width_reduction": {
+      "cases": 300,
+      "agree_with_enumeration": 300,
+      "infeasible_correctly_reported": 76,
+      "solutions_verified": 224,
+      "median_ms": 1.426,
+      "p95_ms": 5.976,
+      "failures": []
+    },
+    "min_cost_target_width": {
+      "cases": 300,
+      "agree_with_enumeration": 300,
+      "infeasible_correctly_reported": 128,
+      "solutions_verified": 172,
+      "median_ms": 1.183,
+      "p95_ms": 4.685,
+      "failures": []
+    },
+    "min_cost_decision_reachable": {
+      "cases": 300,
+      "agree_with_enumeration": 300,
+      "infeasible_correctly_reported": 144,
+      "solutions_verified": 156,
+      "median_ms": 1.8,
+      "p95_ms": 6.776,
+      "failures": []
+    }
+  },
+  "strategies": {
+    "no_assumptions_equal_priority": {
+      "problems": 150,
+      "cheapest_first": {
+        "mean_share_of_optimal_reduction": 1.0,
+        "worst_share_of_optimal_reduction": 1.0,
+        "problems_where_optimal": 150,
+        "problems_violating_required_minimums": 0
+      },
+      "proportional": {
+        "mean_share_of_optimal_reduction": 0.7098,
+        "worst_share_of_optimal_reduction": 0.3047,
+        "problems_where_optimal": 2,
+        "problems_violating_required_minimums": 0
+      },
+      "random_mean": {
+        "mean_share_of_optimal_reduction": 0.7106,
+        "worst_share_of_optimal_reduction": 0.304,
+        "problems_where_optimal": 2,
+        "problems_violating_required_minimums": 0
+      }
+    },
+    "priorities": {
+      "problems": 150,
+      "cheapest_first": {
+        "mean_share_of_optimal_reduction": 0.9467,
+        "worst_share_of_optimal_reduction": 0.4969,
+        "problems_where_optimal": 77,
+        "problems_violating_required_minimums": 0
+      },
+      "proportional": {
+        "mean_share_of_optimal_reduction": 0.6487,
+        "worst_share_of_optimal_reduction": 0.1972,
+        "problems_where_optimal": 1,
+        "problems_violating_required_minimums": 0
+      },
+      "random_mean": {
+        "mean_share_of_optimal_reduction": 0.6497,
+        "worst_share_of_optimal_reduction": 0.2053,
+        "problems_where_optimal": 0,
+        "problems_violating_required_minimums": 0
+      }
+    },
+    "ranges": {
+      "problems": 150,
+      "cheapest_first": {
+        "mean_share_of_optimal_reduction": 0.8686,
+        "worst_share_of_optimal_reduction": 0.0,
+        "problems_where_optimal": 74,
+        "problems_violating_required_minimums": 0
+      },
+      "proportional": {
+        "mean_share_of_optimal_reduction": 0.4109,
+        "worst_share_of_optimal_reduction": 0.0,
+        "problems_where_optimal": 1,
+        "problems_violating_required_minimums": 0
+      },
+      "random_mean": {
+        "mean_share_of_optimal_reduction": 0.4124,
+        "worst_share_of_optimal_reduction": 0.0,
+        "problems_where_optimal": 1,
+        "problems_violating_required_minimums": 0
+      }
+    },
+    "everything": {
+      "problems": 150,
+      "cheapest_first": {
+        "mean_share_of_optimal_reduction": 0.8288,
+        "worst_share_of_optimal_reduction": 0.0,
+        "problems_where_optimal": 57,
+        "problems_violating_required_minimums": 0
+      },
+      "proportional": {
+        "mean_share_of_optimal_reduction": 0.4223,
+        "worst_share_of_optimal_reduction": 0.0,
+        "problems_where_optimal": 0,
+        "problems_violating_required_minimums": 0
+      },
+      "random_mean": {
+        "mean_share_of_optimal_reduction": 0.4226,
+        "worst_share_of_optimal_reduction": 0.0,
+        "problems_where_optimal": 0,
+        "problems_violating_required_minimums": 1
+      }
+    }
+  },
+  "case_studies": {
+    "aldermoor": {
+      "min_follow_ups_for_met_to_become_possible": 604,
+      "min_follow_ups_for_not_met_to_become_possible": 197,
+      "population": {
+        "N": 1000,
+        "y": 196,
+        "n": 200,
+        "m": 800,
+        "groups_source": "group column 'faculty'",
+        "input_hash": "339ad55fdaa0516befd206875705b2a71be56836073891ddb404370878ec3489",
+        "verdict": "Not established by supplied evidence",
+        "threshold": {
+          "operator": ">=",
+          "value": 0.8
+        }
+      },
+      "width_now": 0.8,
+      "guaranteed_width_after_100_follow_ups": 0.7
+    },
+    "uci-mnar": {
+      "min_follow_ups_for_met_to_become_possible": 314,
+      "min_follow_ups_for_not_met_to_become_possible": 83,
+      "population": {
+        "N": 649,
+        "y": 238,
+        "n": 253,
+        "m": 396,
+        "groups_source": "group column 'school'",
+        "input_hash": "c81d670ff1060e72240c3f351f6b25dd218194c4475b799256c3c3cb9038117e",
+        "verdict": "Not established by supplied evidence",
+        "threshold": {
+          "operator": ">=",
+          "value": 0.85
+        }
+      },
+      "width_now": 0.6101694915254238,
+      "guaranteed_width_after_100_follow_ups": 0.4560862865947612
+    }
+  },
+  "total_seconds": 26.8
+}

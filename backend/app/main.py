@@ -18,7 +18,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .ai.agent import AgentContext, run_agent, run_planner
 from .ai.explain import explain
@@ -31,6 +31,8 @@ from .data.store import STORE, StoredDataset
 from .demos import DEMOS, load_builtins, uci_truth
 from .engines.analysis import run_analysis
 from .engines.population import AnalysisError, resolve
+from .engines.core import to_fraction
+from .engines.optimizer import OptGroup, OptimizerError, OptProblem, analyse
 from .engines.solver import GroupSpec, allocate_total
 from .models import ENGINE_VERSION, AnalysisRequest, AnalysisResult, DatasetRole
 from .report import build_report, to_markdown, worlds_csv, _safe_cell
@@ -95,6 +97,11 @@ async def _unhandled(_, e: Exception):
 
 def _valid_sid(x_mw_session: Optional[str]) -> bool:
     return bool(x_mw_session) and 8 <= len(x_mw_session) <= 64 and x_mw_session.replace("-", "").isalnum()
+
+
+def _record(sid: str, kind: str, payload: dict) -> None:
+    """Append an event to the session's investigation timeline (see /api/replay)."""
+    STORE.record_event(sid, kind, payload)
 
 
 def sid_of(x_mw_session: Optional[str]) -> str:
@@ -414,6 +421,78 @@ def ai_explain(body: ExplainRequest, x_mw_session: Optional[str] = Header(None))
     res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
     _ai_guard(sid, body.consent)
     return explain(get_provider(), res, body.model)
+
+
+# ---- evidence collection optimizer --------------------------------------------
+class OptGroupConfig(BaseModel):
+    group: str
+    cost: int = Field(1, ge=1, le=1_000_000)
+    capacity: Optional[int] = Field(None, ge=0)
+    minimum: int = Field(0, ge=0)
+    weight: int = Field(1, ge=0, le=100)
+    min_rate: Optional[float] = Field(None, ge=0, le=1)
+    max_rate: Optional[float] = Field(None, ge=0, le=1)
+
+
+class OptimizerRequest(BaseModel):
+    analysis: AnalysisRequest
+    groups: list[OptGroupConfig] = []
+    budget: Optional[int] = Field(None, ge=0, le=1_000_000_000)
+    objective: Literal["max_width_reduction", "min_cost_target_width", "min_cost_decision_reachable"] = "max_width_reduction"
+    target_width: Optional[float] = Field(None, ge=0, le=1, description="Target worst-case width as a share of N")
+    decision_side: Literal["met", "not_met"] = "met"
+    illustrative: bool = False
+    use_confirmed_group_bounds: bool = True
+    budget_curve: bool = True
+
+
+def _optimizer_problem(sid: str, body: OptimizerRequest):
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    b = res.bounds
+    if b.kind not in ("binary_proportion", "count"):
+        raise AnalysisError("The optimizer supports binary outcome claims (proportions, counts and threshold comparisons).")
+    if not b.available or b.N is None or b.m is None:
+        raise AnalysisError(b.reason or "The reference population size is unknown, so identification bounds and collection plans cannot be computed.")
+    cfg = {g.group: g for g in body.groups}
+    confirmed = {g.group: g for g in body.analysis.assumptions.group_bounds if g.confirmed} if body.use_confirmed_group_bounds else {}
+    raw_groups = [(g.group, g.unknown, g.observed_valid, g.observed_positive) for g in res.missingness.groups if g.unknown is not None]
+    source = f"group column '{body.analysis.claim.group_column}'" if raw_groups else "single group (no group column)"
+    if not raw_groups or sum(u for _, u, _, _ in raw_groups) > b.m:
+        raw_groups, source = [("All", b.m, b.n or 0, b.y or 0)], "single group"
+    elif sum(u for _, u, _, _ in raw_groups) < b.m:
+        raw_groups.append(("(no group value)", b.m - sum(u for _, u, _, _ in raw_groups), 0, 0))
+    groups = []
+    for name, m, n_obs, y_obs in raw_groups:
+        c = cfg.get(name)
+        lo = c.min_rate if c and c.min_rate is not None else (confirmed[name].min_rate if name in confirmed else 0.0)
+        hi = c.max_rate if c and c.max_rate is not None else (confirmed[name].max_rate if name in confirmed else 1.0)
+        groups.append(OptGroup(name=name, m=m, cost=c.cost if c else 1, cap=c.capacity if c else None,
+                               minimum=c.minimum if c else 0, weight=c.weight if c else 1,
+                               min_rate=to_fraction(lo), max_rate=to_fraction(hi), observed_n=n_obs, observed_y=y_obs))
+    th = body.analysis.claim.threshold
+    target = None if body.target_width is None else int(body.target_width * b.N + 1e-9)
+    p = OptProblem(N=b.N, y=b.y, groups=groups, budget=body.budget, objective=body.objective,
+                   operator=th.operator.value if th else None, threshold=to_fraction(th.value) if th else None,
+                   target_width=target, decision_side=body.decision_side)
+    info = {"N": b.N, "y": b.y, "n": b.n, "m": b.m, "groups_source": source, "input_hash": res.input_hash,
+            "verdict": res.verdict.value, "threshold": None if th is None else {"operator": th.operator.value, "value": th.value}}
+    return p, info
+
+
+@app.post("/api/optimizer/plan")
+def optimizer_plan(body: OptimizerRequest, x_mw_session: Optional[str] = Header(None)):
+    sid = sid_of(x_mw_session)
+    p, info = _optimizer_problem(sid, body)
+    try:
+        out = analyse(p, curve=body.budget_curve, illustrative=body.illustrative)
+    except OptimizerError as e:
+        raise AnalysisError(str(e)) from None
+    out["population"] = info
+    _record(sid, "optimizer_run", {"request": body.model_dump(mode="json"), "status": out["status"],
+                                   "plan": (out["optimal"] or {}).get("plan"), "value": (out["optimal"] or {}).get("value"),
+                                   "cost": (out["optimal"] or {}).get("cost"), "input_hash": info["input_hash"]})
+    return out
 
 
 # ---- reports & exports -------------------------------------------------------
