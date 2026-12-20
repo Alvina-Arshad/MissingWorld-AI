@@ -22,6 +22,7 @@ const Arena = lazy(() => import("./pages/Arena"));
 const MultiClaim = lazy(() => import("./pages/MultiClaim"));
 const Adversarial = lazy(() => import("./pages/Adversarial"));
 const Decision = lazy(() => import("./pages/Decision"));
+const Sensitivity = lazy(() => import("./pages/Sensitivity"));
 const Certificates = lazy(() => import("./pages/Certificates"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Methodology = lazy(() => import("./pages/Methodology"));
@@ -48,6 +49,7 @@ export default function App() {
                 <Route path="reality" element={<RealitySplit />} />
                 <Route path="adversarial" element={<Adversarial />} />
                 <Route path="decision" element={<Decision />} />
+                <Route path="sensitivity" element={<Sensitivity />} />
                 <Route path="certificates" element={<Certificates />} />
                 <Route path="tipping" element={<TippingLab />} />
                 <Route path="robustness" element={<Robustness />} />

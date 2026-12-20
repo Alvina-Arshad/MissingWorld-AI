@@ -1,6 +1,6 @@
 import {
   BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileCheck2, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, Layers, LayoutDashboard,
-  Menu, Network, PlayCircle, Route, Scale, Settings as SettingsIcon, ShieldCheck, Trophy, Users, X,
+  Menu, Network, PlayCircle, Route, Scale, Settings as SettingsIcon, ShieldCheck, SlidersHorizontal, Trophy, Users, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
@@ -24,6 +24,7 @@ const NAV: { section: string; items: Item[] }[] = [
     { to: "/reality", label: "Reality Split", icon: <GitBranch size={16} /> },
     { to: "/adversarial", label: "Adversarial Evidence", icon: <Swords size={16} /> },
     { to: "/tipping", label: "Tipping Point Lab", icon: <FlaskConical size={16} /> },
+    { to: "/sensitivity", label: "Sensitivity Laboratory", icon: <SlidersHorizontal size={16} /> },
     { to: "/robustness", label: "Decision Robustness", icon: <Scale size={16} /> },
   ] },
   { section: "Decide", items: [

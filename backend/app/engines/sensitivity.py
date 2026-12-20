@@ -335,8 +335,8 @@ def _solve(p: SProblem) -> dict:
 
     # gamma x threshold heatmap (point MNAR, common gamma)
     R = p.resolution
-    # odds ratios 1/8 .. 8 on a log grid; rounded to exact rationals, and 1 (MAR) is always on the grid when R is odd
-    gam = [Fraction(2 ** (k * 6 / (R - 1) - 3)).limit_denominator(10**6) for k in range(R)]
+    # odds ratios 1/32 .. 32 on a log grid; rounded to exact rationals, and 1 (MAR) is on the grid when R is odd
+    gam = [Fraction(2 ** (k * 10 / (R - 1) - 5)).limit_denominator(10**6) for k in range(R)]
     tgrid = [Fraction(k, R - 1) for k in range(R)]
     heat_rates = []
     for gm in gam:

@@ -57,7 +57,7 @@ const PAGES: [string, string][] = [["Overview", "/"], ["Data Workspace", "/data"
   ["Statistical Verification", "/verification"], ["Population Explorer", "/population"], ["Reality Split", "/reality"], ["Tipping Point Lab", "/tipping"],
   ["Decision Robustness", "/robustness"], ["Evidence Optimizer", "/optimizer"], ["Evidence Repair Studio", "/repair"], ["Integrity Reports", "/reports"],
   ["Investigation Replay", "/replay"], ["AI Challenge Arena", "/arena"], ["Settings", "/settings"], ["Help & Methodology", "/methodology"],
-  ["Multi-Claim Reality Engine", "/multiclaim"], ["Adversarial Evidence", "/adversarial"], ["Decision Strategy", "/decision"], ["Proof Certificates", "/certificates"]];
+  ["Multi-Claim Reality Engine", "/multiclaim"], ["Adversarial Evidence", "/adversarial"], ["Decision Strategy", "/decision"], ["Proof Certificates", "/certificates"], ["Sensitivity Laboratory", "/sensitivity"]];
 
 test("axe: no serious or critical violations on any page", async ({ page }) => {
   test.setTimeout(150_000);   // twenty pages, each audited after it has loaded

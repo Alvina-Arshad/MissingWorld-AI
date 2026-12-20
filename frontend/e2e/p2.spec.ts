@@ -62,3 +62,20 @@ test("proof certificates: issue, verify, tamper with and without resealing, down
   await expect(page.getByText("178 is the minimum number of changes")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Every claimed result verified")).toBeVisible();
 });
+
+test("sensitivity laboratory: assumptions, tipping points and computed charts", async ({ page }) => {
+  await loadConfirmedDemo(page);
+  await nav(page, "Sensitivity Laboratory");
+  const why = page.getByRole("status", { name: "What changes the verdict" });
+  await expect(why).toContainText("19.6% and 99.6%", { timeout: 20_000 });
+  await expect(why).toContainText("97.7%");
+  await expect(why).toContainText("-22.1 percentage points");
+  await expect(page.getByText("does not make it true")).toBeVisible();
+  await expect(page.getByText(/not confidence intervals/)).toBeVisible();
+  await expect(page.getByRole("table", { name: "Verdict by assumption and threshold" })).toBeVisible();
+  // a user range that cannot hold is reported, not clamped
+  await page.getByLabel("Engineering non-respondent rate lower bound, percent").fill("60");
+  await page.getByLabel("Engineering non-respondent rate upper bound, percent").fill("70");
+  await expect(page.locator("main")).toContainText("Your rate ranges", { timeout: 20_000 });
+  await expect(page.getByRole("img", { name: /Your rate ranges: .*%/ })).toBeVisible({ timeout: 20_000 });
+});

@@ -30,8 +30,8 @@
     "heatmap_rate": 900,
     "user_infeasible": 86
   },
-  "engine_median_ms": 1.505,
-  "engine_p95_ms": 3.297,
+  "engine_median_ms": 1.529,
+  "engine_p95_ms": 3.669,
   "failures": [],
   "scope": "Small problems (<= 3 groups, <= 6 unknown outcomes each). Heatmap rates are compared in floating point (1e-9); everything else exactly."
 }
