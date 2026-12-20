@@ -39,6 +39,9 @@ from .engines.solver import GroupSpec, allocate_total
 from .models import ENGINE_VERSION, AnalysisRequest, AnalysisResult, DatasetRole
 from .report import build_report, to_markdown, worlds_csv, _safe_cell
 from . import replay as replay_mod
+from .api.p2 import router as p2_router
+from .engines.multiclaim import MultiClaimError
+from .session import sid_of, valid_sid
 from .repair import build_repair, reword_with_ai
 
 log = logging.getLogger("missingworld")
@@ -49,6 +52,7 @@ AI_SESSION_LIMIT = int(os.environ.get("MW_AI_SESSION_LIMIT", "25"))
 ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("MW_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
 
 app = FastAPI(title="MissingWorld AI", version=ENGINE_VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
+app.include_router(p2_router)
 app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST", "PATCH", "DELETE"],
                    allow_headers=["Content-Type", "X-MW-Session"], allow_credentials=False)
 
@@ -79,6 +83,11 @@ async def _analysis_err(_, e: AnalysisError):
     return JSONResponse({"error": "analysis_error", "message": str(e)}, status_code=422)
 
 
+@app.exception_handler(MultiClaimError)
+async def _mc_err(_, e: MultiClaimError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
+
+
 @app.exception_handler(ProviderError)
 async def _provider_err(_, e: ProviderError):
     return JSONResponse({"error": e.kind, "message": e.message}, status_code=e.status)
@@ -99,8 +108,7 @@ async def _unhandled(_, e: Exception):
     return JSONResponse({"error": "internal_error", "message": "An internal error occurred. No details are exposed."}, status_code=500)
 
 
-def _valid_sid(x_mw_session: Optional[str]) -> bool:
-    return bool(x_mw_session) and 8 <= len(x_mw_session) <= 64 and x_mw_session.replace("-", "").isalnum()
+_valid_sid = valid_sid
 
 
 def _record(sid: str, kind: str, payload: dict) -> None:
@@ -114,18 +122,6 @@ def _ds_ref(d: StoredDataset, role: str) -> dict:
 
 def _refs(o: StoredDataset, r: Optional[StoredDataset]) -> list[dict]:
     return [_ds_ref(o, "observed")] + ([_ds_ref(r, "reference")] if r is not None else [])
-
-
-def sid_of(x_mw_session: Optional[str]) -> str:
-    """Session id from the X-MW-Session header.
-
-    A request without a valid header gets a fresh, throwaway session: nothing it
-    uploads can be seen by any other request, and it never sees anyone else's data.
-    (Earlier versions pooled header-less requests in one shared "anonymous" session.)
-    """
-    if not _valid_sid(x_mw_session):
-        return f"ephemeral-{uuid.uuid4().hex}"
-    return x_mw_session
 
 
 # ---------------------------------------------------------------------------
