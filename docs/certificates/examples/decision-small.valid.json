@@ -1,0 +1,116 @@
+{
+  "schema": "missingworld.certificate/1",
+  "kind": "decision",
+  "created_at": "2026-12-20T21:16:18+00:00",
+  "investigation_id": "4fec6adb6ee8cc2c",
+  "engine": {
+    "name": "decision/1.0",
+    "app": "MissingWorld AI"
+  },
+  "source_hashes": [],
+  "solver": {
+    "name": "exact enumeration and dynamic programming",
+    "version": "decision/1.0"
+  },
+  "assumptions": [
+    "Worst case over every world consistent with the evidence and confirmed ranges, including the worst observations the collected evidence could show. No probabilities are used."
+  ],
+  "summary": "Lowest worst-case loss: collect.",
+  "problem": {
+    "N": 10,
+    "y": 3,
+    "groups": [
+      {
+        "name": "A",
+        "m": 4,
+        "lo": 0,
+        "hi": 4,
+        "cost": 3,
+        "capacity": 4,
+        "p": null
+      }
+    ],
+    "op": ">=",
+    "threshold": "1/2",
+    "fixed_false_approve": 100,
+    "per_outcome_false_approve": 0,
+    "fixed_false_reject": 40,
+    "per_outcome_false_reject": 0,
+    "delay_cost": 0,
+    "budget": null,
+    "objective": "worst_case",
+    "frontier_points": 12
+  },
+  "result": {
+    "identification": {
+      "T_min": 3,
+      "T_max": 7,
+      "N": 10,
+      "boundary": 5,
+      "op": ">=",
+      "met_in_all": false,
+      "met_in_none": false,
+      "rate_min": 0.3,
+      "rate_max": 0.7
+    },
+    "strategies": [
+      {
+        "id": "approve",
+        "label": "Approve now",
+        "cost": 0.0,
+        "residual": 100.0,
+        "total": 100.0,
+        "worst_case": 100.0,
+        "exact_total": "100"
+      },
+      {
+        "id": "reject",
+        "label": "Reject now",
+        "cost": 0.0,
+        "residual": 40.0,
+        "total": 40.0,
+        "worst_case": 40.0,
+        "exact_total": "40"
+      },
+      {
+        "id": "collect",
+        "label": "Collect evidence, then decide",
+        "cost": 12.0,
+        "residual": 0.0,
+        "total": 12.0,
+        "plan": {
+          "A": 4
+        },
+        "collection_cost": 12,
+        "delay_cost": 0,
+        "exact_total": "12"
+      }
+    ],
+    "recommended": "collect",
+    "search": "exhaustive",
+    "objective": "worst_case"
+  },
+  "limitations": [
+    "A hash is an integrity mechanism, not a digital signature: it shows whether the content changed, not who produced it.",
+    "A feasible witness alone does not establish optimality or unsatisfiability.",
+    "The certificate checks the mathematics of the stated model. It does not check that the model's inputs describe the real world.",
+    "Optimality over collection plans is checked by enumeration only for small problems.",
+    "Decision support for the stated costs, not general advice."
+  ],
+  "verification": {
+    "script": "verify_certificate.py",
+    "command": "python verify_certificate.py certificate.json",
+    "exit_codes": {
+      "0": "all claimed results verified",
+      "1": "a check failed",
+      "2": "malformed or unsupported",
+      "3": "nothing failed; some results only solver-reported"
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "JSON with sorted keys, no insignificant whitespace, UTF-8, the 'integrity' field excluded",
+    "digest": "5e6c2cbeb2b742183e13a5c3aecbd5e2f58d37cb6a7b4de8199c3dd39b53998b",
+    "note": "A hash is an integrity mechanism, not a digital signature: it shows whether the content changed, not who produced it."
+  }
+}

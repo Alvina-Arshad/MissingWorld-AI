@@ -1,0 +1,436 @@
+{
+  "schema": "missingworld.certificate/1",
+  "kind": "multiclaim",
+  "created_at": "2026-12-20T21:16:18+00:00",
+  "investigation_id": "e3624e9befd6e967",
+  "engine": {
+    "name": "multiclaim/1.0",
+    "app": "MissingWorld AI"
+  },
+  "source_hashes": [],
+  "solver": {
+    "name": "z3",
+    "version": "4.13.4",
+    "timeout_ms": 3000
+  },
+  "assumptions": [
+    "Group relations (exclusive, exhaustive, subset, union) are exactly those stated in the problem.",
+    "Rounded percentages follow the rounding model stated for each claim."
+  ],
+  "summary": "The claims conflict: eng_n, eng_rate, ops_rate, overall.",
+  "problem": {
+    "title": "Employee satisfaction report (signature example)",
+    "synthetic": true,
+    "groups": [
+      {
+        "id": "all",
+        "label": "All employees"
+      },
+      {
+        "id": "eng",
+        "label": "Engineering"
+      },
+      {
+        "id": "ops",
+        "label": "Operations"
+      }
+    ],
+    "relations": [
+      {
+        "kind": "partition",
+        "whole": "all",
+        "parts": [
+          "eng",
+          "ops"
+        ],
+        "exclusive": true,
+        "exhaustive": true,
+        "intersection": null,
+        "source": null
+      }
+    ],
+    "claims": [
+      {
+        "id": "total",
+        "label": "1,000 employees",
+        "kind": "size",
+        "group": "all",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "1000",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": true,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      },
+      {
+        "id": "eng_n",
+        "label": "600 in Engineering",
+        "kind": "size",
+        "group": "eng",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "600",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": true,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      },
+      {
+        "id": "ops_n",
+        "label": "400 in Operations",
+        "kind": "size",
+        "group": "ops",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "400",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": true,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      },
+      {
+        "id": "eng_rate",
+        "label": "Engineering 90% satisfied",
+        "kind": "rate",
+        "group": "eng",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "90%",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": false,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      },
+      {
+        "id": "ops_rate",
+        "label": "Operations 50% satisfied",
+        "kind": "rate",
+        "group": "ops",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "50%",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": false,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      },
+      {
+        "id": "overall",
+        "label": "85% satisfied overall",
+        "kind": "rate",
+        "group": "all",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "85%",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": false,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      }
+    ],
+    "decisions": [
+      {
+        "id": "target",
+        "label": "Overall satisfaction target of 80%",
+        "group": "all",
+        "measure": "positive",
+        "op": ">=",
+        "threshold": "80%"
+      }
+    ],
+    "timeout_ms": 3000,
+    "max_group_size": null
+  },
+  "result": {
+    "status": "unsat",
+    "conflict": {
+      "claims": [
+        "eng_n",
+        "eng_rate",
+        "ops_rate",
+        "overall"
+      ],
+      "inclusion_minimal": true,
+      "farkas": null,
+      "minimality_witnesses": {
+        "eng_n": {
+          "all": {
+            "n": 80,
+            "p": 68
+          },
+          "eng": {
+            "n": 70,
+            "p": 63
+          },
+          "ops": {
+            "n": 10,
+            "p": 5
+          }
+        },
+        "eng_rate": {
+          "all": {
+            "n": 620,
+            "p": 527
+          },
+          "eng": {
+            "n": 600,
+            "p": 517
+          },
+          "ops": {
+            "n": 20,
+            "p": 10
+          }
+        },
+        "ops_rate": {
+          "all": {
+            "n": 640,
+            "p": 544
+          },
+          "eng": {
+            "n": 600,
+            "p": 540
+          },
+          "ops": {
+            "n": 40,
+            "p": 4
+          }
+        },
+        "overall": {
+          "all": {
+            "n": 602,
+            "p": 541
+          },
+          "eng": {
+            "n": 600,
+            "p": 540
+          },
+          "ops": {
+            "n": 2,
+            "p": 1
+          }
+        }
+      }
+    },
+    "substantive_conflict": {
+      "claims": [
+        "eng_n",
+        "ops_n",
+        "ops_rate",
+        "overall"
+      ],
+      "farkas": {
+        "rel0:ops⊆all:neg": "1/50",
+        "rel0:sum:n": "-3/1000",
+        "eng_n": "3/1000",
+        "ops_n": "-7/1000",
+        "ops_rate:upper": "1/50",
+        "overall:lower": "1/50"
+      }
+    },
+    "minimum_conflict": {
+      "status": "minimum",
+      "size": 4,
+      "claims": [
+        "eng_n",
+        "eng_rate",
+        "ops_rate",
+        "overall"
+      ]
+    },
+    "repair": {
+      "status": "optimal",
+      "objective": "60",
+      "repairs": [
+        {
+          "world": {
+            "all": {
+              "n": 1000,
+              "p": 740
+            },
+            "eng": {
+              "n": 600,
+              "p": 540
+            },
+            "ops": {
+              "n": 400,
+              "p": 200
+            }
+          },
+          "changes": [
+            {
+              "claim_id": "overall",
+              "removed": false,
+              "adjustment": 110
+            }
+          ]
+        },
+        {
+          "world": {
+            "all": {
+              "n": 1000,
+              "p": 849
+            },
+            "eng": {
+              "n": 600,
+              "p": 541
+            },
+            "ops": {
+              "n": 400,
+              "p": 308
+            }
+          },
+          "changes": [
+            {
+              "claim_id": "eng_rate",
+              "removed": false,
+              "adjustment": 1
+            },
+            {
+              "claim_id": "ops_rate",
+              "removed": false,
+              "adjustment": 108
+            },
+            {
+              "claim_id": "overall",
+              "removed": false,
+              "adjustment": 1
+            }
+          ]
+        },
+        {
+          "world": {
+            "all": {
+              "n": 1000,
+              "p": 800
+            },
+            "eng": {
+              "n": 600,
+              "p": 600
+            },
+            "ops": {
+              "n": 400,
+              "p": 200
+            }
+          },
+          "changes": [
+            {
+              "claim_id": "eng_rate",
+              "removed": false,
+              "adjustment": 60
+            },
+            {
+              "claim_id": "overall",
+              "removed": false,
+              "adjustment": 50
+            }
+          ]
+        },
+        {
+          "world": {
+            "all": {
+              "n": 1000,
+              "p": 849
+            },
+            "eng": {
+              "n": 600,
+              "p": 540
+            },
+            "ops": {
+              "n": 400,
+              "p": 309
+            }
+          },
+          "changes": [
+            {
+              "claim_id": "ops_rate",
+              "removed": false,
+              "adjustment": 109
+            },
+            {
+              "claim_id": "overall",
+              "removed": false,
+              "adjustment": 1
+            }
+          ]
+        },
+        {
+          "world": {
+            "all": {
+              "n": 1000,
+              "p": 850
+            },
+            "eng": {
+              "n": 600,
+              "p": 541
+            },
+            "ops": {
+              "n": 400,
+              "p": 309
+            }
+          },
+          "changes": [
+            {
+              "claim_id": "eng_rate",
+              "removed": false,
+              "adjustment": 1
+            },
+            {
+              "claim_id": "ops_rate",
+              "removed": false,
+              "adjustment": 109
+            }
+          ]
+        }
+      ],
+      "note": "Hypothetical repairs, not verified replacements; the original evidence is unchanged."
+    },
+    "decisions": []
+  },
+  "limitations": [
+    "A hash is an integrity mechanism, not a digital signature: it shows whether the content changed, not who produced it.",
+    "A feasible witness alone does not establish optimality or unsatisfiability.",
+    "The certificate checks the mathematics of the stated model. It does not check that the model's inputs describe the real world.",
+    "Minimum-cardinality conflicts and repair optimality are reported by Z3 and not independently checked."
+  ],
+  "verification": {
+    "script": "verify_certificate.py",
+    "command": "python verify_certificate.py certificate.json",
+    "exit_codes": {
+      "0": "all claimed results verified",
+      "1": "a check failed",
+      "2": "malformed or unsupported",
+      "3": "nothing failed; some results only solver-reported"
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "JSON with sorted keys, no insignificant whitespace, UTF-8, the 'integrity' field excluded",
+    "digest": "cabf787a42ea14fe81f3866617eee45ddf869dfa1c931f37ba2c2ddbef24bec4",
+    "note": "A hash is an integrity mechanism, not a digital signature: it shows whether the content changed, not who produced it."
+  }
+}

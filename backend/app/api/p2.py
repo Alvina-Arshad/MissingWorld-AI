@@ -59,3 +59,146 @@ def decision_solve(problem: dec.DProblem, x_mw_session: Optional[str] = Header(N
     STORE.record_event(sid_of(x_mw_session), "decision_run", {"objective": problem.objective, "recommended": out["recommended"],
                                                               "strategies": out["strategies"], "engine": dec.ENGINE})
     return out
+
+
+# ---------------------------------------------------------------------------
+# Proof certificates
+# ---------------------------------------------------------------------------
+import io  # noqa: E402
+import zipfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from fastapi import Body  # noqa: E402
+from fastapi.responses import PlainTextResponse, Response  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
+
+from ..certificates import issue as cert_issue  # noqa: E402
+from ..certificates import verify_certificate as cert_verify  # noqa: E402
+
+VERIFIER_PATH = Path(cert_verify.__file__)
+MAX_CERT_BYTES = 600_000
+
+
+class MCCertRequest(BaseModel):
+    spec: mc.MCSpec
+    include_sources: bool = False
+
+
+class AdvCertRequest(BaseModel):
+    problem: adv.AdvProblem
+    source_hashes: list[str] = Field(default_factory=list, max_length=8)
+
+
+class DecCertRequest(BaseModel):
+    problem: dec.DProblem
+    source_hashes: list[str] = Field(default_factory=list, max_length=8)
+
+
+def _record_cert(sid, cert):
+    STORE.record_event(sid, "certificate_issued", {"kind": cert["kind"], "digest": cert["integrity"]["digest"],
+                                                   "investigation_id": cert["investigation_id"], "summary": cert["summary"]})
+
+
+@router.post("/certificates/multiclaim")
+def certificate_multiclaim(body: MCCertRequest, x_mw_session: Optional[str] = Header(None)):
+    cert = cert_issue.multiclaim_certificate(body.spec, mc.solve(body.spec), include_sources=body.include_sources)
+    _record_cert(sid_of(x_mw_session), cert)
+    return cert
+
+
+@router.post("/certificates/adversarial")
+def certificate_adversarial(body: AdvCertRequest, x_mw_session: Optional[str] = Header(None)):
+    cert = cert_issue.adversarial_certificate(body.problem, adv.solve(body.problem), source_hashes=body.source_hashes)
+    _record_cert(sid_of(x_mw_session), cert)
+    return cert
+
+
+@router.post("/certificates/decision")
+def certificate_decision(body: DecCertRequest, x_mw_session: Optional[str] = Header(None)):
+    res = dec.solve(body.problem, include_frontier=False, include_sensitivity=False)
+    cert = cert_issue.decision_certificate(body.problem, res, source_hashes=body.source_hashes)
+    _record_cert(sid_of(x_mw_session), cert)
+    return cert
+
+
+def _size_guard(cert) -> None:
+    if len(json.dumps(cert)) > MAX_CERT_BYTES:
+        raise HTTPException(413, "Certificate too large to verify here (limit 600 kB). Run verify_certificate.py locally.")
+
+
+@router.post("/certificates/verify")
+def certificate_verify(cert: dict = Body(...)):
+    _size_guard(cert)
+    try:
+        return cert_verify.verify(cert)
+    except cert_verify.Malformed as e:
+        return {"status": "malformed", "exit_code": 2, "error": str(e), "checks": []}
+
+
+@router.get("/certificates/verifier.py", response_class=PlainTextResponse)
+def certificate_verifier():
+    return PlainTextResponse(VERIFIER_PATH.read_text(encoding="utf-8"), media_type="text/x-python")
+
+
+PACKAGE_README = """# MissingWorld AI proof certificate
+
+Files
+- certificate.json: the problem, the claimed result and its proof objects
+- verify_certificate.py: standalone verifier (Python 3.9+, standard library only)
+- report.md: the verifier's output when this package was made
+- requirements.txt: nothing is required; z3-solver is optional (--reproduce)
+
+Verify
+
+    python verify_certificate.py certificate.json
+    python verify_certificate.py certificate.json --json
+
+Exit codes: 0 every claimed result verified; 1 a check failed (altered or wrong);
+2 not a readable certificate; 3 nothing failed, but some results are only reported by the
+engine's solver (for example the optimality of a search) and were not independently checked.
+
+The SHA-256 digest shows whether the content changed. It is an integrity mechanism, not a
+digital signature: anyone can recompute it, so the verifier also re-checks the mathematics.
+A feasible witness alone does not establish optimality or unsatisfiability.
+The certificate checks the mathematics of the stated model, not whether the model's inputs
+describe the real world.
+"""
+
+
+def _report_md(out: dict) -> str:
+    lines = [f"# Verification report ({out['kind']})", "", f"Verifier {out['verifier']}, status **{out['status']}** (exit code {out['exit_code']}).",
+             f"Digest: `{out['digest']}`", "", "| Check | Level | Detail |", "|---|---|---|"]
+    for c in out["checks"]:
+        lines.append(f"| {c['check']} | {c['level']} | {c['detail'].replace('|', '/')} |")
+    return "\n".join(lines) + "\n"
+
+
+@router.post("/certificates/package")
+def certificate_package(cert: dict = Body(...)):
+    _size_guard(cert)
+    try:
+        out = cert_verify.verify(cert)
+    except cert_verify.Malformed as e:
+        raise HTTPException(422, str(e)) from None
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("certificate.json", json.dumps(cert, indent=2, ensure_ascii=False))
+        z.writestr("verify_certificate.py", VERIFIER_PATH.read_text(encoding="utf-8"))
+        z.writestr("README.md", PACKAGE_README)
+        z.writestr("requirements.txt", "# No dependencies: standard library only.\n# Optional, for --reproduce:\n# z3-solver\n")
+        z.writestr("report.md", _report_md(out))
+    name = f"missingworld-certificate-{cert.get('kind', 'x')}-{str(cert.get('integrity', {}).get('digest', ''))[:8]}.zip"
+    return Response(buf.getvalue(), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@router.get("/certificates/examples")
+def certificate_examples():
+    """A genuine certificate and two deliberately altered copies (synthetic employee example)."""
+    spec = mc.preset("employee-contradiction")
+    good = cert_issue.multiclaim_certificate(spec, mc.solve(spec))
+    edited = json.loads(json.dumps(good))
+    edited["result"]["repair"]["objective"] = "60"
+    forged = cert_issue.reseal(edited)
+    return {"genuine": good,
+            "altered_without_resealing": {"note": "Repair cost changed from 110 to 60; digest left as it was.", "certificate": edited},
+            "altered_and_resealed": {"note": "Same change, digest recomputed: the arithmetic check catches it.", "certificate": forged}}

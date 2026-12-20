@@ -1,0 +1,108 @@
+{
+  "benchmark": "certificates_issue_verify_tamper",
+  "seed": 20261224,
+  "verifier": "1.0.0",
+  "certificates": 700,
+  "by_kind": {
+    "multiclaim": {
+      "issued": 200,
+      "verified": 62,
+      "unverified_parts": 138,
+      "failed": 0
+    },
+    "adversarial": {
+      "issued": 300,
+      "verified": 267,
+      "unverified_parts": 33,
+      "failed": 0
+    },
+    "decision": {
+      "issued": 200,
+      "verified": 200,
+      "unverified_parts": 0,
+      "failed": 0
+    }
+  },
+  "check_levels": {
+    "verified_arithmetic": 2833,
+    "independently_checked_proof": 184,
+    "verified_feasibility": 920,
+    "not_independently_checked": 247,
+    "exhaustively_checked": 291
+  },
+  "genuine_failed": 0,
+  "tamper_digest_only": {
+    "detected": 700,
+    "attempted": 700
+  },
+  "tamper_semantic_resealed": {
+    "adversarial:fail_world_value": {
+      "detected": 211,
+      "attempted": 211
+    },
+    "adversarial:flip_count": {
+      "detected": 41,
+      "attempted": 41
+    },
+    "adversarial:pass_world_value": {
+      "detected": 153,
+      "attempted": 153
+    },
+    "adversarial:verdict": {
+      "detected": 98,
+      "attempted": 98
+    },
+    "decision:identification": {
+      "detected": 200,
+      "attempted": 200
+    },
+    "decision:loss_total": {
+      "detected": 200,
+      "attempted": 200
+    },
+    "decision:recommendation": {
+      "detected": 200,
+      "attempted": 200
+    },
+    "multiclaim:decision_world": {
+      "detected": 28,
+      "attempted": 28
+    },
+    "multiclaim:farkas_multiplier": {
+      "detected": 85,
+      "attempted": 85
+    },
+    "multiclaim:repair_objective": {
+      "detected": 100,
+      "attempted": 100
+    },
+    "multiclaim:witness_value": {
+      "detected": 59,
+      "attempted": 62
+    }
+  },
+  "tamper_semantic_detected_total": 1375,
+  "tamper_semantic_attempted_total": 1378,
+  "semantic_edits_not_detected": 3,
+  "undetected_examples": [
+    {
+      "edit": "multiclaim:witness_value",
+      "status": "verified",
+      "not_checked": []
+    },
+    {
+      "edit": "multiclaim:witness_value",
+      "status": "verified",
+      "not_checked": []
+    },
+    {
+      "edit": "multiclaim:witness_value",
+      "status": "verified",
+      "not_checked": []
+    }
+  ],
+  "issue_seconds": 11.35,
+  "verify_seconds": 86.64,
+  "failures": [],
+  "notes": "Undetected semantic edits are edits whose altered value is not checked independently (for example a flip count on an objective whose optimality only the solver establishes) or that leave the claim true. They are reported, not hidden."
+}
