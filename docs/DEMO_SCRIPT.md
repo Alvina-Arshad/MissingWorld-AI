@@ -32,7 +32,7 @@ Optional 20-second insert for the GenHacks agentic track: on the Claim Investiga
 
 ## Thumbnail
 
-Use the Reality Split at the moment both worlds are shown: 99.6% (green) beside 19.6% (red), titled "Two worlds. One dataset.", with the MissingWorld mark in the corner. Source: `docs/screenshots/07-reality-split.png`, cropped to 16:9 around the two world cards.
+Use the Reality Split at the moment both worlds are shown: 99.6% (green) beside 19.6% (red), titled "Two worlds. One dataset.", with the MissingWorld mark in the corner. Source: `docs/screenshots/p0/07-reality-split.png`, cropped to 16:9 around the two world cards.
 
 ## Technical report outline
 

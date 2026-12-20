@@ -64,8 +64,8 @@ MissingWorld applies anywhere a sample statistic becomes a population decision: 
 
 ## Honest status
 
-- **Live AI:** needs a Gemini key on the server. Live extraction quality hasn't been benchmarked yet.
-- **Deployment:** see the repository's `docs/DEPLOYMENT.md`.
+- **Live AI:** needs a Gemini key on the server. On 12 developer-authored documents, live extraction found every gold claim (recall 1.00), but precision was 0.42. Every claim is therefore confirmed by a person. The free Gemini tier allows about 20 requests a day.
+- **Deployment:** no working public deployment yet. See `docs/DEPLOYMENT.md`. Source: https://github.com/Alvina-Arshad/MissingWorld-AI
 - **Development:** built with the help of an AI coding assistant. See the README disclosure.
 
 ## Built with

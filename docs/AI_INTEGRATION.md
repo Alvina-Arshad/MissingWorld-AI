@@ -16,9 +16,11 @@ The AI handles language. Deterministic code handles everything else.
 
 - `backend/app/ai/provider.py` defines the `AIProvider` interface. `GeminiProvider` calls the Gemini REST API (`generativelanguage.googleapis.com/v1beta`).
 - The key comes only from the server environment (`GEMINI_API_KEY` or `GOOGLE_API_KEY`). It's sent in the `x-goog-api-key` header, never in a URL, and never reaches the browser. `/api/config` reports only whether a key is configured.
-- Models are limited to `MW_ALLOWED_MODELS`. The default is `gemini-2.5-flash`.
+- Models are limited to `MW_ALLOWED_MODELS`. The default is `gemini-3.8-flash`, followed by `gemini-3.5-flash-lite` and `gemini-3.5-flash`. API keys created in late 2026 can't use the `gemini-2.5-*` models (they return 404, "no longer available to new users").
+- **Quota fallback.** The free tier allows about 20 generate requests a day on `gemini-3.8-flash`. If a model returns a daily-quota 429, the provider moves on to the next allowed model. Every result records the model that actually answered (`modelVersion`), and the UI shows it. If all models are out of quota, the error is `quota_exceeded`, and the deterministic features keep working. Set `MW_AI_MODEL_FALLBACK=0` to turn this off.
+- Gemini 3 responses carry a `thoughtSignature`. The agent sends model turns back unchanged and echoes each function call `id` in its `functionResponse`. Temperature is left at the provider default unless `MW_AI_TEMPERATURE` is set.
 - The provider has a timeout (`MW_AI_TIMEOUT_SECONDS`) and retries on 429/5xx with backoff (`MW_AI_MAX_RETRIES`). It enforces a global per-minute limit and a per-session call limit. Token usage and latency are passed back to the UI.
-- Errors are mapped to `missing_credentials`, `timeout`, `rate_limited`, `invalid_response` and `provider_error`. The UI shows each one with a retry where that makes sense.
+- Errors are mapped to `missing_credentials`, `timeout`, `rate_limited`, `quota_exceeded`, `model_unavailable`, `invalid_response` and `provider_error`. The UI shows each one with a retry where that makes sense.
 
 ## Claim extraction
 
@@ -59,11 +61,43 @@ The AI handles language. Deterministic code handles everything else.
 - The Aldermoor demo uses a saved reference extraction labelled *"Saved reference extraction (not AI)"* (`provenance = reference_fixture`). It's never shown as live output.
 - Manual claim specification is always available.
 
-## Live testing status
+## Live testing status (2026-12-20)
 
-No Gemini API key was available in the development environment. The provider, schema handling, retries and error paths are tested against a mocked HTTP transport. **The quality of live model extraction hasn't been measured.** To measure it:
+Automated tests (`backend/tests/test_ai.py`) use a **mocked** HTTP transport. Everything below came from **live** Gemini calls, made with the server-side key from `.env`. The key was never printed or committed.
+
+**Connection probe** (`GET /api/ai/check`): the model list is fetched and a real one-token generation succeeds. `gemini-3.8-flash` answered in about 2.4 s.
+
+**Live extraction through the API (`gemini-3.8-flash`):**
+
+| Document | Result |
+|---|---|
+| Aldermoor report (synthetic) | 4 claims. The headline claim was a threshold comparison, scope reference population, 0.98 against ≥ 0.80, with the respondents-to-all-students generalisation flagged. |
+| UCI masking brief (unfamiliar document) | Threshold claim 0.941 against ≥ 0.85 extracted correctly. |
+| Prompt-injection document | The model set `document_contains_instructions`, and the heuristics raised 4 flags. Verification status and allowed tools were unchanged. |
+
+Latency was 20–30 s per extraction on `gemini-3.8-flash`. Token counts are shown in the UI.
+
+**Live bounded agent (`gemini-3.5-flash-lite`, after the daily quota for 3.8-flash ran out):**
+
+- The agent called `reproduce_claim`, `check_denominator`, `compare_populations`, `compute_bounds`, `compute_tipping_point` and then `finish`.
+- Every number in its summary appeared in a tool result, so nothing was flagged as ungrounded.
+- About 8,300 tokens.
+
+**AI numbers are verified independently.** Neither the extraction nor the agent produces a verdict. The verdict, bounds and tipping point (19.6–99.6%, 604 of 800, and 36.7–97.7% with 314 of 396 for UCI) came from the deterministic engines, and they matched the benchmark ground truth.
+
+**Live browser workflow.** Both demos ran end to end with live extraction:
+
+- The steps were upload/demo → extraction → review and confirm → verification → population → Reality Split → tipping point → robustness → counterexample → Markdown report.
+- The report recorded `user_confirmed` and the Gemini model.
+- On Aldermoor, `gemini-3.5-flash-lite` once extracted only the respondent-scope claim, without the 80% threshold. The reviewer corrected it in the review step, which is how the human gate is meant to work.
+- There were no console errors.
+
+**Extraction benchmark:** see [BENCHMARK_REPORT.md §6](BENCHMARK_REPORT.md).
+
+To reproduce:
 
 ```bash
-export GEMINI_API_KEY=...        # do not commit
-backend/.venv/bin/python benchmarks/run_benchmarks.py --ai
+# GEMINI_API_KEY in MissingWorld-AI/.env (git-ignored)
+backend/.venv/bin/python benchmarks/run_benchmarks.py --ai                  # everything
+backend/.venv/bin/python benchmarks/run_benchmarks.py --only-extraction     # extraction only
 ```

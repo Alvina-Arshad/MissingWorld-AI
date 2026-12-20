@@ -19,7 +19,9 @@
 
 ## AI
 
-- **Live model quality is unmeasured.** No Gemini key was available during development. Extraction precision and recall come from a harness that hasn't been run.
+- **Live model quality was measured only on a small developer-authored set** (12 documents, 13 gold claims). With `gemini-3.5-flash-lite`, recall was 1.0 but precision was 0.42, because the model also extracts supporting counts. Population scope was right in 69% of matched claims, and 1 of 4 unsupported generalisations went unflagged. This is why human review is required.
+- **Results vary between models and runs.** In one live run, flash-lite missed the Aldermoor 80% threshold, and the reviewer had to add it.
+- **Free-tier quota.** About 20 requests a day on `gemini-3.8-flash`, with a fallback to the lite and 3.5 models. Latency on 3.8-flash was 20–50 s per extraction.
 - **Gemini is the only implemented provider.** The interface allows others, and adding one is P1.
 - **Injection defences reduce risk but can't remove it.** They are prompt isolation, schema-only output, quote grounding, heuristics, and a model that can't act. A model can still extract a claim wrongly. That's why every claim needs human confirmation.
 - **The agent loop is bounded** to 8 steps. The deterministic planner covers the same tools without AI.
@@ -42,5 +44,5 @@
 
 - **No accounts, persistence or sharing.** This is deliberate: there's no fake authentication.
 - **Not formally audited.** Accessibility is tested with axe-core and keyboard checks but isn't formally audited. Screen readers haven't been tested.
-- **Not deployed yet.** See DEPLOYMENT.md.
+- **No working public deployment.** The Deployxa project currently serves only the static frontend, because the Dockerfile builder isn't used. See DEPLOYMENT.md.
 - **Not a certification.** The Integrity Report is a reproducibility artifact, not a statistical, legal or scientific certification.

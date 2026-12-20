@@ -6,9 +6,10 @@ Other AI tools explain the data you have. MissingWorld looks at the evidence you
 
 > What if everything your data tells you is correct, but your conclusion is still unsupported?
 
-![Reality Split: two feasible worlds from one dataset](docs/screenshots/07-reality-split.png)
+![Reality Split: two feasible worlds from one dataset](docs/screenshots/p0/07-reality-split.png)
 
-- **Live demo:** not deployed yet. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Live demo:** not available yet. A Deployxa project exists, but its builds serve only the static frontend without the API, so it isn't a working deployment. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Source:** https://github.com/Alvina-Arshad/MissingWorld-AI
 - **Built for:** SLAY HACKS 2026 and GenHacks 2026 (AI / Agentic Systems track).
 
 ---
@@ -42,11 +43,11 @@ The AI never does the final arithmetic. Uploaded documents are treated as untrus
 
 | | |
 |---|---|
-| ![Overview](docs/screenshots/01-overview.png) Overview: verdict, bounds, progress | ![Claim Investigator](docs/screenshots/03-ai-claim-investigator.png) AI Claim Investigator with source grounding |
-| ![Minimum counterexample](docs/screenshots/08-minimum-counterexample.png) Boundary worlds: 604 satisfies, 603 fails | ![Tipping Point Lab](docs/screenshots/09-tipping-point-lab.png) Tipping Point Lab |
-| ![Evidence Graph](docs/screenshots/04-evidence-graph.png) Evidence Graph | ![Integrity Report](docs/screenshots/11-integrity-report.png) Integrity Report |
+| ![Overview](docs/screenshots/p0/01-overview.png) Overview: verdict, bounds, progress | ![Claim Investigator](docs/screenshots/p0/03-ai-claim-investigator-live-extraction.png) AI Claim Investigator, live Gemini extraction with source grounding |
+| ![Minimum counterexample](docs/screenshots/p0/08-minimum-counterexample.png) Boundary worlds: 604 satisfies, 603 fails | ![Tipping Point Lab](docs/screenshots/p0/09-tipping-point-lab.png) Tipping Point Lab |
+| ![Evidence Graph](docs/screenshots/p0/04-evidence-graph.png) Evidence Graph | ![Integrity Report](docs/screenshots/p0/11-integrity-report.png) Integrity Report |
 
-All 12 screens are in [docs/screenshots/](docs/screenshots/).
+Final P0 screenshots (all 12 modules, live AI runs, UCI masking and mobile) are in [docs/screenshots/p0/](docs/screenshots/p0/).
 
 ## What's new here, and what isn't
 
@@ -114,13 +115,14 @@ Docker: `docker compose up --build`, then open http://localhost:8000.
 | Variable | Default | Purpose |
 |---|---|---|
 | `GEMINI_API_KEY` | *(empty)* | Enables live AI extraction, agent and explanations. Read on the server only. |
-| `MW_GEMINI_MODEL` | `gemini-2.5-flash` | Default model |
-| `MW_ALLOWED_MODELS` | `gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.5-pro` | Models the UI may select |
-| `MW_AI_TIMEOUT_SECONDS` | `45` | Provider timeout |
+| `MW_GEMINI_MODEL` | `gemini-3.8-flash` | Default model |
+| `MW_ALLOWED_MODELS` | `gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.5-flash` | Models the UI may select. They're also the fallback order when a model's daily quota runs out. |
+| `MW_AI_MODEL_FALLBACK` | `1` | `0` turns off the fallback to the next allowed model |
+| `MW_AI_TIMEOUT_SECONDS` | `90` | Provider timeout |
 | `MW_AI_MAX_RETRIES` | `2` | Retries on 429/5xx |
 | `MW_AI_GLOBAL_PER_MINUTE` | `30` | Server-wide AI request cap |
 | `MW_AI_SESSION_LIMIT` | `25` | AI calls per browser session |
-| `MW_AI_TEMPERATURE` | `0.1` | Sampling temperature |
+| `MW_AI_TEMPERATURE` | *(unset = provider default)* | Sampling temperature. Gemini 3 models are tuned for the default. |
 | `MW_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed cross-origin callers |
 | `PORT` | `8000` | Container port |
 | `VITE_API_BASE` | *(empty = same origin)* | Frontend API base when hosted separately |
@@ -144,22 +146,22 @@ Run `backend/.venv/bin/python benchmarks/run_benchmarks.py`. Results from the la
 |---|---|---|
 | Binary decisions, 1,000 random cases (N ≤ 60, all four operators, 336 exact-equality boundaries, 276 restricted ranges) | Exhaustive enumeration | **1000 / 1000** |
 | Large populations, 250 cases (N up to 5,000,000) | Exact integer boundary certificates | **250 / 250** |
-| Subgroup solver, 500 problems (1–3 groups, rate boxes, empty boxes) | Enumeration of every allocation | **500 / 500**. Median 0.44 ms, p95 0.97 ms |
+| Subgroup solver, 500 problems (1–3 groups, rate boxes, empty boxes) | Enumeration of every allocation | **500 / 500**. Median 0.39 ms, p95 0.68 ms |
 | UCI masking, 4 mechanisms × 500 replications | Hidden complete outcomes | Identification bounds contained the true rate in **100%** of replications. Under outcome-dependent masking (pass 0.45 / fail 0.15), the naive "observed rate = population rate" decision was wrong in 100% and the Wilson CI covered the truth in 0%. |
 | End-to-end, 3 built-in investigations through the HTTP API | Stored ground truth | **3 / 3** |
-| AI extraction, 12 developer-authored documents / 13 gold claims | Hand labels | **Not run**: no API key was available while this was built |
+| AI extraction, **live** `gemini-3.5-flash-lite`, 12 developer-authored documents / 13 gold claims | Hand labels | Recall **1.00**, precision **0.42**, F1 **0.59**. Valid structured output 12/12, quotes found verbatim in the source 103/103. Scope correct 0.69, generalisation flagged on 3 of 4. |
 
 Read [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) before quoting these numbers. The evaluation sets are developer-authored, and the masking threshold sits close to the true rate by design.
 
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest -q          # 89 tests: unit, property-based (Hypothesis), API, AI-boundary
+cd backend && .venv/bin/python -m pytest -q          # 92 tests: unit, property-based (Hypothesis), API, AI-boundary
 cd frontend && npm test                               # Vitest
 cd frontend && npx playwright test                    # 11 browser tests incl. axe-core on all 12 pages
 ```
 
-Latest results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md). The AI tests use a mocked provider. They check schema validation, grounding, injection isolation and error handling. They don't measure live model quality.
+Latest results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md). The automated AI tests use a **mocked** provider. They check schema validation, grounding, injection isolation, quota fallback and error handling. Live Gemini runs are reported separately in [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md) and [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md).
 
 ## Privacy and responsible AI
 
@@ -176,7 +178,7 @@ See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). The main ones:
 
 - Supported claim types: binary proportions, counts, threshold comparisons and two-group proportion comparisons, plus means *only* when finite outcome limits are given.
 - Absent populations can't be found without a reference list or a known total.
-- Live AI quality hasn't been measured, because no API key was available during development.
+- Live AI quality was measured on only 12 developer-authored documents. Precision is low (0.42), because the model also extracts supporting counts. The free Gemini tier allows about 20 requests a day on `gemini-3.8-flash`.
 
 ## AI-assisted development disclosure
 

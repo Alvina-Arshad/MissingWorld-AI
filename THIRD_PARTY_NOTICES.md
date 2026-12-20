@@ -23,7 +23,7 @@ Third-party libraries are used under their own licences and installed from packa
 | Playwright | Apache-2.0 |
 | axe-core / @axe-core/playwright | MPL-2.0 |
 | FastAPI, Starlette, Pydantic, Uvicorn, HTTPX | MIT / BSD-3-Clause |
-| pandas, NumPy, SciPy | BSD-3-Clause |
+| pandas, NumPy | BSD-3-Clause |
 | DuckDB | MIT |
 | Z3 (z3-solver) | MIT |
 | openpyxl | MIT |
