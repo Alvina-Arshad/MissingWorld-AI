@@ -85,7 +85,7 @@ class GeminiProvider(AIProvider):
             "MW_ALLOWED_MODELS", "gemini-3.8-flash,gemini-3.5-flash,gemini-3.5-flash-lite").split(",") if m.strip()]
         if self._model not in self.allowed_models:
             self.allowed_models.insert(0, self._model)
-        self.timeout = float(os.environ.get("MW_AI_TIMEOUT_SECONDS", "45"))
+        self.timeout = float(os.environ.get("MW_AI_TIMEOUT_SECONDS", "90"))
         self.max_retries = int(os.environ.get("MW_AI_MAX_RETRIES", "2"))
         self.limiter = _RateLimiter(int(os.environ.get("MW_AI_GLOBAL_PER_MINUTE", "30")))
         t = os.environ.get("MW_AI_TEMPERATURE", "").strip()

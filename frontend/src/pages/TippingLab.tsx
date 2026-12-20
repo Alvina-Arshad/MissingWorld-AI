@@ -1,5 +1,5 @@
 import { Download, RotateCcw } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ThresholdControl } from "../components/ThresholdControl";
 import { Badge, Card, NeedsAnalysis, PageHeader } from "../components/ui";
@@ -7,7 +7,18 @@ import { download } from "../lib/api";
 import { int, opText, pct } from "../lib/format";
 import { useInv } from "../state/Investigation";
 
+function useNarrow(max = 520) {
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.innerWidth < max);
+  useEffect(() => {
+    const on = () => setNarrow(window.innerWidth < max);
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, [max]);
+  return narrow;
+}
+
 export default function TippingLab() {
+  const narrow = useNarrow();
   const inv = useInv();
   const { analysis: a, claim, assumptions } = inv;
   const obsRate = a?.verification.observed_value;
@@ -59,8 +70,8 @@ export default function TippingLab() {
                 <CartesianGrid stroke="#E8EEF4" />
                 {t != null && tipX != null && tipX > 0 && tipX < 100 && (
                   <>
-                    <ReferenceArea x1={up ? tipX : 0} x2={up ? 100 : tipX} fill="#26705F" fillOpacity={0.07} ifOverflow="hidden" label={{ value: "threshold met", position: "insideTop", fontSize: 11, fill: "#26705F" }} />
-                    <ReferenceArea x1={up ? 0 : tipX} x2={up ? tipX : 100} fill="#A33D3D" fillOpacity={0.05} ifOverflow="hidden" label={{ value: "threshold not met", position: "insideTop", fontSize: 11, fill: "#A33D3D" }} />
+                    <ReferenceArea x1={up ? tipX : 0} x2={up ? 100 : tipX} fill="#26705F" fillOpacity={0.07} ifOverflow="hidden" label={{ value: narrow ? "met" : "threshold met", position: "insideBottom", fontSize: 11, fill: "#26705F" }} />
+                    <ReferenceArea x1={up ? 0 : tipX} x2={up ? tipX : 100} fill="#A33D3D" fillOpacity={0.05} ifOverflow="hidden" label={{ value: narrow ? "not met" : "threshold not met", position: "insideBottom", fontSize: 11, fill: "#A33D3D" }} />
                   </>
                 )}
                 <XAxis dataKey="x" type="number" domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11, fill: "#64748B" }}
