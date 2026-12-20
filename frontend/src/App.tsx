@@ -19,6 +19,7 @@ const Optimizer = lazy(() => import("./pages/Optimizer"));
 const Repair = lazy(() => import("./pages/Repair"));
 const Replay = lazy(() => import("./pages/Replay"));
 const Arena = lazy(() => import("./pages/Arena"));
+const Reliability = lazy(() => import("./pages/Reliability"));
 const MultiClaim = lazy(() => import("./pages/MultiClaim"));
 const Adversarial = lazy(() => import("./pages/Adversarial"));
 const Decision = lazy(() => import("./pages/Decision"));
@@ -57,6 +58,7 @@ export default function App() {
                 <Route path="repair" element={<Repair />} />
                 <Route path="replay" element={<Replay />} />
                 <Route path="arena" element={<Arena />} />
+                <Route path="reliability" element={<Reliability />} />
                 <Route path="reports" element={<Reports />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="methodology" element={<Methodology />} />

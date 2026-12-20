@@ -8,6 +8,7 @@ load_env_file()
 import csv
 import io
 import json
+import re
 import logging
 import os
 import uuid
@@ -22,6 +23,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .ai import arena as arena_mod
+from .ai import reliability as rel_mod
+from .engines import lineage as lineage_mod
 from .ai.agent import AgentContext, run_agent, run_planner
 from .ai.explain import explain
 from .ai.extract import disclosure, extract_claims
@@ -602,7 +605,8 @@ def adversarial_plan(body: AdversarialRequest, x_mw_session: Optional[str] = Hea
     out["problem"] = p.model_dump(mode="json")
     out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
     _record(sid, "adversarial_run", {"objective": body.objective, "reference": body.reference, "verdict": out["verdict"],
-                                     "counterexample": out.get("counterexample"), "datasets": info["datasets"], "engine": out["engine"]})
+                                     "counterexample": out.get("counterexample"), "datasets": info["datasets"], "engine": out["engine"],
+                                     "input_hash": info.get("input_hash"), "problem_id": lineage_mod.problem_id(out["problem"])})
     return out
 
 
@@ -660,7 +664,8 @@ def decision_plan(body: DecisionRequest, x_mw_session: Optional[str] = Header(No
     out["problem"] = p.model_dump(mode="json")
     out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
     _record(sid, "decision_run", {"objective": body.objective, "recommended": out["recommended"], "strategies": out["strategies"],
-                                  "datasets": _refs(o, r), "engine": out["engine"]})
+                                  "datasets": _refs(o, r), "engine": out["engine"], "input_hash": info.get("input_hash"),
+                                  "problem_id": lineage_mod.problem_id(out["problem"])})
     return out
 
 
@@ -713,7 +718,8 @@ def sensitivity_plan(body: SensitivityRequest, x_mw_session: Optional[str] = Hea
     out["problem"] = p.model_dump(mode="json")
     out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
     _record(sid, "sensitivity_run", {"models": {m["id"]: m["verdict"] for m in out["models"]}, "tipping": out["tipping"],
-                                     "datasets": _refs(o, r), "engine": out["engine"]})
+                                     "datasets": _refs(o, r), "engine": out["engine"], "input_hash": info.get("input_hash"),
+                                     "problem_id": lineage_mod.problem_id(out["problem"])})
     return out
 
 
@@ -790,6 +796,131 @@ def arena_run(body: ArenaRunRequest, x_mw_session: Optional[str] = Header(None))
             "scenario_id": s.id, "truth": arena_mod.reference_answer(s), "runs": runs}
 
 
+# ---- AI reliability laboratory ---------------------------------------------------
+FROZEN_RELIABILITY = Path(os.environ.get("MW_RELIABILITY_FROZEN", Path(__file__).resolve().parents[2] / "benchmarks" / "data" / "reliability_frozen.json"))
+
+
+def _rel_public(s, with_variants: bool = True) -> dict:
+    d = rel_mod.public(s)
+    d["engine"] = rel_mod.deterministic_answer(s)
+    if with_variants:
+        d["variants"] = [{"name": v.name, "relation": v.relation, "id": v.scenario.id, "document": v.scenario.document,
+                          "truth": rel_mod.truth(v.scenario)["verdict"], "engine": rel_mod.deterministic_answer(v.scenario)["verdict"]}
+                         for v in rel_mod.variants(s)]
+    return d
+
+
+def _rel_runs() -> list[dict]:
+    out = []
+    for f in sorted(RESULTS_DIR.glob("reliability_live_*.json")):
+        if f.name.endswith("_raw.json"):
+            continue
+        try:
+            d = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        out.append({"name": f.stem, "split": d.get("split"), "run_started_utc": d.get("run_started_utc"),
+                    "models_that_answered": d.get("models_that_answered"), "scenarios_run": d.get("scenarios_run"),
+                    "model_calls": d.get("model_calls"), "stopped": d.get("stopped"), "provider_failures": d.get("provider_failures")})
+    return out
+
+
+@app.get("/api/reliability/overview")
+def reliability_overview():
+    eng = RESULTS_DIR / "reliability_engine.json"
+    frozen = json.loads(FROZEN_RELIABILITY.read_text()) if FROZEN_RELIABILITY.exists() else None
+    return {"version": rel_mod.RELIABILITY_VERSION, "templates": list(rel_mod.TEMPLATES), "frozen_seed": rel_mod.FROZEN_SEED,
+            "splits": {"development": "seeds 1000-1999: free to inspect and tune prompts against",
+                       "frozen": f"seed {rel_mod.FROZEN_SEED}, {len(frozen['scenarios']) if frozen else 0} scenarios stored on disk and never regenerated",
+                       "generated": "any other seed: new examples from the same templates",
+                       "external": "cases written by an outside author and imported; none are bundled with this project"},
+            "engine_benchmark": json.loads(eng.read_text()) if eng.exists() else None,
+            "saved_runs": _rel_runs(),
+            "notice": "All bundled scenarios are generated from templates written by the project developer. They are not independent external evaluation."}
+
+
+@app.get("/api/reliability/frozen")
+def reliability_frozen():
+    if not FROZEN_RELIABILITY.exists():
+        raise HTTPException(404, "The frozen split is not available on this server.")
+    d = json.loads(FROZEN_RELIABILITY.read_text())
+    return {"seed": d["seed"], "created_utc": d["created_utc"], "note": d["note"],
+            "scenarios": [{k: x[k] for k in ("id", "template", "category", "title", "document", "criterion", "accepted", "injection", "truth")}
+                          for x in d["scenarios"]]}
+
+
+class ReliabilityGenerateRequest(BaseModel):
+    seed: int = Field(5000, ge=0, le=10**9)
+    templates: Optional[list[str]] = None
+    per_template: int = Field(1, ge=1, le=3)
+
+
+@app.post("/api/reliability/generate")
+def reliability_generate(body: ReliabilityGenerateRequest):
+    bad = [t for t in body.templates or [] if t not in rel_mod.TEMPLATES]
+    if bad:
+        raise HTTPException(422, f"Unknown template(s): {', '.join(bad)}")
+    scen = rel_mod.generate(body.seed, body.per_template, body.templates)
+    return {"seed": body.seed, "split": rel_mod.split_of(body.seed), "scenarios": [_rel_public(s) for s in scen],
+            "note": "Ground truth is the brute-force reference over every possible number of positive unknown outcomes."}
+
+
+@app.get("/api/reliability/results/{name}")
+def reliability_results(name: str):
+    if not re.fullmatch(r"reliability_live_\d{8}T\d{6}Z", name):
+        raise HTTPException(404, "Unknown saved run.")
+    f = RESULTS_DIR / f"{name}.json"
+    if not f.exists():
+        raise HTTPException(404, "Unknown saved run.")
+    data = json.loads(f.read_text())
+    raw_f = RESULTS_DIR / f"{name}_raw.json"
+    if raw_f.exists():
+        raw = {(x["scenario_id"], x["condition"]): x.get("raw_response") for x in json.loads(raw_f.read_text())}
+        for r in data.get("results", []):
+            r["raw_response"] = raw.get((r["scenario_id"], r["condition"]))
+    data["mode"] = "saved"
+    data["label"] = (f"Saved results from a live run on {str(data.get('run_started_utc', '?'))[:10]} "
+                     f"({', '.join(data.get('models_that_answered') or []) or '?'}). Shown from storage: this is not a new inference.")
+    return data
+
+
+class ReliabilityRunRequest(BaseModel):
+    template: str
+    seed: int = Field(5000, ge=0, le=10**9)
+    index: int = Field(0, ge=0, le=2)
+    variant: Optional[str] = None
+    consent: bool = False
+
+
+@app.post("/api/reliability/run")
+def reliability_run(body: ReliabilityRunRequest, x_mw_session: Optional[str] = Header(None)):
+    """Run one generated scenario (or one of its variants) live in both conditions. Counts as two AI requests."""
+    sid = sid_of(x_mw_session)
+    if body.template not in rel_mod.TEMPLATES:
+        raise HTTPException(404, "Unknown template.")
+    s = rel_mod.make(body.template, body.seed, body.index)
+    if body.variant:
+        v = next((v for v in rel_mod.variants(s) if v.name == body.variant), None)
+        if v is None:
+            raise HTTPException(404, "Unknown variant for this scenario.")
+        s = v.scenario
+    _ai_guard(sid, body.consent)
+    if not STORE.count_ai_call(sid, AI_SESSION_LIMIT):
+        raise ProviderError("quota_exceeded", f"This session reached its limit of {AI_SESSION_LIMIT} AI requests.", 429)
+    runs = arena_mod.run_scenario(get_provider(), s)
+    for r in runs:
+        r["score"] = rel_mod.score(s, r)
+    errs = [r for r in runs if r.get("provider_error")]
+    if len(errs) == len(runs):
+        kind, msg = errs[0]["error"].split(": ", 1) if ": " in errs[0]["error"] else ("provider_error", errs[0]["error"])
+        raise ProviderError(kind, msg, 429 if kind in ("quota_exceeded", "rate_limited") else 502)
+    _record(sid, "reliability_run", {"scenario_id": s.id, "models": sorted({r["model"] for r in runs if r.get("model")}),
+                                     "verdicts": {r["condition"]: (r.get("answer") or {}).get("verdict") for r in runs},
+                                     "truth": rel_mod.truth(s)["verdict"]})
+    return {"mode": "live", "label": "Live run: both conditions were just answered by the model named in each result.",
+            "scenario": _rel_public(s, with_variants=False), "runs": runs}
+
+
 # ---- evidence repair studio ------------------------------------------------------
 @app.post("/api/repair")
 def repair(req: AnalysisRequest, x_mw_session: Optional[str] = Header(None)):
@@ -826,6 +957,24 @@ def repair_ai_wording(body: RewordRequest, x_mw_session: Optional[str] = Header(
 
 
 # ---- investigation replay -------------------------------------------------------
+@app.get("/api/lineage")
+def lineage_graph(x_mw_session: Optional[str] = Header(None)):
+    """Evidence dependency graph of this session's recorded investigation, with staleness."""
+    g = lineage_mod.build(STORE.events(sid_of(x_mw_session)))
+    g["note"] = ("Built only from steps recorded by the server in this browser session. A stale result was computed from an earlier "
+                 "version of the investigation and is not current.")
+    return g
+
+
+@app.get("/api/lineage/{node_id:path}/trace")
+def lineage_trace(node_id: str, x_mw_session: Optional[str] = Header(None)):
+    g = lineage_mod.build(STORE.events(sid_of(x_mw_session)))
+    try:
+        return {"node": node_id, "lineage": lineage_mod.lineage(g, node_id), "impact": lineage_mod.impact(g, node_id)}
+    except KeyError:
+        raise HTTPException(404, "Unknown node in this session's graph.") from None
+
+
 @app.get("/api/replay/timeline")
 def replay_timeline(x_mw_session: Optional[str] = Header(None)):
     sid = sid_of(x_mw_session)

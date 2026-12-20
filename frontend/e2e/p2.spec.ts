@@ -79,3 +79,29 @@ test("sensitivity laboratory: assumptions, tipping points and computed charts", 
   await expect(page.locator("main")).toContainText("Your rate ranges", { timeout: 20_000 });
   await expect(page.getByRole("img", { name: /Your rate ranges: .*%/ })).toBeVisible({ timeout: 20_000 });
 });
+
+test("AI reliability lab: generated challenge, independent truth, engine agrees on variants", async ({ page }) => {
+  await fresh(page);
+  await nav(page, "AI Reliability Lab");
+  const main = page.locator("main");
+  await expect(main.getByText(/not independent external evaluation/)).toBeVisible({ timeout: 20_000 });
+  await main.getByLabel("Category").selectOption("strict_boundary");
+  // every member voted and the vote sits exactly on a strict threshold: settled as not met
+  await expect(main.getByText("True answer").locator("xpath=following-sibling::dd[1]")).toHaveText("Established: not met", { timeout: 20_000 });
+  await main.getByLabel("Metamorphic variant").selectOption("scale_counts_x2");
+  await expect(main.getByText("Engine (no AI)").locator("xpath=following-sibling::dd[1]")).toHaveText("Established: not met");
+  await expect(main.getByText(/Frozen split on disk: 48 of 48/)).toBeVisible();
+});
+
+test("evidence dependency graph: recorded results, lineage and impact of an assumption", async ({ page }) => {
+  await loadConfirmedDemo(page);
+  await nav(page, "Adversarial Evidence");
+  await expect(page.getByRole("status", { name: "Adversarial result" })).toContainText("178", { timeout: 20_000 });
+  await nav(page, "Evidence Graph");
+  const lin = page.getByRole("region", { name: "Investigation lineage" });
+  await expect(lin.getByRole("button", { name: /Adversarial counterexample/ })).toBeVisible({ timeout: 20_000 });
+  await lin.getByRole("button", { name: /Assumed rate among unknown outcomes/ }).first().click();
+  const impact = lin.getByText(/Would need re-checking if this changed/).locator("xpath=..");
+  await expect(impact).toContainText("Adversarial counterexample");
+  await expect(impact).toContainText("Verdict");
+});

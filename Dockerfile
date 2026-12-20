@@ -22,6 +22,7 @@ COPY backend/app backend/app
 COPY datasets datasets
 COPY benchmarks/ground_truth benchmarks/ground_truth
 COPY benchmarks/results benchmarks/results
+COPY benchmarks/data benchmarks/data
 COPY --from=web /src/frontend/dist frontend/dist
 RUN useradd --create-home --uid 10001 mw && chown -R mw /app
 USER mw
