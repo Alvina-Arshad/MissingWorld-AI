@@ -41,6 +41,7 @@ from .report import build_report, to_markdown, worlds_csv, _safe_cell
 from . import replay as replay_mod
 from .api.p2 import router as p2_router
 from .engines.multiclaim import MultiClaimError
+from .engines.adversarial import AdversarialError
 from .session import sid_of, valid_sid
 from .repair import build_repair, reword_with_ai
 
@@ -81,6 +82,11 @@ async def _ingest_err(_, e: IngestError):
 @app.exception_handler(AnalysisError)
 async def _analysis_err(_, e: AnalysisError):
     return JSONResponse({"error": "analysis_error", "message": str(e)}, status_code=422)
+
+
+@app.exception_handler(AdversarialError)
+async def _adv_err(_, e: AdversarialError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
 
 
 @app.exception_handler(MultiClaimError)
@@ -521,6 +527,70 @@ def _build_opt_problem(res, body: OptimizerRequest):
     info = {"N": b.N, "y": b.y, "n": b.n, "m": b.m, "groups_source": source, "input_hash": res.input_hash,
             "verdict": res.verdict.value, "threshold": None if th is None else {"operator": th.operator.value, "value": th.value}}
     return p, info
+
+
+class AdversarialRequest(BaseModel):
+    analysis: AnalysisRequest
+    objective: Literal["min_changes", "min_weighted_change", "min_groups_affected",
+                       "max_deterioration", "min_threshold_violation", "max_world_difference"] = "min_changes"
+    reference: Literal["none", "observed_rate", "custom"] = "observed_rate"
+    custom_reference: Optional[dict[str, int]] = None
+    weights: dict[str, int] = {}
+    locked: list[str] = []
+    threshold: Optional[float] = Field(None, ge=0, le=1)
+    subgroup_conditions: list[dict] = []
+    use_confirmed_group_bounds: bool = True
+
+
+def _adversarial_problem(sid: str, body: AdversarialRequest):
+    from fractions import Fraction as F
+    import math
+    from .engines.adversarial import AdvCondition, AdvGroup, AdvProblem
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    opt, info = _build_opt_problem(res, OptimizerRequest(analysis=body.analysis, use_confirmed_group_bounds=body.use_confirmed_group_bounds, budget_curve=False))
+    th = body.analysis.claim.threshold
+    if body.threshold is not None:
+        op, tv = (th.operator.value if th else ">="), F(body.threshold).limit_denominator(10000)
+    elif th is not None:
+        op, tv = th.operator.value, to_fraction(th.value)
+    else:
+        raise AnalysisError("The adversarial engine needs a decision threshold: confirm one in the claim or set it here.")
+    groups = [AdvGroup(name=g.name, m=g.m, observed_n=g.observed_n, observed_y=g.observed_y, min_rate=str(g.min_rate), max_rate=str(g.max_rate),
+                       weight=body.weights.get(g.name, 1), locked=g.name in body.locked) for g in opt.groups]
+    conds = [AdvCondition(label=f"Overall rate {op} {float(tv) * 100:g}%", groups=None, op=op, threshold=str(tv))]
+    for c in body.subgroup_conditions[:4]:
+        conds.append(AdvCondition(label=str(c.get("label") or f"{c.get('group')} {c.get('op', '>=')} {c.get('threshold')}")[:160],
+                                  groups=[str(c.get("group"))], op=c.get("op", ">="), threshold=str(c.get("threshold"))))
+    ref, ref_label = None, None
+    if body.reference == "observed_rate":
+        ref, overall = {}, (F(opt.y, info["n"]) if info.get("n") else F(1, 2))
+        for g in opt.groups:
+            rate = F(g.observed_y, g.observed_n) if g.observed_n else overall
+            ref[g.name] = min(max(round(rate * g.m), g.L), g.U)
+        ref_label = "Assumed reference: each group's unknown outcomes follow that group's observed rate (rounded, kept inside confirmed ranges). This is a modelling choice, not a finding."
+    elif body.reference == "custom":
+        ref, ref_label = body.custom_reference, "User-supplied reference world"
+    from pydantic import ValidationError
+    try:
+        p = AdvProblem(N=opt.N, y=opt.y, groups=groups, conditions=conds, reference=ref, reference_label=ref_label, objective=body.objective)
+    except ValidationError as e:
+        raise AdversarialError("; ".join(err["msg"].replace("Value error, ", "") for err in e.errors()[:3])) from None
+    info["datasets"] = _refs(o, r)
+    return p, info
+
+
+@app.post("/api/adversarial/plan")
+def adversarial_plan(body: AdversarialRequest, x_mw_session: Optional[str] = Header(None)):
+    from .engines.adversarial import solve as adv_solve
+    sid = sid_of(x_mw_session)
+    p, info = _adversarial_problem(sid, body)
+    out = adv_solve(p)
+    out["problem"] = p.model_dump(mode="json")
+    out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
+    _record(sid, "adversarial_run", {"objective": body.objective, "reference": body.reference, "verdict": out["verdict"],
+                                     "counterexample": out.get("counterexample"), "datasets": info["datasets"], "engine": out["engine"]})
+    return out
 
 
 @app.post("/api/optimizer/plan")

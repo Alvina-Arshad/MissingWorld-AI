@@ -8,6 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, Header, HTTPException
 
 from ..data.store import STORE
+from ..engines import adversarial as adv
 from ..engines import multiclaim as mc
 from ..session import sid_of
 
@@ -41,3 +42,11 @@ def multiclaim_solve(spec: mc.MCSpec, x_mw_session: Optional[str] = Header(None)
         "conflict": (res.get("conflict") or {}).get("claims"), "repair_objective": (res.get("repair") or {}).get("objective"),
         "decisions": {d["id"]: d["verdict"] for d in res.get("decisions", [])}, "engine": mc.ENGINE})
     return res
+
+
+@router.post("/adversarial/solve")
+def adversarial_solve(problem: adv.AdvProblem, x_mw_session: Optional[str] = Header(None)):
+    out = adv.solve(problem)
+    STORE.record_event(sid_of(x_mw_session), "adversarial_run", {"objective": problem.objective, "verdict": out["verdict"],
+                                                                 "counterexample": out.get("counterexample"), "engine": adv.ENGINE})
+    return out
