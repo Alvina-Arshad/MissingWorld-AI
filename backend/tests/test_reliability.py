@@ -149,3 +149,14 @@ def test_api_live_run_requires_session_and_consent():
     r = client.post("/api/reliability/run", json={"template": "nonresponse", "consent": False}, headers={"X-MW-Session": "a" * 32})
     assert r.status_code in (400, 422) or r.json().get("error") in ("consent_required", "session_required")
     assert client.post("/api/reliability/run", json={"template": "nope", "consent": True}, headers={"X-MW-Session": "a" * 32}).status_code == 404
+
+
+def test_version_endpoint_exposes_only_a_validated_commit(monkeypatch):
+    monkeypatch.delenv("MW_GIT_COMMIT", raising=False)
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "a5c1132deadbeef")
+    v = client.get("/api/version").json()
+    assert v["commit"] == "a5c1132deadbeef" and v["commit_source"] == "RENDER_GIT_COMMIT"
+    assert set(v["engines"]) >= {"multiclaim", "adversarial", "decision", "sensitivity", "reliability"}
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "<script>")
+    assert client.get("/api/version").json()["commit"] is None
+    assert "key" not in str(v).lower()

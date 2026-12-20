@@ -151,6 +151,21 @@ def health():
     return {"status": "ok", "engine_version": ENGINE_VERSION, "builtin_datasets": len(STORE.builtin_datasets)}
 
 
+@app.get("/api/version")
+def version():
+    """Deployed build, without secrets. Render sets RENDER_GIT_COMMIT; MW_GIT_COMMIT overrides it for other hosts."""
+    commit = os.environ.get("MW_GIT_COMMIT") or os.environ.get("RENDER_GIT_COMMIT") or None
+    return {"commit": commit[:40] if commit and re.fullmatch(r"[0-9a-f]{7,40}", commit) else None,
+            "commit_source": "MW_GIT_COMMIT" if os.environ.get("MW_GIT_COMMIT") else "RENDER_GIT_COMMIT" if os.environ.get("RENDER_GIT_COMMIT") else None,
+            "engine_version": ENGINE_VERSION, "engines": _engine_versions()}
+
+
+def _engine_versions() -> dict:
+    from .engines import adversarial, decision, multiclaim, sensitivity
+    return {"multiclaim": multiclaim.ENGINE, "adversarial": adversarial.ENGINE, "decision": decision.ENGINE,
+            "sensitivity": sensitivity.ENGINE, "reliability": rel_mod.RELIABILITY_VERSION, "arena": arena_mod.ARENA_VERSION}
+
+
 @app.get("/api/config")
 def config():
     p = get_provider()

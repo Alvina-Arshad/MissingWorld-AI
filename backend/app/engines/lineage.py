@@ -96,14 +96,16 @@ def build(events: list[dict]) -> dict:
                 if dn not in g.nodes:
                     g.node(dn, "dataset", d.get("label") or d.get("id"), f"{d.get('role', '')} · sha256 {_short(d.get('sha256'))}", sha256=d.get("sha256"), role=d.get("role"))
                 g.edge(a, dn, "derived_from")
-                for col_key in ("outcome_column", "id_column", "group_column"):
-                    col = mapping.get(col_key) if d.get("role") == "observed" else None
+                cols = ({"outcome column": (claim.get("outcome") or {}).get("column"), "record key": mapping.get("observed_key"),
+                         "group column": claim.get("group_column")} if d.get("role") == "observed" else {"record key": mapping.get("reference_key")})
+                for what, col in cols.items():
                     if col:
-                        cn = g.node(f"col:{d.get('id')}:{col}", "column", col, col_key.replace("_", " "))
+                        cn = g.node(f"col:{d.get('id')}:{col}", "column", col, what)
                         g.edge(cn, dn, "derived_from")
                         g.edge(a, cn, "derived_from")
-            if s.get("N") is not None:
-                pn = g.node(f"pop:{s.get('N')}:{_short(h)}", "population", "Population", f"N = {s.get('N'):,}", input_hash=h, seq=seq)
+            N = (s.get("bounds") or {}).get("N")
+            if N is not None:
+                pn = g.node(f"pop:{N}:{_short(h)}", "population", "Population", f"N = {N:,}", input_hash=h, seq=seq)
                 g.edge(a, pn, "depends_on")
             lo, hi = ass.get("missing_rate_min"), ass.get("missing_rate_max")
             an = g.node(f"assume:{_short(h)}", "assumption", "Assumed rate among unknown outcomes",

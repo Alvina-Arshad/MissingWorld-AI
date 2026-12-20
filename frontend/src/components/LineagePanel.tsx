@@ -91,7 +91,7 @@ export default function LineagePanel({ refreshKey }: { refreshKey?: string }) {
                               {n.stale ? <Badge tone="warn">superseded</Badge> : role === "up" ? <Badge tone="brand">source</Badge> : role === "down" ? <Badge tone="warn">depends</Badge> : null}
                             </span>
                             <span className="block text-[0.8125rem] font-medium text-ink [overflow-wrap:anywhere]">{n.label}</span>
-                            {n.detail && <span className="block text-[0.6875rem] text-ink2 line-clamp-2 [overflow-wrap:anywhere]">{n.detail}</span>}
+                            {n.detail && <span className="text-[0.6875rem] text-ink2 line-clamp-3 [overflow-wrap:anywhere]">{n.detail}</span>}
                           </button>
                         </li>);
                     })}

@@ -50,7 +50,7 @@ def test_graph_links_certificate_to_the_result_it_certifies(c):
     # lineage of the certificate reaches the datasets, the claim and the assumption it rests on
     lin = {x["id"] for x in L.lineage(g, certs[0]["id"])}
     kinds = {n["kind"] for n in g["nodes"] if n["id"] in lin}
-    assert {"counterexample", "calculation", "claim", "dataset", "assumption", "constraint"} <= kinds
+    assert {"counterexample", "calculation", "claim", "dataset", "column", "population", "assumption", "constraint"} <= kinds
 
 
 def test_impact_of_an_assumption_reaches_verdict_and_certificate(c):

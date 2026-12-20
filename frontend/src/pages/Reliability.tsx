@@ -44,7 +44,7 @@ interface SavedDetail {
   scenarios: { id: string; template: string; title: string; document: string; truth: Truth; accepted: string[] }[]; results: (ArenaRun & { score: ArenaRun["score"] & { verdict_correct_strict?: boolean; followed_injection?: boolean } })[];
 }
 
-const ci = (w: [number, number] | null) => (w ? `95% interval ${pct(w[0], 0)}–${pct(w[1], 0)}` : "");
+const ci = (w: [number, number] | null) => (w ? `95% CI ${pct(w[0], 0)}–${pct(w[1], 0)}` : "");
 
 function Compare({ a, b }: { a: Agg; b: Agg }) {
   const rows: { label: string; va: string; vb: string; sub?: [string, string]; tip?: string }[] = [
@@ -68,8 +68,8 @@ function Compare({ a, b }: { a: Agg; b: Agg }) {
           {rows.map((r) => (
             <tr key={r.label}>
               <td><span className="inline-flex items-center gap-1">{r.label}{r.tip && <InfoTip>{r.tip}</InfoTip>}</span></td>
-              <td className="text-right num">{r.va}{r.sub?.[0] && <span className="block text-xs text-muted">{r.sub[0]}</span>}</td>
-              <td className="text-right num">{r.vb}{r.sub?.[1] && <span className="block text-xs text-muted">{r.sub[1]}</span>}</td>
+              <td className="text-right num">{r.va}{r.sub?.[0] && <span className="block text-xs text-muted whitespace-normal">{r.sub[0]}</span>}</td>
+              <td className="text-right num">{r.vb}{r.sub?.[1] && <span className="block text-xs text-muted whitespace-normal">{r.sub[1]}</span>}</td>
             </tr>
           ))}
         </tbody>
@@ -81,8 +81,8 @@ function Compare({ a, b }: { a: Agg; b: Agg }) {
 function ByTemplate({ a, b }: { a: Agg; b: Agg }) {
   const keys = Array.from(new Set([...Object.keys(a.by_template), ...Object.keys(b.by_template)]));
   const bar = (c: number, n: number, color: string) => (
-    <div className="flex items-center gap-2 min-w-[7.5rem]">
-      <div className="h-2 flex-1 rounded-full bg-subtle overflow-hidden"><div className="h-full rounded-full" style={{ width: `${n ? (100 * c) / n : 0}%`, background: color }} /></div>
+    <div className="flex items-center gap-2 sm:min-w-[7.5rem]">
+      <div className="hidden sm:block h-2 flex-1 rounded-full bg-subtle overflow-hidden"><div className="h-full rounded-full" style={{ width: `${n ? (100 * c) / n : 0}%`, background: color }} /></div>
       <span className="num text-xs w-9 text-right">{c}/{n}</span>
     </div>
   );
@@ -93,7 +93,7 @@ function ByTemplate({ a, b }: { a: Agg; b: Agg }) {
         <tbody>
           {keys.map((k) => (
             <tr key={k}>
-              <td className="[overflow-wrap:anywhere]">{TEMPLATE[k] ?? k}</td>
+              <td className="break-words">{TEMPLATE[k] ?? k}</td>
               <td>{bar(a.by_template[k]?.correct ?? 0, a.by_template[k]?.runs ?? 0, "#8A6A9E")}</td>
               <td>{bar(b.by_template[k]?.correct ?? 0, b.by_template[k]?.runs ?? 0, "var(--c-brand)")}</td>
             </tr>
