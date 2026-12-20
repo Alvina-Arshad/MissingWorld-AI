@@ -1,0 +1,128 @@
+{
+  "suite": "controlled masking on additional public datasets",
+  "engine_version": "1.0.0",
+  "eval_seed": 20261220,
+  "replications_total": 2000,
+  "python": "3.13.7",
+  "generated_utc": "2026-12-20T07:12:11Z",
+  "duration_s": 6.8,
+  "note": "Masks are simulated non-response applied to complete public datasets (controlled experiments). They are not evidence about how any real survey or report behaved.",
+  "datasets": {
+    "adult": {
+      "dataset": "UCI Adult (48,842 records), CC BY 4.0, outcome: income over $50K",
+      "N": 48842,
+      "true_positive": 11687,
+      "true_rate": 0.2393,
+      "decision": "population rate <= 15% (at most 15% of all adults earn more than $50,000)",
+      "true_decision": false,
+      "mechanisms": {
+        "MCAR p=0.30": {
+          "replications": 250,
+          "identification_bound_coverage": 1.0,
+          "mean_bound_width": 0.6999,
+          "mean_observed_rate": 0.2395,
+          "mean_abs_error_observed_vs_true_rate": 0.0023,
+          "naive_generalisation_wrong_decision_rate": 0.0,
+          "wilson_ci_coverage_of_true_rate": 0.932,
+          "missingworld_decision_contingent_rate": 1.0,
+          "missingworld_definitive_but_wrong": 0,
+          "median_engine_ms": 0.0048
+        },
+        "MCAR p=0.10": {
+          "replications": 250,
+          "identification_bound_coverage": 1.0,
+          "mean_bound_width": 0.9003,
+          "mean_observed_rate": 0.2388,
+          "mean_abs_error_observed_vs_true_rate": 0.0042,
+          "naive_generalisation_wrong_decision_rate": 0.0,
+          "wilson_ci_coverage_of_true_rate": 0.968,
+          "missingworld_decision_contingent_rate": 1.0,
+          "missingworld_definitive_but_wrong": 0,
+          "median_engine_ms": 0.0048
+        },
+        "MNAR positive 0.15 / negative 0.35": {
+          "replications": 250,
+          "identification_bound_coverage": 1.0,
+          "mean_bound_width": 0.6979,
+          "mean_observed_rate": 0.1186,
+          "mean_abs_error_observed_vs_true_rate": 0.1207,
+          "naive_generalisation_wrong_decision_rate": 1.0,
+          "wilson_ci_coverage_of_true_rate": 0.0,
+          "missingworld_decision_contingent_rate": 1.0,
+          "missingworld_definitive_but_wrong": 0,
+          "median_engine_ms": 0.0049
+        },
+        "MNAR positive 0.45 / negative 0.20": {
+          "replications": 250,
+          "identification_bound_coverage": 1.0,
+          "mean_bound_width": 0.7401,
+          "mean_observed_rate": 0.4143,
+          "mean_abs_error_observed_vs_true_rate": 0.1751,
+          "naive_generalisation_wrong_decision_rate": 0.0,
+          "wilson_ci_coverage_of_true_rate": 0.0,
+          "missingworld_decision_contingent_rate": 1.0,
+          "missingworld_definitive_but_wrong": 0,
+          "median_engine_ms": 0.0049
+        }
+      }
+    },
+    "bank": {
+      "dataset": "UCI Bank Marketing (45,211 contacts), CC BY 4.0, outcome: subscribed a term deposit",
+      "N": 45211,
+      "true_positive": 5289,
+      "true_rate": 0.117,
+      "decision": "population rate >= 20% (at least 20% of all contacted clients subscribed)",
+      "true_decision": false,
+      "mechanisms": {
+        "MCAR p=0.30": {
+          "replications": 250,
+          "identification_bound_coverage": 1.0,
+          "mean_bound_width": 0.7,
+          "mean_observed_rate": 0.1172,
+          "mean_abs_error_observed_vs_true_rate": 0.0019,
+          "naive_generalisation_wrong_decision_rate": 0.0,
+          "wilson_ci_coverage_of_true_rate": 0.936,
+          "missingworld_decision_contingent_rate": 1.0,
+          "missingworld_definitive_but_wrong": 0,
+          "median_engine_ms": 0.0048
+        },
+        "MCAR p=0.10": {
+          "replications": 250,
+          "identification_bound_coverage": 1.0,
+          "mean_bound_width": 0.9,
+          "mean_observed_rate": 0.117,
+          "mean_abs_error_observed_vs_true_rate": 0.0039,
+          "naive_generalisation_wrong_decision_rate": 0.0,
+          "wilson_ci_coverage_of_true_rate": 0.94,
+          "missingworld_decision_contingent_rate": 1.0,
+          "missingworld_definitive_but_wrong": 0,
+          "median_engine_ms": 0.0048
+        },
+        "MNAR positive 0.60 / negative 0.25": {
+          "replications": 250,
+          "identification_bound_coverage": 1.0,
+          "mean_bound_width": 0.7091,
+          "mean_observed_rate": 0.2413,
+          "mean_abs_error_observed_vs_true_rate": 0.1243,
+          "naive_generalisation_wrong_decision_rate": 1.0,
+          "wilson_ci_coverage_of_true_rate": 0.0,
+          "missingworld_decision_contingent_rate": 1.0,
+          "missingworld_definitive_but_wrong": 0,
+          "median_engine_ms": 0.0049
+        },
+        "MNAR positive 0.15 / negative 0.35": {
+          "replications": 250,
+          "identification_bound_coverage": 1.0,
+          "mean_bound_width": 0.6735,
+          "mean_observed_rate": 0.0539,
+          "mean_abs_error_observed_vs_true_rate": 0.0631,
+          "naive_generalisation_wrong_decision_rate": 0.0,
+          "wilson_ci_coverage_of_true_rate": 0.0,
+          "missingworld_decision_contingent_rate": 1.0,
+          "missingworld_definitive_but_wrong": 0,
+          "median_engine_ms": 0.0048
+        }
+      }
+    }
+  }
+}

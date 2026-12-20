@@ -149,8 +149,18 @@ export default function Layout() {
             <option value="" disabled>Select investigation…</option>
             {inv.claim && !inv.demoId && <option value="custom">Custom investigation</option>}
             <option value="aldermoor">Aldermoor (synthetic)</option>
-            <option value="uci-mnar">UCI · outcome-dependent mask</option>
-            <option value="uci-random">UCI · random mask</option>
+            <optgroup label="UCI Student Performance (public)">
+              <option value="uci-mnar">UCI · outcome-dependent mask</option>
+              <option value="uci-random">UCI · random mask</option>
+            </optgroup>
+            <optgroup label="UCI Adult income (public)">
+              <option value="adult-mnar">Adult · outcome-dependent</option>
+              <option value="adult-random">Adult · random</option>
+            </optgroup>
+            <optgroup label="UCI Bank Marketing (public)">
+              <option value="bank-mnar">Bank · selective reporting</option>
+              <option value="bank-random">Bank · random</option>
+            </optgroup>
           </select>
           <div className="hidden xl:flex min-w-0 items-center gap-1.5 text-[0.75rem] text-ink2 max-w-[200px]" title={obs ? `Current observed dataset: ${obs.label}` : "Current observed dataset"}>
             <Database size={14} className="text-muted shrink-0" aria-hidden /><span className="truncate">{obs ? obs.label : "No dataset"}</span>

@@ -124,7 +124,8 @@ export function InvestigationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setGroundTruth(null);
-    if (demoId && demoId.startsWith("uci")) api.get<GroundTruth>(`/api/demos/${demoId}/ground-truth`).then(setGroundTruth).catch(() => undefined);
+    // controlled-masking demos on public data have hidden ground truth (shown only for comparison)
+    if (demoId && /^(uci|adult|bank)-/.test(demoId)) api.get<GroundTruth>(`/api/demos/${demoId}/ground-truth`).then(setGroundTruth).catch(() => undefined);
   }, [demoId]);
 
   const setClaim = useCallback((c: Claim | null) => setClaimS(c), []);

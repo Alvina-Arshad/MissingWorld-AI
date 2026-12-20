@@ -1,0 +1,7 @@
+CONTROLLED EXPERIMENT BRIEF — UCI Bank Marketing (Portuguese bank telemarketing, 2008-2010)
+[Developer-authored claim for a controlled missing-data experiment. The bank and the dataset's creators did not publish this claim.]
+
+Campaign outcome records were returned for 13,094 of the 45,211 client contacts.
+Among the returned records, 24.2% of clients subscribed to a term deposit.
+
+The campaign team concludes that at least 20% of all contacted clients subscribed.

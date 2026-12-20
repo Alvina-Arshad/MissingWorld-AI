@@ -555,7 +555,7 @@ def _verdict(claim, v: VerificationResult, bounds, cx: Counterexample, rob, pop,
 def _conclusion(claim, v, bounds, cx, pop, verdict, A) -> str:
     parts = []
     if v.observed_value is not None and v.observed_mean is None:
-        parts.append(f"Among the {v.denominator} individuals with a valid observed outcome, {v.numerator} ({_pct(v.observed_value, 1)}) were positive"
+        parts.append(f"Among the {v.denominator:,} individuals with a valid observed outcome, {v.numerator:,} ({_pct(v.observed_value, 1)}) were positive"
                      + (" — the reported figure is reproduced." if v.status == VerificationStatus.observed_verified else
                         " — this does NOT match the reported figure." if v.status == VerificationStatus.observed_inconsistent else "."))
     elif v.observed_mean is not None:
@@ -571,6 +571,9 @@ def _conclusion(claim, v, bounds, cx, pop, verdict, A) -> str:
     if cx.available and cx.status == "contingent" and cx.operator in (">=", ">"):
         parts.append(f"Meeting the {_pct(cx.threshold, 1)} threshold requires at least {cx.required_positive_missing:,} of the {bounds.m:,} unknown outcomes "
                      f"({_pct(cx.required_rate_among_missing, 1)}) to be positive; no data supplied establishes this.")
+    elif cx.available and cx.status == "contingent" and cx.operator in ("<=", "<"):
+        parts.append(f"Staying within the {_pct(cx.threshold, 1)} threshold requires that at most {cx.required_positive_missing:,} of the {bounds.m:,} unknown "
+                     f"outcomes ({_pct(cx.required_rate_among_missing, 1)}) are positive; no data supplied establishes this.")
     elif cx.available and cx.status == "guaranteed":
         parts.append(f"The {_pct(cx.threshold, 1)} threshold is met in every feasible world.")
     elif cx.available and cx.status == "impossible":
@@ -669,8 +672,11 @@ def build_graph(r: AnalysisResult) -> EvidenceGraph:
     if c.threshold is not None:
         node("threshold", "threshold", "Decision threshold", f"population rate {c.threshold.operator.value} {_pct(c.threshold.value, 1)}", "neutral")
     if r.counterexample.available:
-        node("counterexample", "counterexample", "Tipping point",
-             f"{r.counterexample.required_positive_missing} of {b.m} unknown outcomes must be positive ({r.counterexample.status})", "hypothetical")
+        cxr = r.counterexample
+        need = (f"at most {cxr.required_positive_missing:,} of {b.m:,} unknown outcomes may be positive" if cxr.operator in ("<=", "<")
+                else f"at least {cxr.required_positive_missing:,} of {b.m:,} unknown outcomes must be positive") \
+            if cxr.required_positive_missing is not None and b.m is not None else "no boundary count"
+        node("counterexample", "counterexample", "Tipping point", f"{need} ({cxr.status})", "hypothetical")
         edge("counterexample", "bounds", "calculated_from")
         edge("counterexample", "threshold", "depends_on")
     vmap = {"Supported under stated assumptions": "verified", "Contradicted by supplied evidence": "contradicted"}

@@ -50,6 +50,78 @@ The experiment brief (`derived/uci_por_experiment_brief.txt`) contains a **ficti
 - `G3 ≥ 10` is a modelling choice.
 - The reference population includes only the attributes listed in `REF_COLS`.
 
+## 3. UCI Adult (census income): controlled masking experiment (public)
+
+| | |
+|---|---|
+| Source | Becker, B. & Kohavi, R. (1996). *Adult* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5XW20 |
+| Page | https://archive.ics.uci.edu/dataset/2/adult |
+| Licence | Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the page (checked 2026-12-20) |
+| Downloaded | 2026-12-20, `https://archive.ics.uci.edu/static/public/2/adult.zip` |
+| Raw file kept | `datasets/public/uci_adult/raw/adult.zip`, unmodified (SHA-256 `7537312d…21bb`, pinned in the script and checked by a test) |
+| Transformation | `scripts/prepare_public_experiments.py` (standard library only, deterministic) |
+| Data dictionary | `datasets/public/uci_adult/DATA_DICTIONARY.md` |
+
+**Transformation**
+
+1. `adult.data` and `adult.test` combined in file order: 48,842 records, the count the UCI page lists. The trailing `.` in the test-file labels is removed.
+2. `record_id` = `ADULT-00001`… in that order. Binary outcome `over_50k` = `yes` if the income label is `>50K`.
+3. Group column `age_band` (17-24, 25-34, 35-44, 45-54, 55-64, 65+). Sex, race and native country are deliberately **not** copied into the derived files.
+4. The complete outcomes are hidden ground truth: `benchmarks/ground_truth/adult_complete_outcomes.csv` and `adult_truth.json`.
+5. Two masks simulate an income follow-up survey:
+
+| Mask | Mechanism | Seed | Observed n | Observed over $50K | Observed rate |
+|---|---|---|---|---|---|
+| outcome-dependent | MNAR: over $50K respond 0.15, others 0.35 | 48842 | 14,661 | 1,718 | 11.7% |
+| random | MCAR, response probability 0.30 | 2 | 14,665 | 3,476 | 23.7% |
+
+The true rate over all 48,842 records is 11,687/48,842 = 23.9%. The developer-authored claim in the brief is "**at most** 15% of all adults earn more than $50,000", an upper-limit (`<=`) claim. It is false on the complete data, but the outcome-dependent respondents (11.7%) appear to support it.
+
+**Known limitations**
+
+- A 1994 census extract, not a current population. The source's sampling weights (`fnlwgt`) are not used, so rates describe the 48,842 records, not the US population.
+- High-earner non-response is simulated. It is not a statement about how any real survey behaved.
+
+## 4. UCI Bank Marketing: controlled masking experiment (public)
+
+| | |
+|---|---|
+| Source | Moro, S., Rita, P., & Cortez, P. (2014). *Bank Marketing* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306 |
+| Page | https://archive.ics.uci.edu/dataset/222/bank+marketing |
+| Licence | Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the page (checked 2026-12-20) |
+| Downloaded | 2026-12-20, `https://archive.ics.uci.edu/static/public/222/bank+marketing.zip` |
+| Raw file kept | `datasets/public/uci_bank_marketing/raw/bank+marketing.zip`, unmodified (SHA-256 `e0bf5f5d…beb4`, pinned and tested). The script reads `bank-full.csv` from the nested `bank.zip`. |
+| Related paper | Moro, S., Cortez, P., & Rita, P. (2014). A data-driven approach to predict the success of bank telemarketing. *Decision Support Systems*. |
+| Transformation | `scripts/prepare_public_experiments.py` |
+| Data dictionary | `datasets/public/uci_bank_marketing/DATA_DICTIONARY.md` |
+
+**Transformation**
+
+1. `bank-full.csv`: all 45,211 contacts, the count the UCI page lists. `record_id` = `BANK-00001`… in file order.
+2. Outcome `subscribed` = the source's `y` (term deposit subscribed). Group column `contact_quarter` from the last-contact month (the source has no year).
+3. The complete outcomes are hidden ground truth: `benchmarks/ground_truth/bank_complete_outcomes.csv` and `bank_truth.json`.
+4. Two masks simulate which campaign outcome records were returned:
+
+| Mask | Mechanism | Seed | Observed n | Observed subscribed | Observed rate |
+|---|---|---|---|---|---|
+| outcome-dependent | MNAR (selective reporting): subscriptions reported 0.60, others 0.25 | 45211 | 13,094 | 3,167 | 24.2% |
+| random | MCAR, report probability 0.30 | 222 | 13,519 | 1,583 | 11.7% |
+
+The true rate is 5,289/45,211 = 11.7%. The developer-authored claim, "**at least** 20% of all contacted clients subscribed", is false on the complete data, but the selectively reported records (24.2%) appear to support it.
+
+**Known limitations**
+
+- One Portuguese bank's 2008–2010 telemarketing campaigns. A client can appear in several contacts, so rates describe contacts, not distinct clients.
+- Selective reporting is simulated. It is not a statement about how the bank reported its campaigns.
+
+## Evaluation on the additional datasets
+
+`benchmarks/run_masking_public.py` repeats the UCI masking evaluation on both datasets: 4 mechanisms × 250 replications each, 2,000 in total. Results are in `benchmarks/results/masking_public.json` and `docs/BENCHMARK_REPORT.md`. The end-to-end demos are tested in `backend/tests/test_public_experiments.py`.
+
+## What these experiments are not
+
+The masked records are artificial. Neither the census, the bank, nor the schools published the claims used here, and no real survey or report is accused of anything. The experiments test one property: when part of a population is hidden by a mechanism we control, does MissingWorld's conclusion stay correct where a naive one fails?
+
 ## Redistribution
 
-Redistributing UCI data requires attribution under CC BY 4.0. That attribution is in `THIRD_PARTY_NOTICES.md` and in this file. No other public dataset is included. Additional datasets (service outcomes, AI evaluation) are P1.
+Redistributing UCI data requires attribution under CC BY 4.0, and the changes made must be indicated. Both are in `THIRD_PARTY_NOTICES.md`, in this file, and in each dataset's `DATA_DICTIONARY.md`.

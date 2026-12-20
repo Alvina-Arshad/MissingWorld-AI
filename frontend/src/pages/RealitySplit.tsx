@@ -147,8 +147,8 @@ export default function RealitySplit() {
           {cx.available ? (
             <>
               <div className="grid sm:grid-cols-3 gap-4">
-                <div><div className="label">Required positive unknowns</div><div className="num text-[1.875rem] font-semibold text-brand">{int(cx.required_positive_missing)}</div><div className="text-[0.75rem] text-muted num">of {int(a.bounds.m)} unknown</div></div>
-                <div><div className="label">Required rate among unknown</div><div className="num text-[1.875rem] font-semibold">{pct(cx.required_rate_among_missing)}</div><div className="text-[0.75rem] text-muted">vs {pct(a.verification.observed_value)} among respondents</div></div>
+                <div><div className="label">{cx.operator === "<=" || cx.operator === "<" ? "Maximum positive unknowns" : "Required positive unknowns"}</div><div className="num text-[1.875rem] font-semibold text-brand">{int(cx.required_positive_missing)}</div><div className="text-[0.75rem] text-muted num">of {int(a.bounds.m)} unknown</div></div>
+                <div><div className="label">{cx.operator === "<=" || cx.operator === "<" ? "Maximum rate among unknown" : "Required rate among unknown"}</div><div className="num text-[1.875rem] font-semibold">{pct(cx.required_rate_among_missing)}</div><div className="text-[0.75rem] text-muted">vs {pct(a.verification.observed_value)} among respondents</div></div>
                 <div><div className="label">Decision status</div><div className="mt-1"><Badge tone={cx.status === "contingent" ? "warn" : cx.status === "guaranteed" ? "pos" : cx.status === "impossible" ? "neg" : "neutral"}>{cx.status}</Badge></div></div>
               </div>
               <ul className="list-disc ml-4 mt-4 grid gap-1 text-[0.8125rem]">{cx.explanation.map((e) => <li key={e}>{e}</li>)}</ul>

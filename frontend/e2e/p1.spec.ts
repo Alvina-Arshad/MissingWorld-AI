@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loadConfirmedDemo, nav } from "./helpers";
+import { fresh, loadConfirmedDemo, nav } from "./helpers";
 
 test("evidence optimizer: exact plan, honest corridor, example constraints beat greedy", async ({ page }) => {
   await loadConfirmedDemo(page);
@@ -99,4 +99,24 @@ test("ai challenge arena: saved results are labelled, side-by-side answers, live
   // the tool-assisted answer shows the engine calls it made
   await expect(detail.getByText("Tool calls (computed by the MissingWorld engine)")).toBeVisible();
   await expect(page.getByRole("button", { name: "Run live" })).toBeDisabled();
+});
+
+test("public experiments: Adult income (at-most claim) and Bank marketing load with hidden ground truth", async ({ page }) => {
+  await fresh(page);
+  await page.getByRole("button", { name: "Adult income", exact: true }).click();
+  await page.getByRole("button", { name: /Confirm specification/ }).click();
+  const verdict = page.getByRole("status").filter({ hasText: "Decision verdict" }).first();
+  await expect(verdict).toContainText("Not established by supplied evidence", { timeout: 30_000 });
+  await expect(page.getByText("Hidden truth 23.9%")).toBeVisible();
+  await expect(page.getByText(/the threshold holds only if at most/)).toBeVisible();
+  await expect(page.getByText("Among the 14,661 individuals with a valid observed outcome", { exact: false })).toBeVisible();
+  await nav(page, "Reality Split");
+  await expect(page.getByText("Maximum positive unknowns")).toBeVisible({ timeout: 20_000 });
+  await page.locator("#inv-select").selectOption("bank-mnar");
+  const dlg = page.getByRole("dialog");
+  if (await dlg.isVisible().catch(() => false)) await dlg.getByRole("button", { name: /Switch|Discard|Continue|Load/ }).first().click();
+  await nav(page, "Overview");
+  await page.getByRole("button", { name: /Confirm specification/ }).click();
+  await expect(verdict).toContainText("Not established by supplied evidence", { timeout: 30_000 });
+  await expect(page.getByText("Hidden truth 11.7%")).toBeVisible();
 });

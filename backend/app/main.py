@@ -30,7 +30,7 @@ from .ai.provider import ProviderError, get_provider
 from .data.ingest import (DOCUMENT_TYPES, MAX_FILE_BYTES, TABULAR_TYPES, IngestError, build_dataset, build_document,
                           file_type_of, load_document, load_table)
 from .data.store import STORE, StoredDataset
-from .demos import DEMOS, load_builtins, uci_truth
+from .demos import DEMOS, demo_truth as demo_ground_truth, load_builtins
 from .engines.analysis import run_analysis
 from .engines.population import AnalysisError, resolve
 from .engines.core import to_fraction
@@ -168,12 +168,10 @@ def demo_truth(demo_id: str):
     d = DEMOS.get(demo_id)
     if not d or not d["ground_truth"]:
         raise HTTPException(404, "No ground truth for this demo")
-    t = uci_truth()
+    t = demo_ground_truth(demo_id)
     if t is None:
         raise HTTPException(404, "Ground truth file missing")
-    return {"N": t["N"], "true_positive": t["true_pass"], "true_rate": t["true_rate"], "mask": d["ground_truth"],
-            "mask_details": t["masks"][d["ground_truth"]], "outcome_definition": t["outcome_definition"], "seeds": t["seeds"],
-            "note": "Hidden evaluation ground truth from the complete public dataset; never used by the analysis."}
+    return {**t, "note": "Hidden evaluation ground truth from the complete public dataset; never used by the analysis."}
 
 
 # ---- datasets ---------------------------------------------------------------
@@ -711,10 +709,12 @@ def _report(sid, body: ReportRequest):
     doc = STORE.get_document(sid, body.document_id) if body.document_id else None
     docinfo = None if doc is None else {"id": doc.id, "label": doc.label, "filename": doc.filename, "sha256": doc.sha256, "synthetic": doc.synthetic, "injection_flags": doc.injection_flags}
     gt = None
-    if body.demo_id and DEMOS.get(body.demo_id, {}).get("ground_truth"):
-        t = uci_truth()
+    demo = DEMOS.get(body.demo_id or "")
+    # Only compare with the hidden ground truth when the analysis really uses that demo's masked data.
+    if demo and demo.get("ground_truth") and body.analysis.mapping.observed_dataset_id == demo["mapping"].observed_dataset_id:
+        t = demo_ground_truth(body.demo_id)
         if t:
-            gt = {"true_rate": t["true_rate"], "true_positive": t["true_pass"], "N": t["N"],
+            gt = {"true_rate": t["true_rate"], "true_positive": t["true_positive"], "N": t["N"],
                   "within_bounds": res.bounds.available and res.bounds.lower <= t["true_rate"] <= res.bounds.upper,
                   "note": "Controlled masking experiment on public data; ground truth hidden from the analysis."}
     p = get_provider()

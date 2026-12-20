@@ -1,0 +1,7 @@
+CONTROLLED EXPERIMENT BRIEF — UCI Adult (1994 US Census extract)
+[Developer-authored claim for a controlled missing-data experiment. The census and the dataset's creators did not publish this claim.]
+
+An income follow-up survey reached 14,665 of the 48,842 adults in the census extract.
+Of those who responded, 23.7% reported an annual income above $50,000.
+
+The report concludes that at most 15% of all adults in the extract earn more than $50,000 a year.

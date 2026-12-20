@@ -44,6 +44,12 @@ export default function Overview() {
             </>}>
             Other AI tools explain the data you have. MissingWorld investigates the evidence you don't have, challenges unsupported conclusions and calculates what information is needed next.
           </Empty>
+          <div className="border-t border-line mt-2 pt-3 flex flex-wrap items-center justify-center gap-2 text-[0.8125rem]">
+            <span className="text-ink2">Controlled experiments on real public data (CC BY 4.0), with hidden ground truth:</span>
+            <button className="btn-secondary btn-sm" onClick={() => load("uci-mnar")}>Student performance</button>
+            <button className="btn-secondary btn-sm" onClick={() => load("adult-mnar")}>Adult income</button>
+            <button className="btn-secondary btn-sm" onClick={() => load("bank-mnar")}>Bank marketing</button>
+          </div>
         </Card>
       )}
 
@@ -106,7 +112,9 @@ export default function Overview() {
                 </div>
               ) : <p className="text-ink2">{a ? a.counterexample.reason ?? "Alternative worlds need a known reference population and binary outcome." : "Available after verification."}</p>}
               {a?.counterexample.available && a.counterexample.status === "contingent" && (
-                <p className="mt-3 text-[0.8125rem]">Tipping point: <b className="num">{a.counterexample.required_positive_missing?.toLocaleString()}</b> of {a.bounds.m?.toLocaleString()} unknown outcomes ({pct(a.counterexample.required_rate_among_missing)}) must be positive.</p>
+                <p className="mt-3 text-[0.8125rem]">Tipping point: {a.counterexample.operator === "<=" || a.counterexample.operator === "<" ? "the threshold holds only if at most " : "at least "}
+                  <b className="num">{a.counterexample.required_positive_missing?.toLocaleString()}</b> of {a.bounds.m?.toLocaleString()} unknown outcomes ({pct(a.counterexample.required_rate_among_missing)})
+                  {a.counterexample.operator === "<=" || a.counterexample.operator === "<" ? " are positive." : " must be positive."}</p>
               )}
             </Card>
 

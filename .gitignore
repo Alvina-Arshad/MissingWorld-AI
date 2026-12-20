@@ -18,3 +18,9 @@ frontend/playwright-report/
 
 # Deployxa local link/credentials
 .deployxa/
+
+# Extracted copies of the official UCI archives (the scripts read the pinned zip files directly)
+datasets/public/uci_adult/raw/*
+!datasets/public/uci_adult/raw/adult.zip
+datasets/public/uci_bank_marketing/raw/*
+!datasets/public/uci_bank_marketing/raw/bank+marketing.zip

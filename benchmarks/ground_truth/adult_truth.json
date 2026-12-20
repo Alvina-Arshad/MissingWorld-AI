@@ -1,0 +1,113 @@
+{
+  "N": 48842,
+  "true_positive": 11687,
+  "true_rate": 0.23928176569346055,
+  "groups": {
+    "17-24": {
+      "N": 8432,
+      "positive": 93
+    },
+    "25-34": {
+      "N": 12577,
+      "positive": 2115
+    },
+    "35-44": {
+      "N": 12193,
+      "positive": 4059
+    },
+    "45-54": {
+      "N": 8771,
+      "positive": 3455
+    },
+    "55-64": {
+      "N": 4782,
+      "positive": 1538
+    },
+    "65+": {
+      "N": 2087,
+      "positive": 427
+    }
+  },
+  "masks": {
+    "mnar": {
+      "observed_n": 14661,
+      "observed_positive": 1718,
+      "observed_rate": 0.11718163836027556,
+      "seed": 48842,
+      "p_positive": 0.15,
+      "p_negative": 0.35,
+      "mechanism": "outcome-dependent: people earning over $50K respond with probability 0.15, others 0.35",
+      "groups": {
+        "17-24": {
+          "observed_n": 2870,
+          "observed_positive": 16
+        },
+        "25-34": {
+          "observed_n": 3891,
+          "observed_positive": 313
+        },
+        "35-44": {
+          "observed_n": 3484,
+          "observed_positive": 590
+        },
+        "45-54": {
+          "observed_n": 2384,
+          "observed_positive": 513
+        },
+        "55-64": {
+          "observed_n": 1357,
+          "observed_positive": 235
+        },
+        "65+": {
+          "observed_n": 675,
+          "observed_positive": 51
+        }
+      }
+    },
+    "random": {
+      "observed_n": 14665,
+      "observed_positive": 3476,
+      "observed_rate": 0.2370269348789635,
+      "seed": 2,
+      "p_positive": 0.3,
+      "p_negative": 0.3,
+      "mechanism": "random (MCAR): every person responds with probability 0.30",
+      "groups": {
+        "17-24": {
+          "observed_n": 2466,
+          "observed_positive": 26
+        },
+        "25-34": {
+          "observed_n": 3727,
+          "observed_positive": 598
+        },
+        "35-44": {
+          "observed_n": 3707,
+          "observed_positive": 1201
+        },
+        "45-54": {
+          "observed_n": 2683,
+          "observed_positive": 1056
+        },
+        "55-64": {
+          "observed_n": 1452,
+          "observed_positive": 471
+        },
+        "65+": {
+          "observed_n": 630,
+          "observed_positive": 124
+        }
+      }
+    }
+  },
+  "dataset": "UCI Adult (adult.data + adult.test), CC BY 4.0",
+  "doi": "10.24432/C5XW20",
+  "outcome_definition": "over_50k = yes when the income label is >50K",
+  "group_column": "age_band",
+  "threshold": {
+    "operator": "<=",
+    "value": 0.15
+  },
+  "true_decision": false,
+  "archive_sha256": "7537312dd56c2b98035880805ce99e68183a30ee468aa5329d6df0fbb3cc21bb"
+}

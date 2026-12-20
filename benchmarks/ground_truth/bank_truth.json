@@ -1,0 +1,89 @@
+{
+  "N": 45211,
+  "true_positive": 5289,
+  "true_rate": 0.11698480458295547,
+  "groups": {
+    "Q1 (Jan-Mar)": {
+      "N": 4529,
+      "positive": 831
+    },
+    "Q2 (Apr-Jun)": {
+      "N": 22039,
+      "positive": 2048
+    },
+    "Q3 (Jul-Sep)": {
+      "N": 13721,
+      "positive": 1584
+    },
+    "Q4 (Oct-Dec)": {
+      "N": 4922,
+      "positive": 826
+    }
+  },
+  "masks": {
+    "mnar": {
+      "observed_n": 13094,
+      "observed_positive": 3167,
+      "observed_rate": 0.241866503742172,
+      "seed": 45211,
+      "p_positive": 0.6,
+      "p_negative": 0.25,
+      "mechanism": "outcome-dependent (selective reporting): contacts that led to a subscription are reported with probability 0.60, others 0.25",
+      "groups": {
+        "Q1 (Jan-Mar)": {
+          "observed_n": 1437,
+          "observed_positive": 499
+        },
+        "Q2 (Apr-Jun)": {
+          "observed_n": 6195,
+          "observed_positive": 1221
+        },
+        "Q3 (Jul-Sep)": {
+          "observed_n": 3974,
+          "observed_positive": 943
+        },
+        "Q4 (Oct-Dec)": {
+          "observed_n": 1488,
+          "observed_positive": 504
+        }
+      }
+    },
+    "random": {
+      "observed_n": 13519,
+      "observed_positive": 1583,
+      "observed_rate": 0.11709445964938235,
+      "seed": 222,
+      "p_positive": 0.3,
+      "p_negative": 0.3,
+      "mechanism": "random (MCAR): every contact is reported with probability 0.30",
+      "groups": {
+        "Q1 (Jan-Mar)": {
+          "observed_n": 1349,
+          "observed_positive": 246
+        },
+        "Q2 (Apr-Jun)": {
+          "observed_n": 6637,
+          "observed_positive": 629
+        },
+        "Q3 (Jul-Sep)": {
+          "observed_n": 4092,
+          "observed_positive": 480
+        },
+        "Q4 (Oct-Dec)": {
+          "observed_n": 1441,
+          "observed_positive": 228
+        }
+      }
+    }
+  },
+  "dataset": "UCI Bank Marketing (bank-full.csv), CC BY 4.0",
+  "doi": "10.24432/C5K306",
+  "outcome_definition": "subscribed = yes when the client subscribed a term deposit (y = yes)",
+  "group_column": "contact_quarter",
+  "threshold": {
+    "operator": ">=",
+    "value": 0.2
+  },
+  "true_decision": false,
+  "archive_sha256": "e0bf5f5de5b846e2f18e9d90606637267d46dfa260e0f17bb12e605db5efbeb4"
+}

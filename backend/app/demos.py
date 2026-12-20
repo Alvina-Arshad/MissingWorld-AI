@@ -21,6 +21,11 @@ ROOT = Path(os.environ.get("MW_DATA_ROOT", Path(__file__).resolve().parents[2]))
 SYN = ROOT / "datasets" / "synthetic"
 UCI = ROOT / "datasets" / "public" / "uci_student_performance" / "derived"
 UCI_SRC = "https://archive.ics.uci.edu/dataset/320/student-performance"
+ADULT = ROOT / "datasets" / "public" / "uci_adult" / "derived"
+ADULT_SRC = "https://archive.ics.uci.edu/dataset/2/adult"
+BANK = ROOT / "datasets" / "public" / "uci_bank_marketing" / "derived"
+BANK_SRC = "https://archive.ics.uci.edu/dataset/222/bank+marketing"
+GT = ROOT / "benchmarks" / "ground_truth"
 
 
 def _ds(id_, label, role, path: Path, synthetic, source=None, lic=None):
@@ -58,6 +63,23 @@ def load_builtins() -> None:
     _ds("uci-por-observed-mnar", "UCI masked responses (outcome-dependent)", DatasetRole.observed, UCI / "uci_por_observed_mnar.csv", False, UCI_SRC, lic + " · masked by MissingWorld (seed 649)")
     _ds("uci-por-observed-random", "UCI masked responses (random)", DatasetRole.observed, UCI / "uci_por_observed_random.csv", False, UCI_SRC, lic + " · masked by MissingWorld (seed 320)")
     _doc("doc-uci-brief", "UCI controlled-experiment brief", UCI / "uci_por_experiment_brief.txt", synthetic=True)
+    # Two more controlled experiments on complete public data (scripts/prepare_public_experiments.py)
+    lic = "CC BY 4.0 — Becker, B. & Kohavi, R. (1996). Adult. UCI ML Repository. doi:10.24432/C5XW20"
+    _ds("adult-reference", "UCI Adult — all 48,842 records", DatasetRole.reference, ADULT / "adult_reference.csv", False, ADULT_SRC, lic)
+    _ds("adult-observed-mnar", "UCI Adult masked responses (outcome-dependent)", DatasetRole.observed, ADULT / "adult_observed_mnar.csv", False,
+        ADULT_SRC, lic + " · masked by MissingWorld (seed 48842)")
+    _ds("adult-observed-random", "UCI Adult masked responses (random)", DatasetRole.observed, ADULT / "adult_observed_random.csv", False,
+        ADULT_SRC, lic + " · masked by MissingWorld (seed 2)")
+    _doc("doc-adult-brief", "UCI Adult controlled-experiment brief", ADULT / "adult_experiment_brief.txt", synthetic=True)
+    _doc("doc-adult-brief-random", "UCI Adult controlled-experiment brief (random mask)", ADULT / "adult_experiment_brief_random.txt", synthetic=True)
+    lic = "CC BY 4.0 — Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing. UCI ML Repository. doi:10.24432/C5K306"
+    _ds("bank-reference", "UCI Bank Marketing — all 45,211 contacts", DatasetRole.reference, BANK / "bank_reference.csv", False, BANK_SRC, lic)
+    _ds("bank-observed-mnar", "UCI Bank returned records (outcome-dependent)", DatasetRole.observed, BANK / "bank_observed_mnar.csv", False,
+        BANK_SRC, lic + " · masked by MissingWorld (seed 45211)")
+    _ds("bank-observed-random", "UCI Bank returned records (random)", DatasetRole.observed, BANK / "bank_observed_random.csv", False,
+        BANK_SRC, lic + " · masked by MissingWorld (seed 222)")
+    _doc("doc-bank-brief", "UCI Bank Marketing controlled-experiment brief", BANK / "bank_experiment_brief.txt", synthetic=True)
+    _doc("doc-bank-brief-random", "UCI Bank Marketing controlled-experiment brief (random mask)", BANK / "bank_experiment_brief_random.txt", synthetic=True)
 
 
 def aldermoor_claim() -> Claim:
@@ -112,6 +134,52 @@ def uci_claim() -> Claim:
     )
 
 
+def _truth(name: str) -> dict:
+    import json
+
+    return json.loads((GT / f"{name}_truth.json").read_text())
+
+
+def adult_claim(mask: str = "mnar") -> Claim:
+    d = "doc-adult-brief" if mask == "mnar" else "doc-adult-brief-random"
+    m = _truth("adult")["masks"][mask]
+    return Claim(
+        id=f"claim-adult-{mask}",
+        text="At most 15% of all adults in the extract earn more than $50,000 a year.",
+        claim_type=ClaimType.threshold_comparison, scope=ClaimScope.reference_population,
+        target_population="All 48,842 adults in the census extract", outcome_label="income over $50K",
+        outcome=OutcomeDefinition(column="over_50k", positive_values=["yes"], negative_values=["no"]),
+        reported_value=round(m["observed_rate"], 3), reported_decimals=1, numerator_text="respondents reporting an income above $50,000",
+        denominator_text=f"{m['observed_n']:,} survey respondents", group_column="age_band",
+        threshold=DecisionThreshold(value=0.15, operator=ComparisonOp.le, label="Report conclusion",
+                                    evidence=ground(d, "at most 15% of all adults in the extract earn more than $50,000")),
+        generalizes_to_population=True,
+        uncertainty_flags=["Respondent income share generalised to all adults in the extract"],
+        evidence=ground(d, "at most 15% of all adults in the extract earn more than $50,000 a year."),
+        provenance=Provenance.reference_fixture, status="proposed",
+    )
+
+
+def bank_claim(mask: str = "mnar") -> Claim:
+    d = "doc-bank-brief" if mask == "mnar" else "doc-bank-brief-random"
+    m = _truth("bank")["masks"][mask]
+    return Claim(
+        id=f"claim-bank-{mask}",
+        text="At least 20% of all contacted clients subscribed.",
+        claim_type=ClaimType.threshold_comparison, scope=ClaimScope.reference_population,
+        target_population="All 45,211 client contacts in the campaigns", outcome_label="subscribed",
+        outcome=OutcomeDefinition(column="subscribed", positive_values=["yes"], negative_values=["no"]),
+        reported_value=round(m["observed_rate"], 3), reported_decimals=1, numerator_text="returned records with a subscription",
+        denominator_text=f"{m['observed_n']:,} returned campaign records", group_column="contact_quarter",
+        threshold=DecisionThreshold(value=0.20, operator=ComparisonOp.ge, label="Campaign team conclusion",
+                                    evidence=ground(d, "at least 20% of all contacted clients subscribed")),
+        generalizes_to_population=True,
+        uncertainty_flags=["Subscription rate of returned records generalised to all contacts"],
+        evidence=ground(d, "at least 20% of all contacted clients subscribed."),
+        provenance=Provenance.reference_fixture, status="proposed",
+    )
+
+
 DEMOS = {
     "aldermoor": {
         "id": "aldermoor", "title": "Aldermoor University satisfaction (synthetic)", "synthetic": True,
@@ -139,7 +207,61 @@ DEMOS = {
                                reference_dataset_id="uci-por-reference", reference_key="student_id"),
         "ground_truth": "random",
     },
+    "adult-mnar": {
+        "id": "adult-mnar", "title": "UCI Adult income — controlled masking (outcome-dependent)", "synthetic": False,
+        "summary": "48,842 census records (CC BY 4.0); high earners respond less often. Hidden ground truth available for comparison.",
+        "document_id": "doc-adult-brief", "dictionary_id": None, "claim": lambda: adult_claim("mnar"),
+        "mapping": DataMapping(observed_dataset_id="adult-observed-mnar", observed_key="record_id",
+                               reference_dataset_id="adult-reference", reference_key="record_id"),
+        "ground_truth": "mnar", "truth": "adult",
+    },
+    "adult-random": {
+        "id": "adult-random", "title": "UCI Adult income — controlled masking (random)", "synthetic": False,
+        "summary": "Same 48,842 records with random (MCAR) masking for comparison.",
+        "document_id": "doc-adult-brief-random", "dictionary_id": None, "claim": lambda: adult_claim("random"),
+        "mapping": DataMapping(observed_dataset_id="adult-observed-random", observed_key="record_id",
+                               reference_dataset_id="adult-reference", reference_key="record_id"),
+        "ground_truth": "random", "truth": "adult",
+    },
+    "bank-mnar": {
+        "id": "bank-mnar", "title": "UCI Bank Marketing — controlled masking (selective reporting)", "synthetic": False,
+        "summary": "45,211 telemarketing contacts (CC BY 4.0); successful contacts are reported more often. Hidden ground truth available.",
+        "document_id": "doc-bank-brief", "dictionary_id": None, "claim": lambda: bank_claim("mnar"),
+        "mapping": DataMapping(observed_dataset_id="bank-observed-mnar", observed_key="record_id",
+                               reference_dataset_id="bank-reference", reference_key="record_id"),
+        "ground_truth": "mnar", "truth": "bank",
+    },
+    "bank-random": {
+        "id": "bank-random", "title": "UCI Bank Marketing — controlled masking (random)", "synthetic": False,
+        "summary": "Same 45,211 contacts with random (MCAR) masking for comparison.",
+        "document_id": "doc-bank-brief-random", "dictionary_id": None, "claim": lambda: bank_claim("random"),
+        "mapping": DataMapping(observed_dataset_id="bank-observed-random", observed_key="record_id",
+                               reference_dataset_id="bank-reference", reference_key="record_id"),
+        "ground_truth": "random", "truth": "bank",
+    },
 }
+
+
+def demo_truth(demo_id: str) -> Optional[dict]:
+    """Hidden evaluation ground truth for a controlled-masking demo, in one shape for every dataset."""
+    d = DEMOS.get(demo_id)
+    if not d or not d["ground_truth"]:
+        return None
+    if d.get("truth") is None:
+        t = uci_truth()
+        if t is None:
+            return None
+        return {"N": t["N"], "true_positive": t["true_pass"], "true_rate": t["true_rate"], "mask": d["ground_truth"],
+                "mask_details": t["masks"][d["ground_truth"]], "outcome_definition": t["outcome_definition"], "seeds": t["seeds"]}
+    p = GT / f"{d['truth']}_truth.json"
+    if not p.exists():
+        return None
+    t = _truth(d["truth"])
+    m = t["masks"][d["ground_truth"]]
+    return {"N": t["N"], "true_positive": t["true_positive"], "true_rate": t["true_rate"], "mask": d["ground_truth"],
+            "mask_details": {k: m[k] for k in ("observed_n", "observed_positive", "observed_rate", "p_positive", "p_negative")},
+            "mechanism": m["mechanism"], "outcome_definition": t["outcome_definition"],
+            "seeds": {k: v["seed"] for k, v in t["masks"].items()}}
 
 
 def uci_truth() -> Optional[dict]:
