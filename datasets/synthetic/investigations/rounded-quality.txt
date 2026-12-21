@@ -1,0 +1,10 @@
+Vexa Components: March 2026 Inspection Summary
+
+SYNTHETIC DEMONSTRATION DOCUMENT. Every name and figure below is invented for MissingWorld AI and describes no real organisation.
+
+We inspected 20 units from three production batches. Every inspected unit belongs to exactly one batch.
+Batch A: 7 units inspected, 6 passed (86%).
+Batch B: 6 units inspected, 5 passed (83%).
+Batch C: 7 units inspected, 5 passed (71%).
+Across all 20 inspected units, 80% passed.
+The shipment is released if at least 75% of inspected units pass.

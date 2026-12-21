@@ -1,0 +1,90 @@
+{
+  "title": "Calder University: Graduate Outcomes 2025",
+  "outcome_label": "employed within six months",
+  "groups": [
+    {
+      "id": "graduates",
+      "label": "Calder graduates",
+      "parent": null,
+      "quote": "Calder University had 1,000 graduates in 2025."
+    }
+  ],
+  "partitions": [],
+  "statements": [
+    {
+      "id": "s1",
+      "group": "graduates",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "1,000",
+      "role": "reported",
+      "period": "2025",
+      "quote": "Calder University had 1,000 graduates in 2025."
+    },
+    {
+      "id": "s2",
+      "group": "graduates",
+      "quantity": "observed_count",
+      "op": "=",
+      "value": "400",
+      "role": "reported",
+      "period": null,
+      "quote": "400 graduates answered the outcomes survey, and 340 of them were employed within six months (85%)."
+    },
+    {
+      "id": "s3",
+      "group": "graduates",
+      "quantity": "observed_positive_count",
+      "op": "=",
+      "value": "340",
+      "role": "reported",
+      "period": null,
+      "quote": "400 graduates answered the outcomes survey, and 340 of them were employed within six months (85%)."
+    },
+    {
+      "id": "s4",
+      "group": "graduates",
+      "quantity": "observed_positive_rate",
+      "op": "=",
+      "value": "85%",
+      "role": "reported",
+      "period": null,
+      "quote": "400 graduates answered the outcomes survey, and 340 of them were employed within six months (85%)."
+    },
+    {
+      "id": "s5",
+      "group": "graduates",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "85%",
+      "role": "conclusion",
+      "period": null,
+      "quote": "We conclude that 85% of our graduates were employed within six months, well above the accreditation benchmark."
+    }
+  ],
+  "decision": {
+    "group": "graduates",
+    "op": ">=",
+    "threshold": "70%",
+    "label": "Accreditation benchmark",
+    "quote": "Accreditation requires at least 70% of all graduates to be employed within six months."
+  },
+  "costs": [
+    {
+      "group": "graduates",
+      "cost_per_outcome": "20",
+      "quote": "Contacting a graduate who did not answer costs 20 EUR."
+    }
+  ],
+  "losses": {
+    "wrong_approval": "100,000",
+    "wrong_rejection": "30,000",
+    "delay": null,
+    "budget": null,
+    "quote": "Wrongly claiming the benchmark would cost 100,000 EUR. Wrongly withdrawing the claim would cost 30,000 EUR."
+  },
+  "ambiguities": [],
+  "mapping": null,
+  "document_contains_instructions": false,
+  "notes": "Saved reference extraction written by the developers. Not AI output."
+}

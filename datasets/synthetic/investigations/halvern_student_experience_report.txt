@@ -1,0 +1,21 @@
+Halvern Institute of Technology
+Student Experience Report, Spring 2026
+
+SYNTHETIC DEMONSTRATION DOCUMENT. Halvern Institute of Technology is fictional. Every name and figure in this report was invented for MissingWorld AI; it describes no real institution.
+
+1. Survey coverage
+The Institute enrolled 2,400 students in Spring 2026. Every student is enrolled in exactly one of our three faculties: Engineering, Business and Arts. All enrolled students were invited to the Spring 2026 experience survey, and 600 students responded. Students who did not respond were not contacted again.
+
+2. Results by faculty
+Engineering enrols 900 students. 300 Engineering students responded, and 285 of them said they were satisfied (95%).
+Business enrols 800 students. 180 Business students responded, and 162 of them said they were satisfied (90%).
+Arts enrols 700 students. 120 Arts students responded, and 105 of them said they were satisfied (87.5%).
+
+3. Overall result
+Overall, 94% of respondents were satisfied with their experience at Halvern.
+This means that 92% of our students are satisfied, comfortably above the Board's renewal target.
+
+4. Decision
+The Board renews the Student Experience Programme only if at least 85% of all enrolled students are satisfied.
+If the evidence is insufficient, the Board can commission follow-up interviews with students who did not respond. Interviews cost 40 EUR per student in Engineering, 35 EUR per student in Business and 30 EUR per student in Arts.
+Renewing the programme when fewer than 85% of students are in fact satisfied is estimated to cost 250,000 EUR. Withholding renewal when the target is in fact met is estimated to cost 80,000 EUR. Postponing the decision to collect more evidence costs 15,000 EUR.

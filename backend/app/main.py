@@ -43,6 +43,9 @@ from .models import ENGINE_VERSION, AnalysisRequest, AnalysisResult, DatasetRole
 from .report import build_report, to_markdown, worlds_csv, _safe_cell
 from . import replay as replay_mod
 from .api.p2 import router as p2_router
+from .api.investigation import router as investigation_router
+from .investigation.orchestrator import InvestigationError
+from .engines.compiler import CompileError
 from .engines.multiclaim import MultiClaimError
 from .engines.adversarial import AdversarialError
 from .engines.decision import DecisionError
@@ -59,6 +62,7 @@ ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("MW_CORS_ORIGINS", "http://
 
 app = FastAPI(title="MissingWorld AI", version=ENGINE_VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.include_router(p2_router)
+app.include_router(investigation_router)
 app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST", "PATCH", "DELETE"],
                    allow_headers=["Content-Type", "X-MW-Session"], allow_credentials=False)
 
@@ -106,6 +110,16 @@ async def _adv_err(_, e: AdversarialError):
 
 @app.exception_handler(MultiClaimError)
 async def _mc_err(_, e: MultiClaimError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
+
+
+@app.exception_handler(InvestigationError)
+async def _inv_err(_, e: InvestigationError):
+    return JSONResponse({"error": "investigation", "message": str(e)}, status_code=e.status)
+
+
+@app.exception_handler(CompileError)
+async def _compile_err(_, e: CompileError):
     return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
 
 
@@ -163,9 +177,13 @@ def version():
 def _engine_versions() -> dict:
     from .certificates import verify_certificate
     from .engines import adversarial, decision, multiclaim, sensitivity
+    from .engines import compiler as compiler_mod
+    from .ai import extract_mc as extract_mc_mod
+    from .investigation import orchestrator as orchestrator_mod
     return {"multiclaim": multiclaim.ENGINE, "adversarial": adversarial.ENGINE, "decision": decision.ENGINE,
             "sensitivity": sensitivity.ENGINE, "reliability": rel_mod.RELIABILITY_VERSION, "arena": arena_mod.ARENA_VERSION,
-            "certificate_schema": verify_certificate.SCHEMA, "certificate_verifier": verify_certificate.VERIFIER_VERSION}
+            "certificate_schema": verify_certificate.SCHEMA, "certificate_verifier": verify_certificate.VERIFIER_VERSION,
+            "compiler": compiler_mod.COMPILER_VERSION, "extractor": extract_mc_mod.EXTRACTOR_VERSION, "agent": orchestrator_mod.AGENT_VERSION}
 
 
 @app.get("/api/config")

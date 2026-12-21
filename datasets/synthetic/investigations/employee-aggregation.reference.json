@@ -1,0 +1,107 @@
+{
+  "title": "Northwind Freight: 2026 Staff Engagement Summary",
+  "outcome_label": "engaged",
+  "groups": [
+    {
+      "id": "company",
+      "label": "Northwind Freight employees",
+      "parent": null,
+      "quote": "Northwind Freight employs 1,200 people."
+    },
+    {
+      "id": "operations",
+      "label": "Operations",
+      "parent": "company",
+      "quote": "The Operations department has 700 staff and the Office department has 500 staff."
+    },
+    {
+      "id": "office",
+      "label": "Office",
+      "parent": "company",
+      "quote": "The Operations department has 700 staff and the Office department has 500 staff."
+    }
+  ],
+  "partitions": [
+    {
+      "parent": "company",
+      "exclusive": "unstated",
+      "exhaustive": "unstated",
+      "quote": null
+    }
+  ],
+  "statements": [
+    {
+      "id": "s1",
+      "group": "company",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "1,200",
+      "role": "reported",
+      "period": null,
+      "quote": "Northwind Freight employs 1,200 people."
+    },
+    {
+      "id": "s2",
+      "group": "operations",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "700",
+      "role": "reported",
+      "period": null,
+      "quote": "The Operations department has 700 staff and the Office department has 500 staff."
+    },
+    {
+      "id": "s3",
+      "group": "office",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "500",
+      "role": "reported",
+      "period": null,
+      "quote": "The Operations department has 700 staff and the Office department has 500 staff."
+    },
+    {
+      "id": "s5",
+      "group": "operations",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "70%",
+      "role": "reported",
+      "period": null,
+      "quote": "70% of Operations staff said they were engaged."
+    },
+    {
+      "id": "s6",
+      "group": "office",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "80%",
+      "role": "reported",
+      "period": null,
+      "quote": "80% of Office staff said they were engaged."
+    },
+    {
+      "id": "s4",
+      "group": "company",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "81%",
+      "role": "reported",
+      "period": null,
+      "quote": "Across the company, 81% of employees are engaged."
+    }
+  ],
+  "decision": {
+    "group": "company",
+    "op": ">=",
+    "threshold": "75%",
+    "label": "Leadership goal",
+    "quote": "The leadership goal is met if at least 75% of all employees are engaged."
+  },
+  "costs": [],
+  "losses": null,
+  "ambiguities": [],
+  "mapping": null,
+  "document_contains_instructions": false,
+  "notes": "Saved reference extraction written by the developers. Not AI output."
+}

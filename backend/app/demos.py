@@ -80,6 +80,8 @@ def load_builtins() -> None:
         BANK_SRC, lic + " · masked by MissingWorld (seed 222)")
     _doc("doc-bank-brief", "UCI Bank Marketing controlled-experiment brief", BANK / "bank_experiment_brief.txt", synthetic=True)
     _doc("doc-bank-brief-random", "UCI Bank Marketing controlled-experiment brief (random mask)", BANK / "bank_experiment_brief_random.txt", synthetic=True)
+    from .investigation import presets as inv_presets
+    inv_presets.load()
 
 
 def aldermoor_claim() -> Claim:

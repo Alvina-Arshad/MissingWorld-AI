@@ -1,0 +1,241 @@
+{
+  "title": "Halvern Institute of Technology: Student Experience Report, Spring 2026",
+  "outcome_label": "satisfied",
+  "groups": [
+    {
+      "id": "students",
+      "label": "Halvern students",
+      "parent": null,
+      "quote": "The Institute enrolled 2,400 students in Spring 2026."
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "parent": "students",
+      "quote": "Engineering enrols 900 students."
+    },
+    {
+      "id": "business",
+      "label": "Business",
+      "parent": "students",
+      "quote": "Business enrols 800 students."
+    },
+    {
+      "id": "arts",
+      "label": "Arts",
+      "parent": "students",
+      "quote": "Arts enrols 700 students."
+    }
+  ],
+  "partitions": [
+    {
+      "parent": "students",
+      "exclusive": "stated",
+      "exhaustive": "stated",
+      "quote": "Every student is enrolled in exactly one of our three faculties: Engineering, Business and Arts."
+    }
+  ],
+  "statements": [
+    {
+      "id": "s1",
+      "group": "students",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "2,400",
+      "role": "reported",
+      "period": "Spring 2026",
+      "quote": "The Institute enrolled 2,400 students in Spring 2026."
+    },
+    {
+      "id": "s2",
+      "group": "students",
+      "quantity": "observed_count",
+      "op": "=",
+      "value": "600",
+      "role": "reported",
+      "period": "Spring 2026",
+      "quote": "All enrolled students were invited to the Spring 2026 experience survey, and 600 students responded."
+    },
+    {
+      "id": "s3",
+      "group": "engineering",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "900",
+      "role": "reported",
+      "period": null,
+      "quote": "Engineering enrols 900 students."
+    },
+    {
+      "id": "s4",
+      "group": "engineering",
+      "quantity": "observed_count",
+      "op": "=",
+      "value": "300",
+      "role": "reported",
+      "period": null,
+      "quote": "300 Engineering students responded, and 285 of them said they were satisfied (95%)."
+    },
+    {
+      "id": "s5",
+      "group": "engineering",
+      "quantity": "observed_positive_count",
+      "op": "=",
+      "value": "285",
+      "role": "reported",
+      "period": null,
+      "quote": "300 Engineering students responded, and 285 of them said they were satisfied (95%)."
+    },
+    {
+      "id": "s6",
+      "group": "engineering",
+      "quantity": "observed_positive_rate",
+      "op": "=",
+      "value": "95%",
+      "role": "reported",
+      "period": null,
+      "quote": "300 Engineering students responded, and 285 of them said they were satisfied (95%)."
+    },
+    {
+      "id": "s7",
+      "group": "business",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "800",
+      "role": "reported",
+      "period": null,
+      "quote": "Business enrols 800 students."
+    },
+    {
+      "id": "s8",
+      "group": "business",
+      "quantity": "observed_count",
+      "op": "=",
+      "value": "180",
+      "role": "reported",
+      "period": null,
+      "quote": "180 Business students responded, and 162 of them said they were satisfied (90%)."
+    },
+    {
+      "id": "s9",
+      "group": "business",
+      "quantity": "observed_positive_count",
+      "op": "=",
+      "value": "162",
+      "role": "reported",
+      "period": null,
+      "quote": "180 Business students responded, and 162 of them said they were satisfied (90%)."
+    },
+    {
+      "id": "s10",
+      "group": "business",
+      "quantity": "observed_positive_rate",
+      "op": "=",
+      "value": "90%",
+      "role": "reported",
+      "period": null,
+      "quote": "180 Business students responded, and 162 of them said they were satisfied (90%)."
+    },
+    {
+      "id": "s11",
+      "group": "arts",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "700",
+      "role": "reported",
+      "period": null,
+      "quote": "Arts enrols 700 students."
+    },
+    {
+      "id": "s12",
+      "group": "arts",
+      "quantity": "observed_count",
+      "op": "=",
+      "value": "120",
+      "role": "reported",
+      "period": null,
+      "quote": "120 Arts students responded, and 105 of them said they were satisfied (87.5%)."
+    },
+    {
+      "id": "s13",
+      "group": "arts",
+      "quantity": "observed_positive_count",
+      "op": "=",
+      "value": "105",
+      "role": "reported",
+      "period": null,
+      "quote": "120 Arts students responded, and 105 of them said they were satisfied (87.5%)."
+    },
+    {
+      "id": "s14",
+      "group": "arts",
+      "quantity": "observed_positive_rate",
+      "op": "=",
+      "value": "87.5%",
+      "role": "reported",
+      "period": null,
+      "quote": "120 Arts students responded, and 105 of them said they were satisfied (87.5%)."
+    },
+    {
+      "id": "s15",
+      "group": "students",
+      "quantity": "observed_positive_rate",
+      "op": "=",
+      "value": "94%",
+      "role": "reported",
+      "period": null,
+      "quote": "Overall, 94% of respondents were satisfied with their experience at Halvern."
+    },
+    {
+      "id": "s16",
+      "group": "students",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "92%",
+      "role": "conclusion",
+      "period": null,
+      "quote": "This means that 92% of our students are satisfied, comfortably above the Board's renewal target."
+    }
+  ],
+  "decision": {
+    "group": "students",
+    "op": ">=",
+    "threshold": "85%",
+    "label": "Board renewal target",
+    "quote": "The Board renews the Student Experience Programme only if at least 85% of all enrolled students are satisfied."
+  },
+  "costs": [
+    {
+      "group": "engineering",
+      "cost_per_outcome": "40",
+      "quote": "Interviews cost 40 EUR per student in Engineering, 35 EUR per student in Business and 30 EUR per student in Arts."
+    },
+    {
+      "group": "business",
+      "cost_per_outcome": "35",
+      "quote": "Interviews cost 40 EUR per student in Engineering, 35 EUR per student in Business and 30 EUR per student in Arts."
+    },
+    {
+      "group": "arts",
+      "cost_per_outcome": "30",
+      "quote": "Interviews cost 40 EUR per student in Engineering, 35 EUR per student in Business and 30 EUR per student in Arts."
+    }
+  ],
+  "losses": {
+    "wrong_approval": "250,000",
+    "wrong_rejection": "80,000",
+    "delay": "15,000",
+    "budget": null,
+    "quote": "Renewing the programme when fewer than 85% of students are in fact satisfied is estimated to cost 250,000 EUR."
+  },
+  "ambiguities": [],
+  "mapping": {
+    "group_column": "faculty",
+    "outcome_column": "satisfied",
+    "positive_values": [
+      "Yes"
+    ]
+  },
+  "document_contains_instructions": false,
+  "notes": "Saved reference extraction written by the developers for the synthetic demo. Not AI output."
+}
