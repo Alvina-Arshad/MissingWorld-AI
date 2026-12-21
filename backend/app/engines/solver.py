@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import functools
 import math
+import os
 import threading
 import time
 from dataclasses import dataclass, field
@@ -28,7 +29,65 @@ from .core import to_fraction
 # thread pool. Concurrent requests corrupted the shared context ("ASSERTION
 # VIOLATION", "Value cannot be converted into a Z3 Boolean value"). Solves take
 # well under a millisecond, so serialising them costs nothing.
-_Z3_LOCK = threading.RLock()
+#
+# Serialising is not enough on its own: Python's garbage collector can release
+# Z3 objects on any thread at any time, outside the lock, and reference counts
+# on one shared context are not thread-safe. Under concurrent sessions this
+# corrupted the default context (a crash, and a hang in its destructor at exit).
+# So every outermost locked section also gets its own fresh Z3 context: z3py
+# takes its default context from z3.z3.main_ctx(), which returns the section's
+# context while one is active. Objects from different sections never share a
+# context, and the process-wide default context is never touched.
+import z3.z3 as _z3mod  # noqa: E402
+
+_ORIG_MAIN_CTX = _z3mod.main_ctx
+_TLS = threading.local()
+
+
+def _section_ctx():
+    c = getattr(_TLS, "ctx", None)
+    if c is not None:
+        return c
+    if os.environ.get("MW_Z3_STRICT") == "1":   # tests: any Z3 use outside a locked section is a bug
+        raise RuntimeError("Z3 used outside a _Z3_LOCK section")
+    return _ORIG_MAIN_CTX()
+
+
+_z3mod.main_ctx = _section_ctx
+z3.main_ctx = _section_ctx
+
+
+class _Z3Guard:
+    """Re-entrant lock whose outermost acquisition installs a fresh Z3 context for this thread."""
+
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+
+    def __enter__(self):
+        self._lock.acquire()
+        depth = getattr(_TLS, "depth", 0)
+        if depth == 0:
+            _TLS.ctx = z3.Context()
+        _TLS.depth = depth + 1
+        return self
+
+    def __exit__(self, *exc):
+        try:
+            _TLS.depth -= 1
+            if _TLS.depth == 0:
+                _TLS.ctx = None
+        finally:
+            self._lock.release()
+        return False
+
+    def acquire(self, *a, **k):          # lock-compatible API for any caller that uses it directly
+        return self.__enter__() is not None
+
+    def release(self):
+        self.__exit__(None, None, None)
+
+
+_Z3_LOCK = _Z3Guard()
 
 
 def _z3_serialised(fn):

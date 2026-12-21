@@ -119,7 +119,8 @@ function CrossModel({ runs, providers }: { runs: SavedRun[]; providers: Provider
               <th className="text-right">Unsupported A · B</th><th className="text-right">Tokens A · B</th><th className="text-right">Answered A · B</th></tr></thead>
             <tbody>{runs.map((r) => (
               <tr key={r.name}>
-                <td><span className="font-medium">{r.models_that_answered.join(", ") || "–"}</span><span className="block text-xs text-muted num">{r.run_started_utc?.slice(0, 10)} · {r.model_calls} calls</span></td>
+                <td><span className="font-medium">{r.models_that_answered.join(", ") || "–"}</span><span className="block text-xs text-muted num">{r.run_started_utc?.slice(0, 10)} · {r.model_calls} calls</span>
+                  {r.stopped && <span className="block text-xs text-warn">Partial run: {r.stopped.replace(/_/g, " ")}. Too few answers to compare.</span>}</td>
                 <td className="text-right">{cell(r.headline.unassisted)}</td><td className="text-right">{cell(r.headline.assisted)}</td>
                 <td className="text-right num">{r.headline.unassisted.unsupported_conclusions} · {r.headline.assisted.unsupported_conclusions}</td>
                 <td className="text-right num">{r.headline.unassisted.tokens_mean == null ? "–" : int(Math.round(r.headline.unassisted.tokens_mean))} · {r.headline.assisted.tokens_mean == null ? "–" : int(Math.round(r.headline.assisted.tokens_mean))}</td>

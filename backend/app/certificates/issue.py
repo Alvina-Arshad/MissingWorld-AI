@@ -63,17 +63,17 @@ def reseal(cert: dict) -> dict:
 def farkas(rows: list[dict]) -> Optional[dict]:
     """Multipliers proving the rows infeasible over the reals, found exactly with Z3 over the
     rationals; None if the rows are feasible over the reals (or the search fails)."""
-    lam = {r["id"]: z3.Real(f"l{i}") for i, r in enumerate(rows)}
-    base = []
-    for r in rows:
-        if r["s"] != "=":
-            base.append(lam[r["id"]] >= 0)
-    vars_ = sorted({v for r in rows for v in r["a"]})
-    for v in vars_:
-        base.append(z3.Sum([z3.RealVal(str(r["a"][v])) * lam[r["id"]] for r in rows if v in r["a"]]) == 0)
-    C = z3.Sum([z3.RealVal(str(r["c"])) * lam[r["id"]] for r in rows if r["c"] != 0] or [z3.RealVal(0)])
-    strict = [lam[r["id"]] for r in rows if r["s"] == "<"]
     with _Z3_LOCK:
+        lam = {r["id"]: z3.Real(f"l{i}") for i, r in enumerate(rows)}
+        base = []
+        for r in rows:
+            if r["s"] != "=":
+                base.append(lam[r["id"]] >= 0)
+        vars_ = sorted({v for r in rows for v in r["a"]})
+        for v in vars_:
+            base.append(z3.Sum([z3.RealVal(str(r["a"][v])) * lam[r["id"]] for r in rows if v in r["a"]]) == 0)
+        C = z3.Sum([z3.RealVal(str(r["c"])) * lam[r["id"]] for r in rows if r["c"] != 0] or [z3.RealVal(0)])
+        strict = [lam[r["id"]] for r in rows if r["s"] == "<"]
         for extra in ([C == 1], [C == 0, z3.Sum(strict) == 1] if strict else None):
             if extra is None:
                 continue
@@ -95,10 +95,10 @@ def farkas(rows: list[dict]) -> Optional[dict]:
 
 
 def _int_world(spec: dict, rows: list[dict], nonlinear: list[dict]) -> Optional[dict]:
-    Vs = {}
-    for g in spec["groups"]:
-        Vs[f"n:{g['id']}"], Vs[f"p:{g['id']}"] = z3.Int(f"n_{g['id']}"), z3.Int(f"p_{g['id']}")
     with _Z3_LOCK:
+        Vs = {}
+        for g in spec["groups"]:
+            Vs[f"n:{g['id']}"], Vs[f"p:{g['id']}"] = z3.Int(f"n_{g['id']}"), z3.Int(f"p_{g['id']}")
         s = z3.Solver()
         s.set("timeout", 5000)
         for r in rows:
