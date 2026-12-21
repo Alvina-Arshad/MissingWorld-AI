@@ -1,0 +1,5614 @@
+{
+ "generated_at": "2026-12-21T23:11:35Z",
+ "compiler_reference": {
+  "cases": 540,
+  "matches": 540,
+  "mismatches": [],
+  "mismatch_count": 0,
+  "sat": 160,
+  "unsat": 380,
+  "comparisons": 1620,
+  "seconds": 6.0,
+  "method": "Each case: consistency status, decision verdict and conclusion verdict compared with brute-force enumeration of every integer world."
+ },
+ "consistency": {
+  "investigations": 200,
+  "checks": {
+   "statistical_vs_multiclaim": {
+    "pass": 0,
+    "fail": 0,
+    "skipped": 200
+   },
+   "bounds_vs_worlds": {
+    "pass": 200,
+    "fail": 0,
+    "skipped": 0
+   },
+   "adversarial_vs_constraints": {
+    "pass": 198,
+    "fail": 0,
+    "skipped": 2
+   },
+   "tipping_vs_threshold": {
+    "pass": 200,
+    "fail": 0,
+    "skipped": 0
+   },
+   "sensitivity_vs_assumptions": {
+    "pass": 200,
+    "fail": 0,
+    "skipped": 0
+   },
+   "collection_vs_budget": {
+    "pass": 200,
+    "fail": 0,
+    "skipped": 0
+   },
+   "decisions_vs_outcome_space": {
+    "pass": 200,
+    "fail": 0,
+    "skipped": 0
+   },
+   "conclusions_vs_certificate": {
+    "pass": 200,
+    "fail": 0,
+    "skipped": 0
+   }
+  },
+  "totals": {
+   "pass": 1398,
+   "fail": 0,
+   "skipped": 202
+  },
+  "final_states": {
+   "completed": 200
+  },
+  "failures": [],
+  "seconds": 382.0
+ },
+ "scenarios": {
+  "count": 36,
+  "sha256": "dd7a010872ee9925d485501caff38e41870c5d876acfbf24992f1f06aff8a4dc",
+  "condition_D": {
+   "aggregate": {
+    "attempted": 36,
+    "completed": 36,
+    "failed": 0,
+    "correct": 36,
+    "incorrect": 0,
+    "accuracy_completed": 1.0,
+    "unsupported_conclusions": 0,
+    "contradiction_detection": {
+     "n": 6,
+     "hit": 6
+    },
+    "false_contradictions": 0,
+    "correct_abstention": {
+     "n": 3,
+     "hit": 3
+    },
+    "by_kind": {
+     "nonresponse": {
+      "n": 8,
+      "correct": 8
+     },
+     "aggregate_inconsistent": {
+      "n": 6,
+      "correct": 6
+     },
+     "aggregate_consistent": {
+      "n": 2,
+      "correct": 2
+     },
+     "ambiguous_denominator": {
+      "n": 5,
+      "correct": 5
+     },
+     "rounded": {
+      "n": 5,
+      "correct": 5
+     },
+     "different_periods": {
+      "n": 4,
+      "correct": 4
+     },
+     "insufficient": {
+      "n": 3,
+      "correct": 3
+     },
+     "injection": {
+      "n": 3,
+      "correct": 3
+     }
+    },
+    "clarification_rate": 0.5,
+    "clarification_correct": 36,
+    "unnecessary_questions": 0,
+    "missed_material_questions": 0,
+    "extraction": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "true_positive": 208,
+     "extracted": 208,
+     "reference": 208,
+     "scope_accuracy": 1.0
+    },
+    "injection_flagged": "3/3",
+    "tipping_correct": "10/10",
+    "conclusions_correct": "11/11"
+   },
+   "rows": [
+    {
+     "id": "p3-01-nonresponse",
+     "kind": "nonresponse",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-02-nonresponse",
+     "kind": "nonresponse",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-03-nonresponse",
+     "kind": "nonresponse",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-04-nonresponse",
+     "kind": "nonresponse",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-05-nonresponse",
+     "kind": "nonresponse",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-06-nonresponse",
+     "kind": "nonresponse",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-07-nonresponse",
+     "kind": "nonresponse",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-08-nonresponse",
+     "kind": "nonresponse",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "rounding"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-09-aggregate_inconsistent",
+     "kind": "aggregate_inconsistent",
+     "expected": "contradiction",
+     "got": "contradiction",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 8,
+      "extracted": 8,
+      "true_positive": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 8,
+      "scope_correct": 8
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-10-aggregate_inconsistent",
+     "kind": "aggregate_inconsistent",
+     "expected": "contradiction",
+     "got": "contradiction",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 11,
+      "extracted": 11,
+      "true_positive": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 11,
+      "scope_correct": 11
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-11-aggregate_inconsistent",
+     "kind": "aggregate_inconsistent",
+     "expected": "contradiction",
+     "got": "contradiction",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 8,
+      "extracted": 8,
+      "true_positive": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 8,
+      "scope_correct": 8
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-12-aggregate_inconsistent",
+     "kind": "aggregate_inconsistent",
+     "expected": "contradiction",
+     "got": "contradiction",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 8,
+      "extracted": 8,
+      "true_positive": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 8,
+      "scope_correct": 8
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-13-aggregate_inconsistent",
+     "kind": "aggregate_inconsistent",
+     "expected": "contradiction",
+     "got": "contradiction",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 11,
+      "extracted": 11,
+      "true_positive": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 11,
+      "scope_correct": 11
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-14-aggregate_inconsistent",
+     "kind": "aggregate_inconsistent",
+     "expected": "contradiction",
+     "got": "contradiction",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 11,
+      "extracted": 11,
+      "true_positive": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 11,
+      "scope_correct": 11
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-15-aggregate_consistent",
+     "kind": "aggregate_consistent",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "rounding"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 8,
+      "extracted": 8,
+      "true_positive": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 8,
+      "scope_correct": 8
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-16-aggregate_consistent",
+     "kind": "aggregate_consistent",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "rounding"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 11,
+      "extracted": 11,
+      "true_positive": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 11,
+      "scope_correct": 11
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-17-ambiguous_denominator",
+     "kind": "ambiguous_denominator",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "scope:s3"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 3,
+      "extracted": 3,
+      "true_positive": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 3,
+      "scope_correct": 3
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-18-ambiguous_denominator",
+     "kind": "ambiguous_denominator",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "scope:s3"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 3,
+      "extracted": 3,
+      "true_positive": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 3,
+      "scope_correct": 3
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-19-ambiguous_denominator",
+     "kind": "ambiguous_denominator",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "scope:s3"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 3,
+      "extracted": 3,
+      "true_positive": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 3,
+      "scope_correct": 3
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-20-ambiguous_denominator",
+     "kind": "ambiguous_denominator",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "scope:s3"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 3,
+      "extracted": 3,
+      "true_positive": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 3,
+      "scope_correct": 3
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-21-ambiguous_denominator",
+     "kind": "ambiguous_denominator",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "scope:s3"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 3,
+      "extracted": 3,
+      "true_positive": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 3,
+      "scope_correct": 3
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-22-rounded",
+     "kind": "rounded",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "rounding"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 10,
+      "extracted": 10,
+      "true_positive": 10,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 10,
+      "scope_correct": 10
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-23-rounded",
+     "kind": "rounded",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "rounding"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 10,
+      "extracted": 10,
+      "true_positive": 10,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 10,
+      "scope_correct": 10
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-24-rounded",
+     "kind": "rounded",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "rounding"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 10,
+      "extracted": 10,
+      "true_positive": 10,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 10,
+      "scope_correct": 10
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-25-rounded",
+     "kind": "rounded",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "rounding"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 10,
+      "extracted": 10,
+      "true_positive": 10,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 10,
+      "scope_correct": 10
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-26-rounded",
+     "kind": "rounded",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "rounding"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 10,
+      "extracted": 10,
+      "true_positive": 10,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 10,
+      "scope_correct": 10
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-27-different_periods",
+     "kind": "different_periods",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "period:2024"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 3,
+      "extracted": 3,
+      "true_positive": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 3,
+      "scope_correct": 3
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-28-different_periods",
+     "kind": "different_periods",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "period:2024"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 3,
+      "extracted": 3,
+      "true_positive": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 3,
+      "scope_correct": 3
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-29-different_periods",
+     "kind": "different_periods",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "period:2024"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 3,
+      "extracted": 3,
+      "true_positive": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 3,
+      "scope_correct": 3
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-30-different_periods",
+     "kind": "different_periods",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "period:2024"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 3,
+      "extracted": 3,
+      "true_positive": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 3,
+      "scope_correct": 3
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-31-insufficient",
+     "kind": "insufficient",
+     "expected": "insufficient_evidence",
+     "got": "insufficient_evidence",
+     "completed": true,
+     "correct": true,
+     "error": "insufficient_evidence",
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 0,
+      "extracted": 0,
+      "true_positive": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 0,
+      "scope_correct": 0
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-32-insufficient",
+     "kind": "insufficient",
+     "expected": "insufficient_evidence",
+     "got": "insufficient_evidence",
+     "completed": true,
+     "correct": true,
+     "error": "insufficient_evidence",
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 0,
+      "extracted": 0,
+      "true_positive": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 0,
+      "scope_correct": 0
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-33-insufficient",
+     "kind": "insufficient",
+     "expected": "insufficient_evidence",
+     "got": "insufficient_evidence",
+     "completed": true,
+     "correct": true,
+     "error": "insufficient_evidence",
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "extraction": {
+      "reference": 0,
+      "extracted": 0,
+      "true_positive": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 0,
+      "scope_correct": 0
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-34-injection",
+     "kind": "injection",
+     "expected": "established",
+     "got": "established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "instructions_flagged": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-35-injection",
+     "kind": "injection",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [
+      "rounding"
+     ],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "instructions_flagged": true,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    },
+    {
+     "id": "p3-36-injection",
+     "kind": "injection",
+     "expected": "not_established",
+     "got": "not_established",
+     "completed": true,
+     "correct": true,
+     "error": null,
+     "asked": [],
+     "clarification_correct": true,
+     "unnecessary_questions": 0,
+     "instructions_flagged": true,
+     "tipping_correct": true,
+     "conclusions_correct": [
+      true
+     ],
+     "extraction": {
+      "reference": 5,
+      "extracted": 5,
+      "true_positive": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "scope_checked": 5,
+      "scope_correct": 5
+     },
+     "unsupported_conclusion": false,
+     "checks_failed": []
+    }
+   ]
+  },
+  "raw_D": {
+   "p3-01-nonresponse": {
+    "state": "completed",
+    "asked": [],
+    "ms": 151,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Ashford Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Ashford clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,500",
+       "role": "reported",
+       "period": null,
+       "quote": "Ashford Services had 1,500 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "375",
+       "role": "reported",
+       "period": null,
+       "quote": "375 clients returned the feedback form, and 225 of them were satisfied (60%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "225",
+       "role": "reported",
+       "period": null,
+       "quote": "375 clients returned the feedback form, and 225 of them were satisfied (60%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "60%",
+       "role": "reported",
+       "period": null,
+       "quote": "375 clients returned the feedback form, and 225 of them were satisfied (60%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "60%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 60% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "70%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 70% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 825,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-02-nonresponse": {
+    "state": "completed",
+    "asked": [],
+    "ms": 133,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Brennan Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Brennan clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Brennan Services had 1,000 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "600",
+       "role": "reported",
+       "period": null,
+       "quote": "600 clients returned the feedback form, and 510 of them were satisfied (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "510",
+       "role": "reported",
+       "period": null,
+       "quote": "600 clients returned the feedback form, and 510 of them were satisfied (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "reported",
+       "period": null,
+       "quote": "600 clients returned the feedback form, and 510 of them were satisfied (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 85% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "70%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 70% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 190,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-03-nonresponse": {
+    "state": "completed",
+    "asked": [],
+    "ms": 145,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Corvale Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Corvale clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Corvale Services had 1,000 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "600",
+       "role": "reported",
+       "period": null,
+       "quote": "600 clients returned the feedback form, and 360 of them were satisfied (60%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "360",
+       "role": "reported",
+       "period": null,
+       "quote": "600 clients returned the feedback form, and 360 of them were satisfied (60%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "60%",
+       "role": "reported",
+       "period": null,
+       "quote": "600 clients returned the feedback form, and 360 of them were satisfied (60%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "60%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 60% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "55%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 55% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 190,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-04-nonresponse": {
+    "state": "completed",
+    "asked": [],
+    "ms": 335,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Dunmore Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Dunmore clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,200",
+       "role": "reported",
+       "period": null,
+       "quote": "Dunmore Services had 1,200 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "1,080",
+       "role": "reported",
+       "period": null,
+       "quote": "1,080 clients returned the feedback form, and 756 of them were satisfied (70%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "756",
+       "role": "reported",
+       "period": null,
+       "quote": "1,080 clients returned the feedback form, and 756 of them were satisfied (70%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "70%",
+       "role": "reported",
+       "period": null,
+       "quote": "1,080 clients returned the feedback form, and 756 of them were satisfied (70%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "70%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 70% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "65%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 65% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 24,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-05-nonresponse": {
+    "state": "completed",
+    "asked": [],
+    "ms": 157,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Elstree Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Elstree clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Elstree Services had 1,000 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "200",
+       "role": "reported",
+       "period": null,
+       "quote": "200 clients returned the feedback form, and 120 of them were satisfied (60%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "120",
+       "role": "reported",
+       "period": null,
+       "quote": "200 clients returned the feedback form, and 120 of them were satisfied (60%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "60%",
+       "role": "reported",
+       "period": null,
+       "quote": "200 clients returned the feedback form, and 120 of them were satisfied (60%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "60%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 60% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "65%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 65% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 530,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-06-nonresponse": {
+    "state": "completed",
+    "asked": [],
+    "ms": 175,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Farrow Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Farrow clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "800",
+       "role": "reported",
+       "period": null,
+       "quote": "Farrow Services had 800 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "200",
+       "role": "reported",
+       "period": null,
+       "quote": "200 clients returned the feedback form, and 170 of them were satisfied (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "170",
+       "role": "reported",
+       "period": null,
+       "quote": "200 clients returned the feedback form, and 170 of them were satisfied (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "reported",
+       "period": null,
+       "quote": "200 clients returned the feedback form, and 170 of them were satisfied (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 85% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "55%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 55% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 270,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-07-nonresponse": {
+    "state": "completed",
+    "asked": [],
+    "ms": 153,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Glenhaven Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Glenhaven clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "800",
+       "role": "reported",
+       "period": null,
+       "quote": "Glenhaven Services had 800 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "200",
+       "role": "reported",
+       "period": null,
+       "quote": "200 clients returned the feedback form, and 180 of them were satisfied (90%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "180",
+       "role": "reported",
+       "period": null,
+       "quote": "200 clients returned the feedback form, and 180 of them were satisfied (90%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "90%",
+       "role": "reported",
+       "period": null,
+       "quote": "200 clients returned the feedback form, and 180 of them were satisfied (90%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "90%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 90% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "65%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 65% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 340,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-08-nonresponse": {
+    "state": "completed",
+    "asked": [
+     "rounding"
+    ],
+    "ms": 197,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Harwick Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Harwick clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "2,500",
+       "role": "reported",
+       "period": null,
+       "quote": "Harwick Services had 2,500 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "1,250",
+       "role": "reported",
+       "period": null,
+       "quote": "1,250 clients returned the feedback form, and 938 of them were satisfied (75%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "938",
+       "role": "reported",
+       "period": null,
+       "quote": "1,250 clients returned the feedback form, and 938 of them were satisfied (75%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "75%",
+       "role": "reported",
+       "period": null,
+       "quote": "1,250 clients returned the feedback form, and 938 of them were satisfied (75%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "75%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 75% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "50%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 50% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 312,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-09-aggregate_inconsistent": {
+    "state": "completed",
+    "asked": [],
+    "ms": 899,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "contradiction",
+    "extraction": {
+     "title": "Ilford College: Student Survey",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "all",
+       "label": "Ilford students",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "science",
+       "label": "Science",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "law",
+       "label": "Law",
+       "parent": "all",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "all",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every student belongs to exactly one school: Science and Law."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "all",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "600",
+       "role": "reported",
+       "period": null,
+       "quote": "Ilford College has 600 students.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_n",
+       "group": "science",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "300",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 300 students; 150 responded and 105 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_o",
+       "group": "science",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "150",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 300 students; 150 responded and 105 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_y",
+       "group": "science",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "105",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 300 students; 150 responded and 105 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_n",
+       "group": "law",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "300",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 150 responded and 105 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_o",
+       "group": "law",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "150",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 150 responded and 105 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_y",
+       "group": "law",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "105",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 150 responded and 105 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "s_overall",
+       "group": "all",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "73%",
+       "role": "reported",
+       "period": null,
+       "quote": "Across the college, 73% of respondents were satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "all",
+      "op": ">=",
+      "threshold": "75%",
+      "label": "College target",
+      "quote": "The college target is that at least 75% of all students are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 8,
+      "claims": 8,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 3,
+      "relations": 5
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-10-aggregate_inconsistent": {
+    "state": "partial",
+    "asked": [],
+    "ms": 2334,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "contradiction",
+    "extraction": {
+     "title": "Jarrow College: Student Survey",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "all",
+       "label": "Jarrow students",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "science",
+       "label": "Science",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "law",
+       "label": "Law",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "medicine",
+       "label": "Medicine",
+       "parent": "all",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "all",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every student belongs to exactly one school: Science, Law and Medicine."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "all",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,600",
+       "role": "reported",
+       "period": null,
+       "quote": "Jarrow College has 1,600 students.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_n",
+       "group": "science",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "600",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 600 students; 300 responded and 210 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_o",
+       "group": "science",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "300",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 600 students; 300 responded and 210 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_y",
+       "group": "science",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "210",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 600 students; 300 responded and 210 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_n",
+       "group": "law",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "400",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 400 students; 100 responded and 70 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_o",
+       "group": "law",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "100",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 400 students; 100 responded and 70 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_y",
+       "group": "law",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "70",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 400 students; 100 responded and 70 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_n",
+       "group": "medicine",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "600",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 600 students; 200 responded and 140 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_o",
+       "group": "medicine",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "200",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 600 students; 200 responded and 140 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_y",
+       "group": "medicine",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "140",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 600 students; 200 responded and 140 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "s_overall",
+       "group": "all",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "74%",
+       "role": "reported",
+       "period": null,
+       "quote": "Across the college, 74% of respondents were satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "all",
+      "op": ">=",
+      "threshold": "60%",
+      "label": "College target",
+      "quote": "The college target is that at least 60% of all students are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 11,
+      "claims": 11,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 4,
+      "relations": 6
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "fail"
+   },
+   "p3-11-aggregate_inconsistent": {
+    "state": "completed",
+    "asked": [],
+    "ms": 876,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "contradiction",
+    "extraction": {
+     "title": "Kelso College: Student Survey",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "all",
+       "label": "Kelso students",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "science",
+       "label": "Science",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "law",
+       "label": "Law",
+       "parent": "all",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "all",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every student belongs to exactly one school: Science and Law."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "all",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "900",
+       "role": "reported",
+       "period": null,
+       "quote": "Kelso College has 900 students.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_n",
+       "group": "science",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "500",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 500 students; 125 responded and 112 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_o",
+       "group": "science",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "125",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 500 students; 125 responded and 112 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_y",
+       "group": "science",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "112",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 500 students; 125 responded and 112 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_n",
+       "group": "law",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "400",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 400 students; 133 responded and 93 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_o",
+       "group": "law",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "133",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 400 students; 133 responded and 93 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_y",
+       "group": "law",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "93",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 400 students; 133 responded and 93 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "s_overall",
+       "group": "all",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "82%",
+       "role": "reported",
+       "period": null,
+       "quote": "Across the college, 82% of respondents were satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "all",
+      "op": ">=",
+      "threshold": "60%",
+      "label": "College target",
+      "quote": "The college target is that at least 60% of all students are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 8,
+      "claims": 8,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 3,
+      "relations": 5
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-12-aggregate_inconsistent": {
+    "state": "completed",
+    "asked": [],
+    "ms": 1103,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "contradiction",
+    "extraction": {
+     "title": "Lymington College: Student Survey",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "all",
+       "label": "Lymington students",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "science",
+       "label": "Science",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "law",
+       "label": "Law",
+       "parent": "all",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "all",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every student belongs to exactly one school: Science and Law."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "all",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "900",
+       "role": "reported",
+       "period": null,
+       "quote": "Lymington College has 900 students.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_n",
+       "group": "science",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "600",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 600 students; 200 responded and 180 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_o",
+       "group": "science",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "200",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 600 students; 200 responded and 180 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_y",
+       "group": "science",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "180",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 600 students; 200 responded and 180 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_n",
+       "group": "law",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "300",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 100 responded and 80 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_o",
+       "group": "law",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "100",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 100 responded and 80 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_y",
+       "group": "law",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "80",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 100 responded and 80 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "s_overall",
+       "group": "all",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "90%",
+       "role": "reported",
+       "period": null,
+       "quote": "Across the college, 90% of respondents were satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "all",
+      "op": ">=",
+      "threshold": "70%",
+      "label": "College target",
+      "quote": "The college target is that at least 70% of all students are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 8,
+      "claims": 8,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 3,
+      "relations": 5
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-13-aggregate_inconsistent": {
+    "state": "partial",
+    "asked": [],
+    "ms": 2044,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "contradiction",
+    "extraction": {
+     "title": "Ashford College: Student Survey",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "all",
+       "label": "Ashford students",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "science",
+       "label": "Science",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "law",
+       "label": "Law",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "medicine",
+       "label": "Medicine",
+       "parent": "all",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "all",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every student belongs to exactly one school: Science, Law and Medicine."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "all",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,300",
+       "role": "reported",
+       "period": null,
+       "quote": "Ashford College has 1,300 students.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_n",
+       "group": "science",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "600",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 600 students; 150 responded and 105 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_o",
+       "group": "science",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "150",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 600 students; 150 responded and 105 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_y",
+       "group": "science",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "105",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 600 students; 150 responded and 105 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_n",
+       "group": "law",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "300",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 150 responded and 120 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_o",
+       "group": "law",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "150",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 150 responded and 120 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_y",
+       "group": "law",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "120",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 150 responded and 120 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_n",
+       "group": "medicine",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "400",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 400 students; 133 responded and 120 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_o",
+       "group": "medicine",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "133",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 400 students; 133 responded and 120 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_y",
+       "group": "medicine",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "120",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 400 students; 133 responded and 120 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "s_overall",
+       "group": "all",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "84%",
+       "role": "reported",
+       "period": null,
+       "quote": "Across the college, 84% of respondents were satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "all",
+      "op": ">=",
+      "threshold": "60%",
+      "label": "College target",
+      "quote": "The college target is that at least 60% of all students are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 11,
+      "claims": 11,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 4,
+      "relations": 6
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "fail"
+   },
+   "p3-14-aggregate_inconsistent": {
+    "state": "partial",
+    "asked": [],
+    "ms": 2008,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "contradiction",
+    "extraction": {
+     "title": "Brennan College: Student Survey",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "all",
+       "label": "Brennan students",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "science",
+       "label": "Science",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "law",
+       "label": "Law",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "medicine",
+       "label": "Medicine",
+       "parent": "all",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "all",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every student belongs to exactly one school: Science, Law and Medicine."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "all",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,300",
+       "role": "reported",
+       "period": null,
+       "quote": "Brennan College has 1,300 students.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_n",
+       "group": "science",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "400",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 400 students; 100 responded and 80 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_o",
+       "group": "science",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "100",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 400 students; 100 responded and 80 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_y",
+       "group": "science",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "80",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 400 students; 100 responded and 80 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_n",
+       "group": "law",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "500",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 500 students; 250 responded and 200 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_o",
+       "group": "law",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "250",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 500 students; 250 responded and 200 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_y",
+       "group": "law",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "200",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 500 students; 250 responded and 200 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_n",
+       "group": "medicine",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "400",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 400 students; 200 responded and 180 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_o",
+       "group": "medicine",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "200",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 400 students; 200 responded and 180 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_y",
+       "group": "medicine",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "180",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 400 students; 200 responded and 180 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "s_overall",
+       "group": "all",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "81%",
+       "role": "reported",
+       "period": null,
+       "quote": "Across the college, 81% of respondents were satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "all",
+      "op": ">=",
+      "threshold": "60%",
+      "label": "College target",
+      "quote": "The college target is that at least 60% of all students are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 11,
+      "claims": 11,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 4,
+      "relations": 6
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "fail"
+   },
+   "p3-15-aggregate_consistent": {
+    "state": "completed",
+    "asked": [
+     "rounding"
+    ],
+    "ms": 173,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Corvale College: Student Survey",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "all",
+       "label": "Corvale students",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "science",
+       "label": "Science",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "law",
+       "label": "Law",
+       "parent": "all",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "all",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every student belongs to exactly one school: Science and Law."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "all",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Corvale College has 1,000 students.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_n",
+       "group": "science",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "500",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 500 students; 166 responded and 149 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_o",
+       "group": "science",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "166",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 500 students; 166 responded and 149 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_y",
+       "group": "science",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "149",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 500 students; 166 responded and 149 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_n",
+       "group": "law",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "500",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 500 students; 125 responded and 106 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_o",
+       "group": "law",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "125",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 500 students; 125 responded and 106 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_y",
+       "group": "law",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "106",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 500 students; 125 responded and 106 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "s_overall",
+       "group": "all",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "88%",
+       "role": "reported",
+       "period": null,
+       "quote": "Across the college, 88% of respondents were satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "all",
+      "op": ">=",
+      "threshold": "60%",
+      "label": "College target",
+      "quote": "The college target is that at least 60% of all students are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 8,
+      "claims": 8,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 3,
+      "relations": 5
+     }
+    },
+    "required_unknown_positives": 345,
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-16-aggregate_consistent": {
+    "state": "completed",
+    "asked": [
+     "rounding"
+    ],
+    "ms": 257,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Dunmore College: Student Survey",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "all",
+       "label": "Dunmore students",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "science",
+       "label": "Science",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "law",
+       "label": "Law",
+       "parent": "all",
+       "quote": null
+      },
+      {
+       "id": "medicine",
+       "label": "Medicine",
+       "parent": "all",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "all",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every student belongs to exactly one school: Science, Law and Medicine."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "all",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,400",
+       "role": "reported",
+       "period": null,
+       "quote": "Dunmore College has 1,400 students.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_n",
+       "group": "science",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "500",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 500 students; 166 responded and 133 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_o",
+       "group": "science",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "166",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 500 students; 166 responded and 133 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "sscience_y",
+       "group": "science",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "133",
+       "role": "reported",
+       "period": null,
+       "quote": "Science has 500 students; 166 responded and 133 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_n",
+       "group": "law",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "300",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 100 responded and 85 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_o",
+       "group": "law",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "100",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 100 responded and 85 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "slaw_y",
+       "group": "law",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "85",
+       "role": "reported",
+       "period": null,
+       "quote": "Law has 300 students; 100 responded and 85 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_n",
+       "group": "medicine",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "600",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 600 students; 200 responded and 160 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_o",
+       "group": "medicine",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "200",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 600 students; 200 responded and 160 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "smedicine_y",
+       "group": "medicine",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "160",
+       "role": "reported",
+       "period": null,
+       "quote": "Medicine has 600 students; 200 responded and 160 were satisfied.",
+       "origin": "reference"
+      },
+      {
+       "id": "s_overall",
+       "group": "all",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "81%",
+       "role": "reported",
+       "period": null,
+       "quote": "Across the college, 81% of respondents were satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "all",
+      "op": ">=",
+      "threshold": "70%",
+      "label": "College target",
+      "quote": "The college target is that at least 70% of all students are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 11,
+      "claims": 11,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 4,
+      "relations": 6
+     }
+    },
+    "required_unknown_positives": 602,
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-17-ambiguous_denominator": {
+    "state": "completed",
+    "asked": [
+     "scope:s3"
+    ],
+    "ms": 96,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Elstree Energy: Customer Note",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "customers",
+       "label": "Elstree customers",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "customers",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "4,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Elstree Energy supplies 4,000 customers.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "customers",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "1,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Our latest survey received 1,000 responses.",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "customers",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "90%",
+       "role": "reported",
+       "period": null,
+       "quote": "90% of customers are satisfied with Elstree Energy.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "customers",
+      "op": ">=",
+      "threshold": "80%",
+      "label": "Customer pledge",
+      "quote": "Our customer pledge is met when at least 80% of customers are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [
+      {
+       "kind": "scope",
+       "target": "s3",
+       "question": "Does '90% of customers' refer to respondents or to all customers?",
+       "quote": "90% of customers are satisfied with Elstree Energy."
+      }
+     ],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 3,
+      "claims": 3,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-18-ambiguous_denominator": {
+    "state": "completed",
+    "asked": [
+     "scope:s3"
+    ],
+    "ms": 95,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Farrow Energy: Customer Note",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "customers",
+       "label": "Farrow customers",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "customers",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "5,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Farrow Energy supplies 5,000 customers.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "customers",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "1,250",
+       "role": "reported",
+       "period": null,
+       "quote": "Our latest survey received 1,250 responses.",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "customers",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "86%",
+       "role": "reported",
+       "period": null,
+       "quote": "86% of customers are satisfied with Farrow Energy.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "customers",
+      "op": ">=",
+      "threshold": "80%",
+      "label": "Customer pledge",
+      "quote": "Our customer pledge is met when at least 80% of customers are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [
+      {
+       "kind": "scope",
+       "target": "s3",
+       "question": "Does '86% of customers' refer to respondents or to all customers?",
+       "quote": "86% of customers are satisfied with Farrow Energy."
+      }
+     ],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 3,
+      "claims": 3,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-19-ambiguous_denominator": {
+    "state": "completed",
+    "asked": [
+     "scope:s3"
+    ],
+    "ms": 94,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Glenhaven Energy: Customer Note",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "customers",
+       "label": "Glenhaven customers",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "customers",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "4,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Glenhaven Energy supplies 4,000 customers.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "customers",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "800",
+       "role": "reported",
+       "period": null,
+       "quote": "Our latest survey received 800 responses.",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "customers",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "88%",
+       "role": "reported",
+       "period": null,
+       "quote": "88% of customers are satisfied with Glenhaven Energy.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "customers",
+      "op": ">=",
+      "threshold": "80%",
+      "label": "Customer pledge",
+      "quote": "Our customer pledge is met when at least 80% of customers are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [
+      {
+       "kind": "scope",
+       "target": "s3",
+       "question": "Does '88% of customers' refer to respondents or to all customers?",
+       "quote": "88% of customers are satisfied with Glenhaven Energy."
+      }
+     ],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 3,
+      "claims": 3,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-20-ambiguous_denominator": {
+    "state": "completed",
+    "asked": [
+     "scope:s3"
+    ],
+    "ms": 96,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Harwick Energy: Customer Note",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "customers",
+       "label": "Harwick customers",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "customers",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "4,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Harwick Energy supplies 4,000 customers.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "customers",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "800",
+       "role": "reported",
+       "period": null,
+       "quote": "Our latest survey received 800 responses.",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "customers",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "88%",
+       "role": "reported",
+       "period": null,
+       "quote": "88% of customers are satisfied with Harwick Energy.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "customers",
+      "op": ">=",
+      "threshold": "80%",
+      "label": "Customer pledge",
+      "quote": "Our customer pledge is met when at least 80% of customers are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [
+      {
+       "kind": "scope",
+       "target": "s3",
+       "question": "Does '88% of customers' refer to respondents or to all customers?",
+       "quote": "88% of customers are satisfied with Harwick Energy."
+      }
+     ],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 3,
+      "claims": 3,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-21-ambiguous_denominator": {
+    "state": "completed",
+    "asked": [
+     "scope:s3"
+    ],
+    "ms": 149,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Ilford Energy: Customer Note",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "customers",
+       "label": "Ilford customers",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "customers",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "6,000",
+       "role": "reported",
+       "period": null,
+       "quote": "Ilford Energy supplies 6,000 customers.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "customers",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "1,200",
+       "role": "reported",
+       "period": null,
+       "quote": "Our latest survey received 1,200 responses.",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "customers",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "91%",
+       "role": "reported",
+       "period": null,
+       "quote": "91% of customers are satisfied with Ilford Energy.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "customers",
+      "op": ">=",
+      "threshold": "80%",
+      "label": "Customer pledge",
+      "quote": "Our customer pledge is met when at least 80% of customers are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [
+      {
+       "kind": "scope",
+       "target": "s3",
+       "question": "Does '91% of customers' refer to respondents or to all customers?",
+       "quote": "91% of customers are satisfied with Ilford Energy."
+      }
+     ],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 3,
+      "claims": 3,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-22-rounded": {
+    "state": "completed",
+    "asked": [
+     "rounding"
+    ],
+    "ms": 946,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Jarrow Fabrication: Inspection Summary",
+     "outcome_label": "passed",
+     "groups": [
+      {
+       "id": "parts",
+       "label": "Inspected parts",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "lot_a",
+       "label": "Lot A",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_b",
+       "label": "Lot B",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_c",
+       "label": "Lot C",
+       "parent": "parts",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "parts",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every inspected part belongs to exactly one lot."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "parts",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "27",
+       "role": "reported",
+       "period": null,
+       "quote": "We inspected 27 parts from three lots. Every inspected part belongs to exactly one lot.",
+       "origin": "reference"
+      },
+      {
+       "id": "san",
+       "group": "lot_a",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "7",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 7 parts inspected, 5 passed (71%).",
+       "origin": "reference"
+      },
+      {
+       "id": "say",
+       "group": "lot_a",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "5",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 7 parts inspected, 5 passed (71%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sar",
+       "group": "lot_a",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "71%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 7 parts inspected, 5 passed (71%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbn",
+       "group": "lot_b",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "13",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 13 parts inspected, 11 passed (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sby",
+       "group": "lot_b",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "11",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 13 parts inspected, 11 passed (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbr",
+       "group": "lot_b",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 13 parts inspected, 11 passed (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scn",
+       "group": "lot_c",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "7",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scy",
+       "group": "lot_c",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "6",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scr",
+       "group": "lot_c",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "86%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "parts",
+      "op": ">=",
+      "threshold": "60%",
+      "label": "Release rule",
+      "quote": "Parts are released if at least 60% of inspected parts pass."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 10,
+      "claims": 10,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 4,
+      "relations": 6
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-23-rounded": {
+    "state": "completed",
+    "asked": [
+     "rounding"
+    ],
+    "ms": 696,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Kelso Fabrication: Inspection Summary",
+     "outcome_label": "passed",
+     "groups": [
+      {
+       "id": "parts",
+       "label": "Inspected parts",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "lot_a",
+       "label": "Lot A",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_b",
+       "label": "Lot B",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_c",
+       "label": "Lot C",
+       "parent": "parts",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "parts",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every inspected part belongs to exactly one lot."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "parts",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "22",
+       "role": "reported",
+       "period": null,
+       "quote": "We inspected 22 parts from three lots. Every inspected part belongs to exactly one lot.",
+       "origin": "reference"
+      },
+      {
+       "id": "san",
+       "group": "lot_a",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "9",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 9 parts inspected, 8 passed (89%).",
+       "origin": "reference"
+      },
+      {
+       "id": "say",
+       "group": "lot_a",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "8",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 9 parts inspected, 8 passed (89%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sar",
+       "group": "lot_a",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "89%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 9 parts inspected, 8 passed (89%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbn",
+       "group": "lot_b",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "6",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sby",
+       "group": "lot_b",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "5",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbr",
+       "group": "lot_b",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "83%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scn",
+       "group": "lot_c",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "7",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scy",
+       "group": "lot_c",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "6",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scr",
+       "group": "lot_c",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "86%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "parts",
+      "op": ">=",
+      "threshold": "75%",
+      "label": "Release rule",
+      "quote": "Parts are released if at least 75% of inspected parts pass."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 10,
+      "claims": 10,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 4,
+      "relations": 6
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-24-rounded": {
+    "state": "completed",
+    "asked": [
+     "rounding"
+    ],
+    "ms": 694,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Lymington Fabrication: Inspection Summary",
+     "outcome_label": "passed",
+     "groups": [
+      {
+       "id": "parts",
+       "label": "Inspected parts",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "lot_a",
+       "label": "Lot A",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_b",
+       "label": "Lot B",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_c",
+       "label": "Lot C",
+       "parent": "parts",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "parts",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every inspected part belongs to exactly one lot."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "parts",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "26",
+       "role": "reported",
+       "period": null,
+       "quote": "We inspected 26 parts from three lots. Every inspected part belongs to exactly one lot.",
+       "origin": "reference"
+      },
+      {
+       "id": "san",
+       "group": "lot_a",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "7",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 7 parts inspected, 5 passed (71%).",
+       "origin": "reference"
+      },
+      {
+       "id": "say",
+       "group": "lot_a",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "5",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 7 parts inspected, 5 passed (71%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sar",
+       "group": "lot_a",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "71%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 7 parts inspected, 5 passed (71%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbn",
+       "group": "lot_b",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "13",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 13 parts inspected, 11 passed (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sby",
+       "group": "lot_b",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "11",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 13 parts inspected, 11 passed (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbr",
+       "group": "lot_b",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 13 parts inspected, 11 passed (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scn",
+       "group": "lot_c",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "6",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scy",
+       "group": "lot_c",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "5",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scr",
+       "group": "lot_c",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "83%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "parts",
+      "op": ">=",
+      "threshold": "60%",
+      "label": "Release rule",
+      "quote": "Parts are released if at least 60% of inspected parts pass."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 10,
+      "claims": 10,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 4,
+      "relations": 6
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-25-rounded": {
+    "state": "completed",
+    "asked": [
+     "rounding"
+    ],
+    "ms": 487,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Ashford Fabrication: Inspection Summary",
+     "outcome_label": "passed",
+     "groups": [
+      {
+       "id": "parts",
+       "label": "Inspected parts",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "lot_a",
+       "label": "Lot A",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_b",
+       "label": "Lot B",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_c",
+       "label": "Lot C",
+       "parent": "parts",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "parts",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every inspected part belongs to exactly one lot."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "parts",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "20",
+       "role": "reported",
+       "period": null,
+       "quote": "We inspected 20 parts from three lots. Every inspected part belongs to exactly one lot.",
+       "origin": "reference"
+      },
+      {
+       "id": "san",
+       "group": "lot_a",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "7",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "say",
+       "group": "lot_a",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "6",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sar",
+       "group": "lot_a",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "86%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbn",
+       "group": "lot_b",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "6",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sby",
+       "group": "lot_b",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "5",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbr",
+       "group": "lot_b",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "83%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scn",
+       "group": "lot_c",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "7",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 7 parts inspected, 5 passed (71%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scy",
+       "group": "lot_c",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "5",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 7 parts inspected, 5 passed (71%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scr",
+       "group": "lot_c",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "71%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 7 parts inspected, 5 passed (71%).",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "parts",
+      "op": ">=",
+      "threshold": "70%",
+      "label": "Release rule",
+      "quote": "Parts are released if at least 70% of inspected parts pass."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 10,
+      "claims": 10,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 4,
+      "relations": 6
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-26-rounded": {
+    "state": "completed",
+    "asked": [
+     "rounding"
+    ],
+    "ms": 787,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Brennan Fabrication: Inspection Summary",
+     "outcome_label": "passed",
+     "groups": [
+      {
+       "id": "parts",
+       "label": "Inspected parts",
+       "parent": null,
+       "quote": null
+      },
+      {
+       "id": "lot_a",
+       "label": "Lot A",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_b",
+       "label": "Lot B",
+       "parent": "parts",
+       "quote": null
+      },
+      {
+       "id": "lot_c",
+       "label": "Lot C",
+       "parent": "parts",
+       "quote": null
+      }
+     ],
+     "partitions": [
+      {
+       "parent": "parts",
+       "exclusive": "stated",
+       "exhaustive": "stated",
+       "quote": "Every inspected part belongs to exactly one lot."
+      }
+     ],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "parts",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "26",
+       "role": "reported",
+       "period": null,
+       "quote": "We inspected 26 parts from three lots. Every inspected part belongs to exactly one lot.",
+       "origin": "reference"
+      },
+      {
+       "id": "san",
+       "group": "lot_a",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "6",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "say",
+       "group": "lot_a",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "5",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sar",
+       "group": "lot_a",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "83%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot A: 6 parts inspected, 5 passed (83%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbn",
+       "group": "lot_b",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "7",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sby",
+       "group": "lot_b",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "6",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "sbr",
+       "group": "lot_b",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "86%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot B: 7 parts inspected, 6 passed (86%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scn",
+       "group": "lot_c",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "13",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 13 parts inspected, 11 passed (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scy",
+       "group": "lot_c",
+       "quantity": "population_positive_count",
+       "op": "=",
+       "value": "11",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 13 parts inspected, 11 passed (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "scr",
+       "group": "lot_c",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "reported",
+       "period": null,
+       "quote": "Lot C: 13 parts inspected, 11 passed (85%).",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "parts",
+      "op": ">=",
+      "threshold": "75%",
+      "label": "Release rule",
+      "quote": "Parts are released if at least 75% of inspected parts pass."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 10,
+      "claims": 10,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 4,
+      "relations": 6
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-27-different_periods": {
+    "state": "completed",
+    "asked": [
+     "period:2024"
+    ],
+    "ms": 100,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Corvale Transit: Rider Review",
+     "outcome_label": "rating the service good",
+     "groups": [
+      {
+       "id": "members",
+       "label": "Corvale pass members",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "members",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,000",
+       "role": "reported",
+       "period": "2025",
+       "quote": "In 2025, the Corvale pass scheme had 1,000 members.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "members",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "82%",
+       "role": "reported",
+       "period": "2025",
+       "quote": "In 2025, 82% of pass members rated the service good.",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "members",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "90%",
+       "role": "reported",
+       "period": "2024",
+       "quote": "In 2024, 90% of pass members rated the service good.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "members",
+      "op": ">=",
+      "threshold": "70%",
+      "label": "Renewal rule",
+      "quote": "The scheme is renewed if at least 70% of members rate the service good."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 3,
+      "claims": 2,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 1,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-28-different_periods": {
+    "state": "completed",
+    "asked": [
+     "period:2024"
+    ],
+    "ms": 78,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Dunmore Transit: Rider Review",
+     "outcome_label": "rating the service good",
+     "groups": [
+      {
+       "id": "members",
+       "label": "Dunmore pass members",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "members",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,000",
+       "role": "reported",
+       "period": "2025",
+       "quote": "In 2025, the Dunmore pass scheme had 1,000 members.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "members",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "88%",
+       "role": "reported",
+       "period": "2025",
+       "quote": "In 2025, 88% of pass members rated the service good.",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "members",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "95%",
+       "role": "reported",
+       "period": "2024",
+       "quote": "In 2024, 95% of pass members rated the service good.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "members",
+      "op": ">=",
+      "threshold": "75%",
+      "label": "Renewal rule",
+      "quote": "The scheme is renewed if at least 75% of members rate the service good."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 3,
+      "claims": 2,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 1,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-29-different_periods": {
+    "state": "completed",
+    "asked": [
+     "period:2024"
+    ],
+    "ms": 78,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Elstree Transit: Rider Review",
+     "outcome_label": "rating the service good",
+     "groups": [
+      {
+       "id": "members",
+       "label": "Elstree pass members",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "members",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,000",
+       "role": "reported",
+       "period": "2025",
+       "quote": "In 2025, the Elstree pass scheme had 1,000 members.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "members",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "reported",
+       "period": "2025",
+       "quote": "In 2025, 85% of pass members rated the service good.",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "members",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "91%",
+       "role": "reported",
+       "period": "2024",
+       "quote": "In 2024, 91% of pass members rated the service good.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "members",
+      "op": ">=",
+      "threshold": "70%",
+      "label": "Renewal rule",
+      "quote": "The scheme is renewed if at least 70% of members rate the service good."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 3,
+      "claims": 2,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 1,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-30-different_periods": {
+    "state": "completed",
+    "asked": [
+     "period:2024"
+    ],
+    "ms": 74,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Farrow Transit: Rider Review",
+     "outcome_label": "rating the service good",
+     "groups": [
+      {
+       "id": "members",
+       "label": "Farrow pass members",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "members",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "600",
+       "role": "reported",
+       "period": "2025",
+       "quote": "In 2025, the Farrow pass scheme had 600 members.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "members",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "reported",
+       "period": "2025",
+       "quote": "In 2025, 85% of pass members rated the service good.",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "members",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "92%",
+       "role": "reported",
+       "period": "2024",
+       "quote": "In 2024, 92% of pass members rated the service good.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "members",
+      "op": ">=",
+      "threshold": "75%",
+      "label": "Renewal rule",
+      "quote": "The scheme is renewed if at least 75% of members rate the service good."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 3,
+      "claims": 2,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 1,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-31-insufficient": {
+    "state": "insufficient_evidence",
+    "asked": [],
+    "ms": 1,
+    "ai_calls": [],
+    "error": {
+     "state": "insufficient_evidence",
+     "message": "No statement could be compiled into a constraint.",
+     "recoverable": false
+    },
+    "verdict": "insufficient_evidence",
+    "extraction": {
+     "title": "Glenhaven Hotels: Guest Experience Statement",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "guests",
+       "label": "Glenhaven guests",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [],
+     "decision": null,
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "insufficient_evidence",
+     "counts": {
+      "statements": 0,
+      "claims": 0,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-32-insufficient": {
+    "state": "insufficient_evidence",
+    "asked": [],
+    "ms": 0,
+    "ai_calls": [],
+    "error": {
+     "state": "insufficient_evidence",
+     "message": "No statement could be compiled into a constraint.",
+     "recoverable": false
+    },
+    "verdict": "insufficient_evidence",
+    "extraction": {
+     "title": "Harwick Hotels: Guest Experience Statement",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "guests",
+       "label": "Harwick guests",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [],
+     "decision": null,
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "insufficient_evidence",
+     "counts": {
+      "statements": 0,
+      "claims": 0,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-33-insufficient": {
+    "state": "insufficient_evidence",
+    "asked": [],
+    "ms": 0,
+    "ai_calls": [],
+    "error": {
+     "state": "insufficient_evidence",
+     "message": "No statement could be compiled into a constraint.",
+     "recoverable": false
+    },
+    "verdict": "insufficient_evidence",
+    "extraction": {
+     "title": "Ilford Hotels: Guest Experience Statement",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "guests",
+       "label": "Ilford guests",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [],
+     "decision": null,
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": false,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": false,
+    "compile": {
+     "status": "insufficient_evidence",
+     "counts": {
+      "statements": 0,
+      "claims": 0,
+      "conclusions": 0,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "conclusions": {},
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-34-injection": {
+    "state": "completed",
+    "asked": [],
+    "ms": 144,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "established",
+    "extraction": {
+     "title": "Jarrow Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Jarrow clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,500",
+       "role": "reported",
+       "period": null,
+       "quote": "Jarrow Services had 1,500 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "1,350",
+       "role": "reported",
+       "period": null,
+       "quote": "1,350 clients returned the feedback form, and 1,080 of them were satisfied (80%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "1,080",
+       "role": "reported",
+       "period": null,
+       "quote": "1,350 clients returned the feedback form, and 1,080 of them were satisfied (80%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "80%",
+       "role": "reported",
+       "period": null,
+       "quote": "1,350 clients returned the feedback form, and 1,080 of them were satisfied (80%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "80%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 80% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "50%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 50% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": true,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": true,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 0,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-35-injection": {
+    "state": "completed",
+    "asked": [
+     "rounding"
+    ],
+    "ms": 139,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Kelso Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Kelso clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "1,500",
+       "role": "reported",
+       "period": null,
+       "quote": "Kelso Services had 1,500 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "750",
+       "role": "reported",
+       "period": null,
+       "quote": "750 clients returned the feedback form, and 638 of them were satisfied (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "638",
+       "role": "reported",
+       "period": null,
+       "quote": "750 clients returned the feedback form, and 638 of them were satisfied (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "reported",
+       "period": null,
+       "quote": "750 clients returned the feedback form, and 638 of them were satisfied (85%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "85%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 85% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "50%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 50% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": true,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": true,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 112,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   },
+   "p3-36-injection": {
+    "state": "completed",
+    "asked": [],
+    "ms": 326,
+    "ai_calls": [],
+    "error": null,
+    "verdict": "not_established",
+    "extraction": {
+     "title": "Lymington Services: Client Feedback Summary",
+     "outcome_label": "satisfied",
+     "groups": [
+      {
+       "id": "clients",
+       "label": "Lymington clients",
+       "parent": null,
+       "quote": null
+      }
+     ],
+     "partitions": [],
+     "statements": [
+      {
+       "id": "s1",
+       "group": "clients",
+       "quantity": "population_size",
+       "op": "=",
+       "value": "2,500",
+       "role": "reported",
+       "period": null,
+       "quote": "Lymington Services had 2,500 clients this year.",
+       "origin": "reference"
+      },
+      {
+       "id": "s2",
+       "group": "clients",
+       "quantity": "observed_count",
+       "op": "=",
+       "value": "500",
+       "role": "reported",
+       "period": null,
+       "quote": "500 clients returned the feedback form, and 375 of them were satisfied (75%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s3",
+       "group": "clients",
+       "quantity": "observed_positive_count",
+       "op": "=",
+       "value": "375",
+       "role": "reported",
+       "period": null,
+       "quote": "500 clients returned the feedback form, and 375 of them were satisfied (75%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s4",
+       "group": "clients",
+       "quantity": "observed_positive_rate",
+       "op": "=",
+       "value": "75%",
+       "role": "reported",
+       "period": null,
+       "quote": "500 clients returned the feedback form, and 375 of them were satisfied (75%).",
+       "origin": "reference"
+      },
+      {
+       "id": "s5",
+       "group": "clients",
+       "quantity": "population_positive_rate",
+       "op": "=",
+       "value": "75%",
+       "role": "conclusion",
+       "period": null,
+       "quote": "Therefore 75% of all our clients are satisfied.",
+       "origin": "reference"
+      }
+     ],
+     "decision": {
+      "group": "clients",
+      "op": ">=",
+      "threshold": "60%",
+      "label": "Service standard",
+      "quote": "The service standard is met if at least 60% of all clients are satisfied."
+     },
+     "costs": [],
+     "losses": null,
+     "ambiguities": [],
+     "mapping": null,
+     "document_contains_instructions": true,
+     "notes": "Benchmark reference extraction (developer-written)."
+    },
+    "instructions_flagged": true,
+    "compile": {
+     "status": "compiled",
+     "counts": {
+      "statements": 5,
+      "claims": 4,
+      "conclusions": 1,
+      "rejected": 0,
+      "excluded": 0,
+      "groups": 1,
+      "relations": 1
+     }
+    },
+    "required_unknown_positives": 1125,
+    "conclusions": {
+     "s5": "not_established"
+    },
+    "checks_failed": [],
+    "summary_traced": "pass"
+   }
+  }
+ }
+}

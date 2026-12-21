@@ -1,6 +1,11 @@
 import type { AnalysisRequest } from "./types";
 
-const BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") ?? "";
+// Split hosting: the static frontend on Deployxa calls the API on Render (CORS allows only that origin).
+// Everywhere else (Render, Docker, local, CI) the API is same-origin unless VITE_API_BASE is set at build time.
+const SPLIT_HOSTS: Record<string, string> = { "missingworld-ai.deployxa.online": "https://missingworld-ai.onrender.com" };
+const host = typeof window !== "undefined" ? window.location.hostname : "";
+export const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) || SPLIT_HOSTS[host] || "").replace(/\/$/, "");
+const BASE = API_BASE;
 
 function sessionId(): string {
   let s = localStorage.getItem("mw.session");

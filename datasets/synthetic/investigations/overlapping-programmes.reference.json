@@ -1,0 +1,117 @@
+{
+  "title": "Westmere Council: Housing Support Review 2025",
+  "outcome_label": "finding costs manageable",
+  "groups": [
+    {
+      "id": "households",
+      "label": "Helped households",
+      "parent": null,
+      "quote": "In total, 1,000 households were helped by at least one programme in 2025."
+    },
+    {
+      "id": "rent",
+      "label": "Rent Support households",
+      "parent": "households",
+      "quote": "In 2025, the Rent Support programme helped 600 households and the Energy Grant programme helped 500 households."
+    },
+    {
+      "id": "energy",
+      "label": "Energy Grant households",
+      "parent": "households",
+      "quote": "In 2025, the Rent Support programme helped 600 households and the Energy Grant programme helped 500 households."
+    }
+  ],
+  "partitions": [
+    {
+      "parent": "households",
+      "exclusive": "denied",
+      "exhaustive": "stated",
+      "quote": "In total, 1,000 households were helped by at least one programme in 2025."
+    }
+  ],
+  "statements": [
+    {
+      "id": "s1",
+      "group": "households",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "1,000",
+      "role": "reported",
+      "period": "2025",
+      "quote": "In total, 1,000 households were helped by at least one programme in 2025."
+    },
+    {
+      "id": "s2",
+      "group": "rent",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "600",
+      "role": "reported",
+      "period": "2025",
+      "quote": "In 2025, the Rent Support programme helped 600 households and the Energy Grant programme helped 500 households."
+    },
+    {
+      "id": "s3",
+      "group": "energy",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "500",
+      "role": "reported",
+      "period": "2025",
+      "quote": "In 2025, the Rent Support programme helped 600 households and the Energy Grant programme helped 500 households."
+    },
+    {
+      "id": "s4",
+      "group": "rent",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "90%",
+      "role": "reported",
+      "period": "2025",
+      "quote": "In 2025, 90% of Rent Support households and 80% of Energy Grant households said their housing costs had become manageable."
+    },
+    {
+      "id": "s5",
+      "group": "energy",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "80%",
+      "role": "reported",
+      "period": "2025",
+      "quote": "In 2025, 90% of Rent Support households and 80% of Energy Grant households said their housing costs had become manageable."
+    },
+    {
+      "id": "s6",
+      "group": "rent",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "95%",
+      "role": "reported",
+      "period": "2024",
+      "quote": "In 2024, 95% of Rent Support households said their housing costs had become manageable."
+    },
+    {
+      "id": "s7",
+      "group": "households",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "86%",
+      "role": "conclusion",
+      "period": null,
+      "quote": "Overall, 86% of the households we helped now find their housing costs manageable."
+    }
+  ],
+  "decision": {
+    "group": "households",
+    "op": ">=",
+    "threshold": "80%",
+    "label": "Continuation threshold",
+    "quote": "The Council continues both programmes if at least 80% of helped households find their housing costs manageable."
+  },
+  "costs": [],
+  "losses": null,
+  "ambiguities": [],
+  "mapping": null,
+  "document_contains_instructions": false,
+  "notes": "Saved reference extraction written by the developers. Not AI output."
+}

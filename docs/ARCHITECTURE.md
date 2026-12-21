@@ -75,6 +75,16 @@ The analysis is deterministic: the same inputs give the same `input_hash` and th
 - **Version.** `GET /api/version` returns the deployed commit (from `RENDER_GIT_COMMIT` or `MW_GIT_COMMIT`, validated) and every engine's version.
 - **Z3 concurrency.** `_Z3_LOCK` is re-entrant; its outermost acquisition installs a fresh `z3.Context` for that section. With `MW_Z3_STRICT=1` (set for all tests) any Z3 use outside a section raises.
 
+## P3 additions
+
+![Architecture](architecture-final.svg)
+
+- **Pipeline.** `ai/extract_mc.py` (typed multi-claim extraction) → `engines/compiler.py` (the only text-to-constraint step, deterministic) → `investigation/orchestrator.py` (bounded state machine, one step per `/advance` call) → `investigation/tools.py` (29 typed tools with prerequisites and SHA-256 provenance) → `engines/consistency.py` (8 cross-engine checks) → `investigation/report.py` (traced findings, sealed report) → `certificates/issue.py` + `certificates/signing.py` (Ed25519). See [AUTONOMOUS_INVESTIGATION.md](AUTONOMOUS_INVESTIGATION.md) and [CONSTRAINT_COMPILER.md](CONSTRAINT_COMPILER.md).
+- **Encoding.** Each group g becomes engine groups `g` and `g__obs`, the known-outcome subset, so respondent figures and population figures can never be confused by the solver.
+- **State.** Investigations live in an in-memory registry per session, with a 2-hour TTL and at most 6 per session. Each has its own lock, so one session cannot advance another's run.
+- **HTTP hardening.** `security.py` adds a CSP and Permissions-Policy, per-session and per-address rate limits on calculation, AI and upload endpoints, and a queueing cap on calculations in progress.
+- **Split hosting.** The frontend maps `missingworld-ai.deployxa.online` to the Render API (`lib/api.ts`), and CORS allows only that origin.
+
 ## Trust boundaries
 
 | Boundary | Control |

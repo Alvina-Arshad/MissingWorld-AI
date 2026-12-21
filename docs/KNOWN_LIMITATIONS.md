@@ -42,20 +42,32 @@
 
 ## P2 engines
 
-- **Multi-Claim Reality Engine.** Specifications come from presets, the editor or the Scenario Builder; AI extraction of multi-claim specifications from a document is not implemented. Linear claims are decided exactly; comparisons of two rates with variable group sizes are non-linear and may return `unknown` (reported, never treated as a conflict). The minimum-cardinality conflict search stops after 400 subset checks and says so. Inconsistent 8-group reports took about 0.55 s locally; larger reports take longer, and each check has a timeout.
+- **Multi-Claim Reality Engine.** On this page, specifications come from presets, the editor or the Scenario Builder. Since P3, the Autonomous Investigation page extracts them from documents (see below). Linear claims are decided exactly; comparisons of two rates with variable group sizes are non-linear and may return `unknown` (reported, never treated as a conflict). The minimum-cardinality conflict search stops after 400 subset checks and says so. Inconsistent 8-group reports took about 0.55 s locally; larger reports take longer, and each check has a timeout.
 - **Adversarial Evidence Engine.** "Fewest changes" is measured against a reference world, which is an assumption (by default: unknowns follow each group's observed rate, labelled as a modelling choice). A counterexample is hypothetical.
 - **Decision Strategy Optimizer.** The plan search is exhaustive only up to 20,000 plans; larger problems (including Aldermoor) search a documented candidate set and the result is labelled approximate. The benchmark (8,456 / 8,456) covers only problems small enough for exhaustive search. Losses are the user's; the tool does not choose them. Collection is assumed to succeed (no follow-up non-response).
 - **Sensitivity Laboratory.** MNAR models are illustrations of chosen mechanisms; the data cannot tell MCAR, MAR and MNAR apart. The γ tipping point is found by bisection to relative width 10⁻⁶ (the bracket is checked exactly); δ is exact.
-- **Proof certificates.** SHA-256 digests are not signatures. Some results (minimum cardinality, optimality of repairs and of some objectives, integrality-only conflicts) are solver-only and the verifier reports them as not independently checked (exit code 3). 2 of 1,378 resealed edits in the benchmark were not detected, because the edited witness world still satisfied every constraint.
+- **Proof certificates.** Signed (Ed25519) only when `MW_SIGNING_KEY` is configured; otherwise the SHA-256 digest is integrity only, not a signature. A signature says who issued a certificate, not that its inputs describe the world. Some results (minimum cardinality, optimality of repairs and of some objectives, integrality-only conflicts) are solver-only and the verifier reports them as not independently checked (exit code 3). 2 of 1,378 resealed edits in the benchmark were not detected, because the edited witness world still satisfied every constraint.
 - **Evidence Dependency Graph.** Built only from steps the server recorded in this browser session; it does not see work done in another session, and a restart clears it.
 - **Scenario Builder.** Fictional presets only; at most 8 subgroups; contradictions are introduced by shifting one stated rate by whole percentage points (up to 50) and reported as not found otherwise.
 - **Throughput.** Z3 work is serialised for correctness, so concurrent sessions do not run solver work in parallel (11.7–16.7 sessions/s locally at 1–16 workers; the free host is slower).
 
-## Deferred from the P2 plan
+## Autonomous Investigation (P3)
 
-- **Autonomous discovery agent.** Not built beyond the existing bounded investigation agent (allow-listed tools, aggregates only, at most 8 steps).
+- **Extraction schema scope.** Six quantity types of one binary outcome per report: sizes, known-outcome counts, positive counts and rates, for everyone or for known outcomes only. Means, medians, multi-category outcomes and cross-group comparisons in prose are kept as notes, not compiled.
+- **Decisions only on whole groups.** "60% of inspected parts" cannot be placed on the inspected subset. When Gemini models the inspected parts as a sample of a larger, unknown population, the honest verdict for that model is *not established*. This caused 5 of the 7 live benchmark errors.
+- **Scope defaults are conservative.** When a scope question is open, the default reading is limited to known outcomes. A report that really meant "everyone" is therefore under-claimed until the user confirms the wider reading.
+- **Denominator safeguard heuristics.** Wording such as "all", "every", "entire", "whole", "total", or the group's size in the quote, counts as covering everyone. Other phrasings that mean the same thing still trigger the question.
+- **Not blind.** The safeguard and the conservative AI-scope default were added after live failures. The second has not been re-measured live.
+- **AI accuracy.** On 36 live scenarios the pipeline (29/36) and Gemini alone (28/36) were about equally accurate. The pipeline's advantages are traceability, contradiction detection (6/6 vs 2/4), certificates and quota resilience, not raw accuracy.
+- **Limits.** 12 groups and 60 statements per extraction, 10 clarification dimensions, 4 conditional scenarios, 60 agent steps and 6 investigations per session. Investigations live in memory for 2 hours.
+- **Throughput.** About 25 complete investigations a minute on a laptop, and far fewer on the free host. Whole-run API requests are shed with 503 under heavy parallel load (4 of 32 at 16 clients locally).
+- **Cross-engine checks** compare engines that share the compiled model. They cannot detect an extraction that is wrong in the same way for every engine.
+
+## Deferred
+
 - **Further AI providers.** Not executed (see AI above).
-- **Public-key signing of certificates** and persistent, shareable investigations.
+- **Persistent, shareable investigations** and accounts.
+- **Re-measuring the live benchmark** after the conservative scope default (to save free-tier quota for judges).
 
 ## AI Reliability Laboratory
 
@@ -89,5 +101,5 @@
 - **No accounts, persistence or sharing.** This is deliberate: there's no fake authentication.
 - **Not formally audited.** Accessibility is tested with axe-core and keyboard checks on all 23 pages, but isn't formally audited. Screen readers haven't been tested.
 - **Small screens.** On phones, long preset titles in drop-down menus are truncated by the browser, and wide tables scroll sideways inside their card.
-- **Security self-assessment only.** No Content-Security-Policy header yet; no per-IP rate limit on deterministic endpoints. See SECURITY.md.
+- **Security self-assessment only.** CSP, rate limits and an in-flight cap are in place (P3), but they are in-process and were reviewed only by the developer. Rate limits are per session and per proxy address on Render (the client address is not trusted). See SECURITY.md.
 - **Not a certification.** The Integrity Report and replay bundles are reproducibility artifacts, not statistical, legal or scientific certifications.

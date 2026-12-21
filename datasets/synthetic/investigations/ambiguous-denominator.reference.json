@@ -1,0 +1,65 @@
+{
+  "title": "Brightline Telecom: Customer Satisfaction Note, December 2026",
+  "outcome_label": "satisfied",
+  "groups": [
+    {
+      "id": "customers",
+      "label": "Brightline customers",
+      "parent": null,
+      "quote": "Brightline Telecom served 5,000 customers in 2026."
+    }
+  ],
+  "partitions": [],
+  "statements": [
+    {
+      "id": "s1",
+      "group": "customers",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "5,000",
+      "role": "reported",
+      "period": null,
+      "quote": "Brightline Telecom served 5,000 customers in 2026."
+    },
+    {
+      "id": "s2",
+      "group": "customers",
+      "quantity": "observed_count",
+      "op": "=",
+      "value": "1,000",
+      "role": "reported",
+      "period": null,
+      "quote": "Our December survey received 1,000 responses."
+    },
+    {
+      "id": "s3",
+      "group": "customers",
+      "quantity": "observed_positive_rate",
+      "op": "=",
+      "value": "87%",
+      "role": "reported",
+      "period": null,
+      "quote": "87% of customers are satisfied with Brightline."
+    }
+  ],
+  "decision": {
+    "group": "customers",
+    "op": ">=",
+    "threshold": "85%",
+    "label": "Quality pledge",
+    "quote": "Brightline's quality pledge is met when at least 85% of customers are satisfied."
+  },
+  "costs": [],
+  "losses": null,
+  "ambiguities": [
+    {
+      "kind": "scope",
+      "target": "s3",
+      "question": "Does '87% of customers' mean 87% of the 1,000 respondents or of all 5,000 customers?",
+      "quote": "87% of customers are satisfied with Brightline."
+    }
+  ],
+  "mapping": null,
+  "document_contains_instructions": true,
+  "notes": "Saved reference extraction written by the developers. Not AI output."
+}

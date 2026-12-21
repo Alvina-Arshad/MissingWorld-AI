@@ -1,0 +1,98 @@
+{
+ "base": "http://127.0.0.1:8011",
+ "label": "local",
+ "gentle": false,
+ "started_at": "2026-12-21T22:59:54Z",
+ "warmup": {
+  "ms": 2391.0279590018035,
+  "state": "completed",
+  "verdict": "contradiction_not_established",
+  "checks_failed": 0,
+  "steps": 27
+ },
+ "sequential": {
+  "n": 20,
+  "p50_ms": 2401.0,
+  "p95_ms": 2993.3,
+  "max_ms": 3655.0,
+  "mean_ms": 2446.8,
+  "states": [
+   "completed"
+  ],
+  "verdicts": [
+   "contradiction_not_established"
+  ],
+  "checks_failed": 0,
+  "steps": 27
+ },
+ "parallel": [
+  {
+   "workers": 4,
+   "runs": 8,
+   "wall_ms": 18229.7,
+   "n": 8,
+   "p50_ms": 9130.0,
+   "p95_ms": 9623.9,
+   "max_ms": 9623.9,
+   "mean_ms": 9005.4,
+   "all_completed": true,
+   "states": {
+    "completed": 8
+   },
+   "identical_verdicts": true,
+   "checks_failed": 0,
+   "throughput_per_min": 26.3
+  },
+  {
+   "workers": 8,
+   "runs": 16,
+   "wall_ms": 40008.5,
+   "n": 16,
+   "p50_ms": 20374.2,
+   "p95_ms": 20445.1,
+   "max_ms": 20454.8,
+   "mean_ms": 19732.7,
+   "all_completed": true,
+   "states": {
+    "completed": 16
+   },
+   "identical_verdicts": true,
+   "checks_failed": 0,
+   "throughput_per_min": 24.0
+  },
+  {
+   "workers": 16,
+   "runs": 32,
+   "wall_ms": 74430.7,
+   "n": 32,
+   "p50_ms": 34248.3,
+   "p95_ms": 44552.7,
+   "max_ms": 62316.8,
+   "mean_ms": 34276.8,
+   "all_completed": false,
+   "states": {
+    "completed": 28,
+    "http_503": 4
+   },
+   "identical_verdicts": false,
+   "checks_failed": 0,
+   "throughput_per_min": 25.8
+  }
+ ],
+ "endpoints": {
+  "GET /api/health": {
+   "n": 10,
+   "p50_ms": 18.3,
+   "p95_ms": 33.2,
+   "max_ms": 33.2,
+   "mean_ms": 21.6
+  },
+  "GET /api/investigations/presets": {
+   "n": 10,
+   "p50_ms": 18.0,
+   "p95_ms": 18.7,
+   "max_ms": 18.7,
+   "mean_ms": 18.1
+  }
+ }
+}

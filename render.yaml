@@ -14,6 +14,9 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
+      # Ed25519 certificate signing seed (base64). Secret: set once in the dashboard, never committed.
+      - key: MW_SIGNING_KEY
+        sync: false
       # flash-lite: the model behind every published live benchmark, with a larger free quota.
       # gemini-3.8-flash returned HTTP 503 (overloaded) from production on 2026-12-20.
       - key: MW_GEMINI_MODEL

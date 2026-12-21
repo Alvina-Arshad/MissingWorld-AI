@@ -62,7 +62,7 @@ const PAGES: [string, string][] = [["Overview", "/"], ["Data Workspace", "/data"
   ["Statistical Verification", "/verification"], ["Population Explorer", "/population"], ["Reality Split", "/reality"], ["Tipping Point Lab", "/tipping"],
   ["Decision Robustness", "/robustness"], ["Evidence Optimizer", "/optimizer"], ["Evidence Repair Studio", "/repair"], ["Integrity Reports", "/reports"],
   ["Investigation Replay", "/replay"], ["AI Challenge Arena", "/arena"], ["Settings", "/settings"], ["Help & Methodology", "/methodology"],
-  ["Multi-Claim Reality Engine", "/multiclaim"], ["Adversarial Evidence", "/adversarial"], ["Decision Strategy", "/decision"], ["Proof Certificates", "/certificates"], ["Sensitivity Laboratory", "/sensitivity"], ["AI Reliability Lab", "/reliability"], ["Scenario Builder", "/builder"]];
+  ["Multi-Claim Reality Engine", "/multiclaim"], ["Adversarial Evidence", "/adversarial"], ["Decision Strategy", "/decision"], ["Proof Certificates", "/certificates"], ["Sensitivity Laboratory", "/sensitivity"], ["AI Reliability Lab", "/reliability"], ["Scenario Builder", "/builder"], ["Autonomous Investigation", "/investigate"]];
 
 test("axe: no serious or critical violations on any page", async ({ page }) => {
   test.setTimeout(150_000);   // twenty pages, each audited after it has loaded
@@ -112,4 +112,25 @@ test("keyboard: skip link and modal focus trap", async ({ page }) => {
   expect(await dlg.evaluate((d) => d.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(dlg).toBeHidden();
+});
+
+test("CSP: no Content-Security-Policy violations on any page, charts render", async ({ page }) => {
+  test.setTimeout(150_000);
+  const violations: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error" && /Content Security Policy/i.test(m.text())) violations.push(m.text()); });
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (e) => console.error(`Content Security Policy violation: ${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await loadConfirmedDemo(page);
+  const resp = await page.goto("/");
+  expect(resp?.headers()["content-security-policy"] ?? "").toContain("default-src 'self'");
+  for (const [, path] of PAGES) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("main .animate-spin")).toHaveCount(0, { timeout: 20_000 });
+  }
+  await page.goto("/tipping");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("main svg.recharts-surface").first()).toBeVisible({ timeout: 20_000 });
+  expect(violations, violations.join("\n")).toEqual([]);
 });

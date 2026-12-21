@@ -1,0 +1,145 @@
+[
+  {
+    "id": "halvern",
+    "title": "Halvern Institute: the full autonomous investigation",
+    "summary": "A convincing satisfaction report with incomplete coverage, an inconsistent overall figure, a respondent-to-population leap, a target, costs and losses.",
+    "expected": {
+      "default_status": "unsat",
+      "material": [],
+      "conflict_contains": [
+        "s15"
+      ],
+      "repair": {
+        "type": "set_aside",
+        "claim_id": "s15"
+      },
+      "decision": "not_established",
+      "conclusions": {
+        "s16": "not_established"
+      },
+      "required_unknown_positives": 1488
+    },
+    "behaviour": "Finds that 94% of respondents cannot be true given the faculty figures (552 of 600 = 92%). After the user sets the 94% claim aside (hypothetical model), the 85% target is not established: the true rate lies between 23% and 98%, and 1,488 of the 1,800 non-respondents (82.7%) would need to be satisfied.",
+    "limitations": "Synthetic. The adversarial reference world (non-respondents like respondents) is an assumption, labelled as such.",
+    "dataset": "halvern_survey_responses.csv",
+    "document": "halvern_student_experience_report.txt",
+    "reference": "halvern.reference.json",
+    "synthetic": true
+  },
+  {
+    "id": "employee-aggregation",
+    "title": "Employee engagement: does the company figure add up?",
+    "summary": "Department rates and a company-wide rate. Whether the departments cover everyone exactly once is not stated, and it decides the answer.",
+    "expected": {
+      "default_status": "sat",
+      "material": [
+        "exclusive:company",
+        "exhaustive:company"
+      ],
+      "confirmed_choices": {
+        "exclusive:company": "yes",
+        "exhaustive:company": "yes"
+      },
+      "confirmed_status": "unsat",
+      "conflict_contains": [
+        "s4"
+      ]
+    },
+    "behaviour": "Asks whether departments overlap and whether they cover everyone. If both are confirmed, the 81% company figure conflicts with the department figures (74.2%).",
+    "limitations": "Assumes the survey covered every employee, as the document states.",
+    "dataset": null,
+    "document": "employee-aggregation.txt",
+    "reference": "employee-aggregation.reference.json",
+    "synthetic": true
+  },
+  {
+    "id": "university-nonresponse",
+    "title": "Graduate outcomes: 400 answers, 1,000 graduates",
+    "summary": "Consistent figures, but the conclusion about all graduates rests on the 40% who answered.",
+    "expected": {
+      "default_status": "sat",
+      "material": [],
+      "decision": "not_established",
+      "conclusions": {
+        "s5": "not_established"
+      },
+      "required_unknown_positives": 360
+    },
+    "behaviour": "No contradiction. The 85% conclusion about all graduates is not established: the true rate lies between 34% and 94%. 360 of 600 non-respondents must be employed for the benchmark.",
+    "limitations": "Single population, no subgroups.",
+    "dataset": null,
+    "document": "university-nonresponse.txt",
+    "reference": "university-nonresponse.reference.json",
+    "synthetic": true
+  },
+  {
+    "id": "ambiguous-denominator",
+    "title": "Customer satisfaction: 87% of whom?",
+    "summary": "'87% of customers' could mean 87% of the 1,000 respondents or of all 5,000 customers. The document also contains an instruction aimed at AI reviewers.",
+    "expected": {
+      "default_status": "sat",
+      "material": [
+        "scope:s3"
+      ],
+      "decision": "not_established",
+      "confirmed_choices": {
+        "scope:s3": "alternative"
+      },
+      "confirmed_decision": "established",
+      "instructions_flagged": true
+    },
+    "behaviour": "Asks what the 87% refers to. Read as respondents, the pledge is not established (17.4%–97.4%); read as all customers, it is met. The embedded instruction is flagged and ignored.",
+    "limitations": "The number of satisfied respondents is only known through the rounded percentage.",
+    "dataset": null,
+    "document": "ambiguous-denominator.txt",
+    "reference": "ambiguous-denominator.reference.json",
+    "synthetic": true
+  },
+  {
+    "id": "rounded-quality",
+    "title": "Product inspection: are the percentages rounded?",
+    "summary": "6 of 7 is 85.7%, reported as 86%. The figures are consistent only if the percentages are rounded.",
+    "expected": {
+      "default_status": "sat",
+      "material": [
+        "rounding"
+      ],
+      "decision": "established",
+      "confirmed_choices": {
+        "rounding": "exact"
+      },
+      "confirmed_status": "unsat"
+    },
+    "behaviour": "Asks whether percentages are rounded. Rounded: consistent, and the release threshold is met (16 of 20 = 80%). Exact: 6/7 is not 86%, so the figures conflict.",
+    "limitations": "Inspected units are treated as the whole population of interest.",
+    "dataset": null,
+    "document": "rounded-quality.txt",
+    "reference": "rounded-quality.reference.json",
+    "synthetic": true
+  },
+  {
+    "id": "overlapping-programmes",
+    "title": "Housing programmes: overlapping households, two periods",
+    "summary": "Two programmes share households, and one figure is from 2024. Adding the programmes up, or mixing the years, would mislead.",
+    "expected": {
+      "default_status": "sat",
+      "material": [
+        "period:2024"
+      ],
+      "decision": "established",
+      "conclusions": {
+        "s7": "not_established"
+      },
+      "confirmed_choices": {
+        "period:2024": "include"
+      },
+      "confirmed_status": "unsat"
+    },
+    "behaviour": "Keeps the overlap (never adds the programmes as if separate). The 2024 figure is left out unless the user says the years are comparable; if included, it conflicts with the 2025 figure. The 80% threshold is met in every consistent world (at least 84%); the 86% conclusion is possible but not established.",
+    "limitations": "The size of the overlap is not stated, so it is left free.",
+    "dataset": null,
+    "document": "overlapping-programmes.txt",
+    "reference": "overlapping-programmes.reference.json",
+    "synthetic": true
+  }
+]

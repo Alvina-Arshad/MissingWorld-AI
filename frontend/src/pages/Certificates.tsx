@@ -1,12 +1,12 @@
 import { Download, FileCheck2, ShieldAlert, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Badge, Card, InfoTip, Note, PageHeader, Spinner } from "../components/ui";
+import { AuthBadge, Badge, Card, InfoTip, Note, PageHeader, Spinner, type Authenticity } from "../components/ui";
 import { api, ApiError, download } from "../lib/api";
 import { useInv } from "../state/Investigation";
 
-type Level = "verified_arithmetic" | "verified_feasibility" | "independently_checked_proof" | "exhaustively_checked" | "reproduced_solver_result" | "not_independently_checked" | "failed";
+type Level = "verified_arithmetic" | "verified_feasibility" | "independently_checked_proof" | "exhaustively_checked" | "reproduced_solver_result" | "verified_signature" | "not_independently_checked" | "failed";
 interface CheckRow { check: string; level: Level; detail: string }
-interface VerifyOut { status: "verified" | "unverified_parts" | "failed" | "malformed"; exit_code: number; digest?: string; checks: CheckRow[]; error?: string; kind?: string }
+interface VerifyOut { status: "verified" | "unverified_parts" | "failed" | "malformed"; exit_code: number; digest?: string; checks: CheckRow[]; error?: string; kind?: string; authenticity?: Authenticity }
 interface Cert { kind: string; summary: string; investigation_id: string; created_at: string; engine: { name: string }; integrity: { digest: string; note: string }; limitations: string[]; source_hashes: string[] }
 type Source = "multiclaim" | "adversarial" | "decision";
 
@@ -16,6 +16,7 @@ const LEVEL: Record<Level, { label: string; tone: "pos" | "brand" | "neutral" | 
   verified_feasibility: { label: "Witness checked", tone: "brand", hint: "A supplied world was checked against every constraint." },
   verified_arithmetic: { label: "Arithmetic", tone: "brand", hint: "Recomputed exactly from the stated inputs." },
   reproduced_solver_result: { label: "Re-solved", tone: "brand", hint: "Re-solved with Z3 by the verifier (--reproduce)." },
+  verified_signature: { label: "Signature", tone: "pos", hint: "Ed25519 signature checked against the official MissingWorld key (RFC 8032)." },
   not_independently_checked: { label: "Solver-reported", tone: "warn", hint: "Stated by the engine's solver; the certificate holds no proof the verifier can check." },
   failed: { label: "Failed", tone: "neg", hint: "The check did not pass." },
 };
@@ -38,6 +39,7 @@ function Checks({ out, limit = 8 }: { out: VerifyOut; limit?: number }) {
       <div className={`rounded-md border-l-4 px-3 py-2 ${s.tone === "pos" ? "border-l-pos bg-subtle" : s.tone === "warn" ? "border-l-warn bg-warnbg" : "border-l-neg bg-critbg"}`} role="status">
         <div className="font-semibold text-ink text-[0.9375rem]">{s.title}</div>
         <div className="text-[0.75rem] text-ink2 num">{out.error ?? `${out.checks.length} checks · verifier ${s.exit}`}</div>
+        {out.authenticity && <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[0.75rem] text-ink2"><AuthBadge a={out.authenticity} /><span>{out.authenticity.detail}</span></div>}
       </div>
       {out.checks.length > 0 && (
         <ul className="mt-3 divide-y divide-line">

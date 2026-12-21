@@ -37,7 +37,7 @@ def run_cli(tmp_path, cert, *flags):
 def test_verifier_is_standard_library_only():
     src = VERIFIER.read_text()
     imports = {l.split()[1].split(".")[0] for l in src.splitlines() if l.startswith(("import ", "from ")) and "__future__" not in l}
-    assert imports <= {"hashlib", "itertools", "json", "math", "re", "sys", "fractions"}
+    assert imports <= {"base64", "hashlib", "itertools", "json", "math", "re", "sys", "fractions"}
 
 
 def test_employee_conflict_has_checked_farkas_proof(tmp_path):

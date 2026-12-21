@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom";
 import { BoundsBar } from "../components/BoundsBar";
 import { Badge, Card, Empty, Note, PageHeader, Spinner } from "../components/ui";
-import { api, download } from "../lib/api";
+import { api, API_BASE, download } from "../lib/api";
 import { int } from "../lib/format";
 import type { ReplayEvent, ReplayVerification } from "../lib/types";
 import { useInv } from "../state/Investigation";
@@ -80,7 +80,7 @@ export default function Replay() {
     setBusy(true); setErr(null); setVer(null);
     try {
       const text = await f.text();
-      const r = await fetch(`${(import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") ?? ""}/api/replay/verify`, {
+      const r = await fetch(`${API_BASE}/api/replay/verify`, {
         method: "POST", headers: { "Content-Type": "application/json", "X-MW-Session": localStorage.getItem("mw.session") ?? "" }, body: text,
       });
       const j = await r.json();

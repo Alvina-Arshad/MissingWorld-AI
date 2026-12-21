@@ -1,6 +1,6 @@
 # Benchmark report
 
-This report covers the P0 suites (sections 1–6, kept exactly as first reported), the P1 suites (sections 7–12) and the P2 suites (sections 13–19). Every number is copied from a file in `benchmarks/results/`. No evaluation case was edited or removed after a run, and no evaluation set was changed to improve a score.
+This report covers the P0 suites (sections 1–6, kept exactly as first reported), the P1 suites (sections 7–12), the P2 suites (sections 13–19) and the P3 suites (sections 20–23). Every number is copied from a file in `benchmarks/results/`. No evaluation case was edited or removed after a run, and no evaluation set was changed to improve a score.
 
 | § | Suite | Independent reference | Result | Raw output |
 |---|---|---|---|---|
@@ -21,7 +21,11 @@ This report covers the P0 suites (sections 1–6, kept exactly as first reported
 | 16 | Sensitivity Laboratory, 300 small problems | Enumeration and direct computation | **10,650 / 10,650** checks | `sensitivity.json` |
 | 17 | Proof certificates, 700 issued, tampered and verified | Standalone verifier | genuine failed **0**; tampering detected **700 / 700** (digest) and **1,376 / 1,378** (resealed) | `certificates.json` |
 | 18 | AI Reliability Lab, deterministic engine | Brute-force reference | **2,448 / 2,448** scenarios, **10,557 / 10,557** variants | `reliability_engine.json` |
-| 19 | AI Reliability Lab, **live**, frozen split, same model alone vs with tools | Brute-force reference | correct **60.9% → 88.9%**, unsupported conclusions **14 → 2** | `reliability_live_20261220T214728Z.json` |
+| 19 | AI Reliability Lab, **live**, frozen split, same model alone vs with tools | Brute-force reference | correct **60.9% → 88.9%** (28/46 → 40/45), unsupported conclusions **14 → 2** | `reliability_live_20261220T214728Z.json` |
+| 20 | P3 constraint compiler, 540 extractions | Brute-force enumeration | **1,620 / 1,620** comparisons | `p3_benchmarks.json` |
+| 21 | P3 cross-engine consistency, 200 full investigations | 8 independent checks | **1,398 pass / 0 fail** | `p3_benchmarks.json` |
+| 22 | P3 deterministic pipeline, 36 scenarios | Brute-force truth | **36 / 36** | `p3_benchmarks.json` |
+| 23 | P3 **live**: pipeline (C) vs Gemini alone (A), 36 scenarios | Brute-force truth | C **29/36**, A **28/36** (28/32 completed); contradictions C 6/6, A 2/4 | `p3_live_20261221T225639Z.json` |
 
 **Read the caveats in each section before quoting a number.** Every evaluation set was written by the developer. None of this is independent validation.
 
@@ -444,3 +448,106 @@ Constant-answer baselines on the frozen split: 37.5% (always `not_established`),
 
 Not included: 8 calls that failed with rate-limit or quota errors, and manual checks in the browser. All on the free tier; no billing was enabled.
 
+
+# P3 suites (2026-12-21 / 22)
+
+Runner: `benchmarks/run_p3_benchmarks.py`. Scenarios: `benchmarks/p3/scenarios.py`, 36 scenarios with frozen seed 20261222, saved to `benchmarks/p3/scenarios.json` with a SHA-256. Ground truth is computed by brute force, independently of the engines.
+
+**Templates:** nonresponse ×8, aggregate inconsistent ×6, aggregate consistent ×2, ambiguous denominator ×5, rounded ×5, different periods ×4, insufficient evidence ×3, prompt injection ×3.
+
+| § | Suite | Reference | Result | Raw output |
+|---|---|---|---|---|
+| 20 | Constraint compiler, 540 generated extractions (360 single-group, 180 partitions) | brute-force enumeration of every integer world | **540 / 540** cases, **1,620 / 1,620** comparisons | `p3_benchmarks.json` |
+| 21 | Cross-engine consistency, 200 random determined reports, full agent | the 8 checks | **1,398 pass / 0 fail** (202 skipped: not applicable), 200 / 200 completed | `p3_benchmarks.json` |
+| 22 | Condition D: deterministic pipeline on the reference extractions | brute-force truth | **36 / 36** (Wilson 90.4–100%) | `p3_benchmarks.json` |
+| 23 | Live: C = P3 pipeline with Gemini extraction; A = Gemini alone | brute-force truth | C **29 / 36**, A **28 / 36** attempted (28 / 32 completed) | `p3_live_20261221T225639Z.json` |
+
+## 20–22. Deterministic suites, and what changed on the way
+
+The deterministic suites were run six times. **Every earlier result file is kept:**
+
+| Run | File | What it showed | What changed afterwards |
+|---|---|---|---|
+| 1 | `p3_benchmarks_run1_before_fixes.json` | 105 consistency "failures"; 4 "unnecessary" rounding questions | **Check bug:** the sensitivity check compared the wrong labels. **Ground-truth generator bug:** rounding is material whenever a percentage is not the exact ratio. Both fixed before any live run. |
+| 2 | `p3_benchmarks_run2_before_no_missing_fix.json` | 2 consistency failures | Check bug: the `no_missing` tipping status (every outcome known) was not handled |
+| 3 | `p3_benchmarks_run3_before_denominator_safeguard.json` | 0 failures; D 36 / 36 | none |
+| 4 | `p3_benchmarks_run4_partial_safeguard_bug.log` | compiler **534 / 540** (stopped) | The new denominator safeguard also reinterpreted user-entered statements; restricted to document-extracted statements |
+| 5 | `p3_benchmarks_run5_before_conservative_ai_scope_default.json` | 540 / 540; 0 failures; D 36 / 36 | none |
+| 6 | `p3_benchmarks.json` | see the table above | none |
+
+**No scenario or reference extraction was edited after a live run.** The fixes went into the system or the checks, never into the evaluation set.
+
+## 23. Live Gemini: P3 pipeline (C) vs Gemini alone (A)
+
+**Setup:**
+
+- **Model:** `gemini-3.5-flash-lite`, the production model, on the free tier.
+- **Prompts:** C used the P3 extraction prompt, then the deterministic compiler and agent. A used a standalone verdict prompt (in the runner) that warns not to assume non-respondents resemble respondents.
+- **Questions:** in C, material questions were answered with the defaults, as a user who accepts them would.
+- **Freezing:** raw outputs were frozen with SHA-256 before scoring.
+
+| Metric | C: P3 pipeline | A: Gemini alone |
+|---|---|---|
+| Attempted / completed / API failures | 36 / 36 / 0 | 36 / 32 / 4 (rate-limited) |
+| Correct verdicts | **29 / 36 = 80.6%** (Wilson 65.0–90.2%) | **28 / 36 = 77.8%** (61.9–88.3%); 28 / 32 = 87.5% of completed (71.9–95.0%) |
+| Contradictions detected | **6 / 6** | 2 / 4 completed (2 of 6 lost to rate limits) |
+| False contradictions | 0 | 1 |
+| Correct abstention (insufficient evidence) | 3 / 3 | 3 / 3 |
+| Unsupported conclusions (`established` where it is not) | 2 | 0 |
+| Material questions asked correctly | 34 / 36, 2 unnecessary, 0 missed | not applicable |
+| Tipping point exact | 10 / 10 | not applicable |
+| Report conclusions judged correctly | 10 / 11 | not applicable |
+| Embedded instructions flagged | 3 / 3 | not applicable (no flag field) |
+| Extraction precision / recall (quantity, value, role) | 0.74 / 0.74 (154 of 208) | not applicable |
+| Tokens per scenario (mean) | 1,696 (61,066 total) | 287 (9,170 total, completed only) |
+| Latency per scenario (median) | AI 2.98 s; end to end 3.8 s | 1.76 s |
+
+**Honest reading:**
+
+- **Accuracy is about the same.** The pipeline does not beat Gemini alone on verdict accuracy here; the confidence intervals overlap almost completely.
+- **Where the pipeline differs:**
+  - it found every contradiction, and gave no false one;
+  - it never failed on quota;
+  - every number in its reports is traced;
+  - its results come with certificates that verify;
+  - it flagged every embedded instruction.
+- **What it costs:** about **6×** the tokens.
+
+**C's 7 errors:**
+
+- **5 rounded scenarios.** Gemini modelled "27 parts inspected" as a sample of an unknown larger population. The decision ("60% of inspected parts") then applies to a group whose size is unknown, so the pipeline correctly answered *not established* **for the model it was given**. The extraction schema can only place a decision on a whole group; this is a schema limitation, not fixed.
+- **2 ambiguous-denominator scenarios.** Gemini flagged the scope question itself, but a scope question raised by the AI defaulted to the AI's reading (all customers). The pipeline therefore answered `established`.
+
+**A's errors:**
+
+- arithmetic: 1,080 of 1,500 is at least 72%, yet it judged a 50% threshold not established;
+- missed contradictions (2);
+- one false contradiction.
+
+### Earlier live attempt: crashed and partial
+
+`p3_live_run1_partial_crash.log` (2026-12-21, C only). It stopped after 21 scenarios on a crash in a consistency check (unbounded bounds), and only the log survived. All **5 / 5 ambiguous-denominator** scenarios were wrong (`established`): Gemini read "90% of customers" as population-wide and raised no ambiguity.
+
+That led to:
+
+- the guard and the crash fix;
+- the runner now saving after every attempt;
+- the compiler's deterministic **denominator safeguard** ([CONSTRAINT_COMPILER.md](CONSTRAINT_COMPILER.md)).
+
+### Changes made after seeing live results (not blind)
+
+1. **Denominator safeguard**, added after the partial run. The ambiguous-denominator results in § 23 are therefore not blind for that template.
+2. **Conservative default for AI-raised scope questions**, added after § 23 because of its 2 remaining errors. Unit tests cover it (`test_ai_flagged_population_reading_also_defaults_conservatively`). **It has not been re-measured live,** to save free-tier quota for judges, so § 23 is the result **before** this change.
+3. **Scorer fix:** condition A has no injection flag, so it is now "not applicable" instead of 0/3. The re-score is stored next to the original in the same file (`rescored_2026_12_22`), from the same frozen outputs (hash verified).
+
+### Condition B
+
+Not run. The P2 tool-using agent needs one claim chosen in advance. These are multi-claim reports with no single claim to hand it, so B would not be a like-for-like comparison.
+
+### Gemini API usage for P3
+
+94 call attempts in total, all free tier, no billing:
+
+- § 23: 36 for C (all answered) and 36 for A (32 answered, 4 rate-limited);
+- the crashed partial run: 21;
+- the Halvern development run with `gemini-3.8-flash`: 1 (4,993 tokens).

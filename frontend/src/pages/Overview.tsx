@@ -30,8 +30,9 @@ export default function Overview() {
       <PageHeader title="See what your data doesn't show."
         subtitle={<>MissingWorld verifies reported statistics, measures how much of the target population the evidence actually covers, and constructs alternative worlds that agree with every observation — so you can see whether a conclusion survives what is missing.</>}
         actions={<>
-          <button className="btn-primary" onClick={() => nav("/data")}><Database size={15} />Start Investigation</button>
-          <button className="btn-secondary" onClick={tour.start}><PlayCircle size={15} />Try Interactive Demo</button>
+          <button className="btn-primary" onClick={() => nav("/investigate?preset=halvern")} data-testid="start-guided"><PlayCircle size={15} />Start guided investigation</button>
+          <button className="btn-secondary" onClick={() => nav("/investigate")}><Database size={15} />Investigate my own evidence</button>
+          <button className="btn-secondary" onClick={tour.start}>Interactive tour</button>
           <button className="btn-secondary" onClick={() => load("uci-mnar")}>Load Public Dataset</button>
         </>} />
 

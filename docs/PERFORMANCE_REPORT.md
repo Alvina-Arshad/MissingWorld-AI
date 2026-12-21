@@ -83,6 +83,30 @@ AI latency is set by the provider, not by MissingWorld.
 | `gemini-3.5-flash-lite`, 48 frozen scenarios | 2.3 s | 4.5 s | `reliability_live_20261220T214728Z.json` |
 | Partial run on `gemini-3.5-flash` (served as `gemini-3.6-flash`) | 25 s | 53 s | `reliability_live_20261220T220142Z.json` |
 
+## P3: autonomous investigations (2026-12-22)
+
+`benchmarks/perf_p3.py`, raw output in `benchmarks/results/p3_performance_<label>.json`.
+
+**What one run covers:** a full Halvern investigation through the HTTP API, with the reference extraction, no AI, and the minimum correction accepted. That is 27 agent steps, 8 cross-engine checks and 4 certificates.
+
+**Where it ran:** locally on an Apple M1 (8 cores), one uvicorn process. A network-bound live AI benchmark was running at the same time.
+
+| Load | Runs | Median | p95 | Completed | Throughput |
+|---|---|---|---|---|---|
+| sequential | 20 | 2.40 s | 2.99 s | 20 / 20 | about 25 / min |
+| 4 parallel clients | 8 | 9.1 s | 9.6 s | 8 / 8 | 26.3 / min |
+| 8 parallel clients | 16 | 20.4 s | 20.4 s | 16 / 16 | 24.0 / min |
+| 16 parallel clients | 32 | 34.2 s | 44.6 s | **28 / 32**: 4 got `503 server_busy` after queueing 20 s | 25.8 / min |
+
+**Reading:**
+
+- **Throughput is flat at about 25 investigations a minute.** Z3 work is serialised, because Z3 is not thread-safe across contexts. Extra clients therefore queue rather than speed anything up.
+- **Every completed run had the same verdict and 0 failed checks,** so concurrency never changed a result.
+- **`/run` holds one slot for the whole investigation.** The browser instead calls `/advance` once per step (each well under a second), so interactive users queue per step and are far less affected than this whole-run test suggests.
+- **The 503s are deliberate.** They are the in-flight cap (`MW_MAX_INFLIGHT` 12, `MW_QUEUE_SECONDS` 20) doing its job: shedding load rather than letting requests pile up without limit.
+
+**Production (Render free tier, 0.1 CPU):** measured separately and gently after deployment (`--gentle`: 5 sequential runs and 4 parallel). See "Production" below once recorded. No load test was run against production.
+
 ## Reproduce
 
 ```bash

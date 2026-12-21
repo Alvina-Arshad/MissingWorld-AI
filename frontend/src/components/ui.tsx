@@ -258,3 +258,17 @@ export function Check({ ok, children }: { ok: boolean; children: ReactNode }) {
     </li>
   );
 }
+
+export interface Authenticity { status: "official" | "signed_unknown_key" | "unsigned" | "invalid_signature"; key_id?: string; detail?: string }
+const AUTH: Record<Authenticity["status"], { tone: Tone; label: string }> = {
+  official: { tone: "pos", label: "Signed by MissingWorld" },
+  signed_unknown_key: { tone: "warn", label: "Signed by an unlisted key" },
+  unsigned: { tone: "neutral", label: "Unsigned" },
+  invalid_signature: { tone: "neg", label: "Signature invalid" },
+};
+/** Ed25519 authenticity result from the certificate verifier. */
+export function AuthBadge({ a }: { a?: Authenticity | null }) {
+  if (!a) return null;
+  const s = AUTH[a.status] ?? AUTH.unsigned;
+  return <span title={a.detail}><Badge tone={s.tone}>{s.label}{a.key_id ? <span className="num ml-1">{a.key_id.slice(0, 8)}</span> : null}</Badge></span>;
+}

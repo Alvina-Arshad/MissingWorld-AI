@@ -28,6 +28,7 @@ const Sensitivity = lazy(() => import("./pages/Sensitivity"));
 const Certificates = lazy(() => import("./pages/Certificates"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Methodology = lazy(() => import("./pages/Methodology"));
+const Investigate = lazy(() => import("./pages/Investigate"));
 
 function NotFound() {
   return <Card><Empty title="Page not found" action={<Link className="btn-primary" to="/">Back to Overview</Link>}>The page you requested does not exist.</Empty></Card>;
@@ -42,6 +43,7 @@ export default function App() {
             <Routes>
               <Route element={<Layout />}>
                 <Route index element={<Overview />} />
+                <Route path="investigate" element={<Investigate />} />
                 <Route path="data" element={<DataWorkspace />} />
                 <Route path="investigator" element={<ClaimInvestigator />} />
                 <Route path="multiclaim" element={<MultiClaim />} />

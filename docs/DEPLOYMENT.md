@@ -1,5 +1,25 @@
 # Deployment
 
+## P3 release: deploying and verifying
+
+Nothing about the service, plan or region changes. One new **secret** is needed.
+
+1. **Merge.** Merge `p3` into `main` and push; CI must be green.
+2. **Add the signing secret.** In the Render dashboard, open **missingworld-ai** → **Environment** → **Add Environment Variable**.
+   - Key: `MW_SIGNING_KEY`.
+   - Value: copy it from the `MW_SIGNING_KEY=` line in your local `MissingWorld-AI/.env`. Don't paste it anywhere else.
+   - Save. It is declared in `render.yaml` with `sync: false`, so no value is committed.
+3. **Deploy.** **Manual Deploy** → **Deploy latest commit**.
+4. **Check:**
+   - `/api/version` shows the merged commit, compiler `mc-compile/1.0`, agent `evidence-agent/1.0`, verifier `1.1.0` and `certificate_signer` `a583bf29c27deb21`.
+   - `/api/certificates/signing-key` shows `"official": true`.
+   - The guided Halvern investigation completes, with 8 of 8 checks and certificates showing *Signed by MissingWorld*.
+   - The CSP header is present, and the browser console shows no violations.
+   - No secrets in the served assets.
+   - `benchmarks/perf_p3.py <url> production --gentle`: 5 sequential runs and 4 parallel, no load test.
+5. **Deployxa.** Redeploy the static frontend once and check that its pages call the Render API.
+
+
 ## P2 production check (2026-12-21)
 
 Deployed `7036704` (merge of P2, tag `v2.0.0`) with Manual Deploy; build and start took 1 min 22 s.

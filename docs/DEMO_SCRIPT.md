@@ -1,33 +1,64 @@
 # Demo script (about 2:45)
 
-This follows the in-app **Guided demo** (8 steps), with one extra stop at the AI Reliability Lab.
+**What you need:** the public site https://missingworld-ai.onrender.com and a browser at 1440×900 or larger.
 
-**Setup:**
+The video uses the **Halvern guided investigation**. It runs on a saved reference extraction, so it needs no AI quota and gives the same result every time.
 
-- Record at 1440×960 in Chrome on https://missingworld-ai.onrender.com.
-- Open the site a minute before recording, because the free instance sleeps.
-- Run **Settings → Reset demonstration**, then click **Guided demo** (top right). Use **Next** in the panel to move between steps.
+## Before recording (5 minutes)
 
-Every number below is what the running engines show for the bundled synthetic examples. If something on screen differs, say what is on screen.
+1. **Wake the server.** Open https://missingworld-ai.onrender.com/api/health and wait until it shows `"status":"ok"`. The free instance can take about a minute after it has been idle.
+2. **Start clean.** Open the site in a fresh window: a private window, or **Settings → Clear investigation data**.
+3. **Rehearse once.** Run the guided investigation from start to finish without recording, so the steps feel familiar.
+4. **Set up the screen:**
+   - Close other tabs and notifications (**Focus → Do Not Disturb**).
+   - Set browser zoom to 100%.
+   - Hide the bookmarks bar (**⇧⌘B**).
 
-| Time | Screen | Action | Narration |
-|---|---|---|---|
-| 0:00 | Overview | Hold on the headline | "What if every number in a report is correct, and the conclusion is still unsupported? MissingWorld investigates the evidence you *don't* have." |
-| 0:08 | **1 · AI Claim Investigator** | Point to the highlighted quote | "A fictional university reports 98% satisfaction, then concludes that *all* its students beat the 80% target." |
-| 0:18 | **2 · AI reads the evidence** | Press **Extract claims with AI** and consent. If the quota is out, point to the *Saved reference extraction (not AI)* badge instead. | "Gemini turns the prose into a typed claim, with every field tied to an exact quote. It proposes; a person confirms. The AI never does the maths." |
-| 0:32 | **3 · Statistical Verification** | Point to 196 / 200 | "Two independent engines reproduce the 98%. The statistic is right. But those 200 respondents are only 20% of the 1,000 students." |
-| 0:42 | **4 · Reality Split** | Let the two worlds render | "Two worlds that both keep every observed answer. In one, satisfaction is 99.6%; in the other, 19.6%. The target holds only if at least 604 of the 800 silent students are satisfied. Verdict: not established." |
-| 0:58 | **5 · Multi-Claim Reality Engine** | Point to the conflict and the smallest correction | "Reports make several claims at once. 600 engineers at 90%, 400 operations staff at 50%, and 85% overall. Z3 proves they can't all be true: the groups imply 74%. It names the four claims that conflict and the smallest correction." |
-| 1:18 | **6 · Adversarial Evidence** | Point to 178 changes, all in Engineering | "Back to the university. What's the closest world, consistent with every answer, where the conclusion is wrong? Changing 178 unknown answers in Engineering is enough, and the solver proves nothing smaller works. The reference world it starts from is an assumption, and the page says so." |
-| 1:36 | **7 · Decision Strategy** | Point to the comparison table | "So what should the board do? With these example costs, approving now risks 5,000 and rejecting risks 2,000 in the worst case. Collecting the missing answers first costs 1,050 and leaves nothing at risk. It never assumes how the missing answers came out. The costs are the user's; change them and the grid shows where the advice changes." |
-| 1:56 | **8 · Proof Certificates** | Press **Issue and verify**, then **Alter and recompute digest** | "Any result can be exported as a certificate. A standalone script that uses only the Python standard library re-checks it with exact arithmetic, and labels what only the solver established. Change one number and verification fails, even with the hash recomputed." |
-| 2:16 | **AI Reliability Lab** | Exit the tour, open *AI Reliability Lab*, hold on the table | "Do verified tools make an AI more reliable? Same model, same 48 frozen scenarios. Alone: 61% correct, and 14 conclusions the evidence didn't support. With MissingWorld's tools: 89%, and 2. The tools fail too when the model feeds them wrong numbers, and we show those failures. It's a small benchmark we wrote ourselves, shown from saved live results." |
-| 2:38 | Close | | "MissingWorld AI. See what your data doesn't show." |
+## Recording on a Mac
 
-**If time is short:** drop step 3 and shorten step 7.
+1. Press **⇧⌘5**.
+2. Choose **Record Selected Portion** and drag over the browser window.
+3. Under **Options**, choose your microphone and turn **Show Mouse Clicks** on.
+4. Click **Record**.
+5. To stop, click the stop button in the menu bar, or press **⌃⌘Esc**.
+6. The video is saved to the Desktop as a `.mov`.
+7. Trim the start and end in QuickTime (**Edit → Trim**, **⌘T**).
+8. Upload to YouTube as **Unlisted** and paste the link into Devpost.
 
-**Avoid saying:**
+**Tips:**
 
-- that the counterexample is what happened
-- that a certificate is a signature
-- that the benchmarks are independent
+- Speak slowly. Pause for one second after each click so the screen settles.
+- If a step takes longer on the free server, keep talking. You can cut the gap later in iMovie.
+
+## Scenes
+
+| # | Time | On screen | What to do | What to say |
+|---|---|---|---|---|
+| 1 | 0:00–0:15 | Overview page | Just show it | "Reports often get the arithmetic right and the conclusion wrong. MissingWorld investigates the evidence a report *doesn't* have, autonomously, and proves what it finds." |
+| 2 | 0:15–0:30 | Overview → Autonomous Investigation | Click **Start guided investigation** | "Here's a university satisfaction report. It looks convincing: 92% satisfied, comfortably above a target. The agent reads it, extracts every numeric claim with its quote, and compiles them into exact constraints." |
+| 3 | 0:30–0:50 | **Confirm constraints** panel | Scroll slowly through the statements, then point at "tested, not assumed" | "The AI never writes code. Every statement is grounded in a verbatim quote and becomes a typed constraint. The report's own conclusions are tested, not assumed. It asks me only questions that would change the answer, and here there are none." Click **Confirm**. |
+| 4 | 0:50–1:15 | Agent progress, then **The report contradicts itself** | Let the steps tick by. Point at the conflicting claims and the minimum correction. | "Before anything else, the solver proves the figures can't all be true. Three figures conflict, one of them the survey data itself, and it names that minimal set. The smallest correction is 94% to 92%. It stops and asks me, because any correction is hypothetical." Click **Set aside s15**. |
+| 5 | 1:15–1:50 | Verdict card | Point at each number in the verdict card | "Under that hypothetical correction: only 600 of 2,400 students answered, so the true rate lies anywhere from 23% to 98%. The 85% target needs 1,488 of the 1,800 unknown students to be satisfied. Changing 148 unknown answers flips the decision. So: not established. And with the stated costs, collecting evidence first has the lowest worst-case loss." |
+| 6 | 1:50–2:15 | **Findings**, then **Cross-engine checks** | Scroll down slowly | "Every number in this report is traced to the tool that produced it. Then the engines check each other: bounds, worlds, adversarial search, tipping point, sensitivity and the decision engine all agree. Eight of eight." |
+| 7 | 2:15–2:35 | **Proof certificates** | Click **Verify** on the corrected-model certificate | "Each result ships as a certificate. A standalone verifier, using only the Python standard library, re-checks the mathematics with exact arithmetic, including Farkas proofs for the contradiction, and checks MissingWorld's Ed25519 signature. Anyone can run it." |
+| 8 | 2:35–2:45 | Scroll back to the top, or go to the Overview | Just show it | "MissingWorld AI: from an unfamiliar report to a verified, signed conclusion, and an honest *not established* when the evidence can't support more." |
+
+## If something goes wrong
+
+- **The server is slow to wake:** keep the first clip on the Overview while it wakes, then cut.
+- **The agent is still running:** the steps appear one at a time. Wait, and they will finish.
+- **Optional live AI scene (adds about 20 s):** use **Investigate my own evidence**. Upload a short text report, read the disclosure, tick consent and run. The free-tier Gemini quota can run out, so record this scene separately and drop it if it fails. Don't fake it.
+
+## Numbers used (from the live app; verify them on screen while recording)
+
+| Item | Value |
+|---|---|
+| Survey responses | 600 of 2,400 students |
+| Minimal conflict shown in the app (report + survey data) | s2, s15 and the dataset's respondent count |
+| Minimum correction | s15: 94% → 92% |
+| Bounds (hypothetical corrected model) | 23%–98% |
+| Tipping point | 1,488 of 1,800 (82.7%) |
+| Adversarial flips | 148 |
+| Sensitivity | threshold met under 4 of 6 named assumptions |
+| Collect-first worst-case loss | 78,100, against 250,000 (approve) and 80,000 (reject) |
+| Cross-engine checks | 8 of 8 passed |

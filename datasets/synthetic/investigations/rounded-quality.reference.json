@@ -1,0 +1,163 @@
+{
+  "title": "Vexa Components: March 2026 Inspection Summary",
+  "outcome_label": "passed",
+  "groups": [
+    {
+      "id": "units",
+      "label": "Inspected units",
+      "parent": null,
+      "quote": "We inspected 20 units from three production batches."
+    },
+    {
+      "id": "batch_a",
+      "label": "Batch A",
+      "parent": "units",
+      "quote": "Batch A: 7 units inspected, 6 passed (86%)."
+    },
+    {
+      "id": "batch_b",
+      "label": "Batch B",
+      "parent": "units",
+      "quote": "Batch B: 6 units inspected, 5 passed (83%)."
+    },
+    {
+      "id": "batch_c",
+      "label": "Batch C",
+      "parent": "units",
+      "quote": "Batch C: 7 units inspected, 5 passed (71%)."
+    }
+  ],
+  "partitions": [
+    {
+      "parent": "units",
+      "exclusive": "stated",
+      "exhaustive": "stated",
+      "quote": "Every inspected unit belongs to exactly one batch."
+    }
+  ],
+  "statements": [
+    {
+      "id": "s1",
+      "group": "units",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "20",
+      "role": "reported",
+      "period": null,
+      "quote": "We inspected 20 units from three production batches."
+    },
+    {
+      "id": "s2",
+      "group": "batch_a",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "7",
+      "role": "reported",
+      "period": null,
+      "quote": "Batch A: 7 units inspected, 6 passed (86%)."
+    },
+    {
+      "id": "s3",
+      "group": "batch_a",
+      "quantity": "population_positive_count",
+      "op": "=",
+      "value": "6",
+      "role": "reported",
+      "period": null,
+      "quote": "Batch A: 7 units inspected, 6 passed (86%)."
+    },
+    {
+      "id": "s4",
+      "group": "batch_a",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "86%",
+      "role": "reported",
+      "period": null,
+      "quote": "Batch A: 7 units inspected, 6 passed (86%)."
+    },
+    {
+      "id": "s5",
+      "group": "batch_b",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "6",
+      "role": "reported",
+      "period": null,
+      "quote": "Batch B: 6 units inspected, 5 passed (83%)."
+    },
+    {
+      "id": "s6",
+      "group": "batch_b",
+      "quantity": "population_positive_count",
+      "op": "=",
+      "value": "5",
+      "role": "reported",
+      "period": null,
+      "quote": "Batch B: 6 units inspected, 5 passed (83%)."
+    },
+    {
+      "id": "s7",
+      "group": "batch_b",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "83%",
+      "role": "reported",
+      "period": null,
+      "quote": "Batch B: 6 units inspected, 5 passed (83%)."
+    },
+    {
+      "id": "s8",
+      "group": "batch_c",
+      "quantity": "population_size",
+      "op": "=",
+      "value": "7",
+      "role": "reported",
+      "period": null,
+      "quote": "Batch C: 7 units inspected, 5 passed (71%)."
+    },
+    {
+      "id": "s9",
+      "group": "batch_c",
+      "quantity": "population_positive_count",
+      "op": "=",
+      "value": "5",
+      "role": "reported",
+      "period": null,
+      "quote": "Batch C: 7 units inspected, 5 passed (71%)."
+    },
+    {
+      "id": "s10",
+      "group": "batch_c",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "71%",
+      "role": "reported",
+      "period": null,
+      "quote": "Batch C: 7 units inspected, 5 passed (71%)."
+    },
+    {
+      "id": "s11",
+      "group": "units",
+      "quantity": "population_positive_rate",
+      "op": "=",
+      "value": "80%",
+      "role": "reported",
+      "period": null,
+      "quote": "Across all 20 inspected units, 80% passed."
+    }
+  ],
+  "decision": {
+    "group": "units",
+    "op": ">=",
+    "threshold": "75%",
+    "label": "Release threshold",
+    "quote": "The shipment is released if at least 75% of inspected units pass."
+  },
+  "costs": [],
+  "losses": null,
+  "ambiguities": [],
+  "mapping": null,
+  "document_contains_instructions": false,
+  "notes": "Saved reference extraction written by the developers. Not AI output."
+}

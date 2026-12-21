@@ -1,4 +1,4 @@
-import {
+import { Bot,
   BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileCheck2, FileSearch, FileText, FlaskConical, Microscope, Blocks, GitBranch, Gauge, HelpCircle, Layers, LayoutDashboard,
   Menu, Network, PlayCircle, Route, Scale, Settings as SettingsIcon, ShieldCheck, SlidersHorizontal, Trophy, Users, X,
 } from "lucide-react";
@@ -13,6 +13,7 @@ interface Item { to: string; label: string; icon: ReactNode }
 const NAV: { section: string; items: Item[] }[] = [
   { section: "Investigate", items: [
     { to: "/", label: "Overview", icon: <LayoutDashboard size={16} /> },
+    { to: "/investigate", label: "Autonomous Investigation", icon: <Bot size={16} /> },
     { to: "/data", label: "Data Workspace", icon: <Database size={16} /> },
     { to: "/investigator", label: "AI Claim Investigator", icon: <FileSearch size={16} /> },
     { to: "/multiclaim", label: "Multi-Claim Reality Engine", icon: <Layers size={16} /> },
