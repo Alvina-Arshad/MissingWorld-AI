@@ -132,7 +132,7 @@ therefore means the certificate came from this deployment and has not changed si
 ## How to run it
 
 - UI: **Start guided investigation**, the Halvern case: 600 survey responses out of 2,400 students.
-  - Five claims conflict, and the agent finds the minimal set.
+  - The report's figures and the survey data cannot all be true, and the agent proves the minimal conflicting set (s2, s15 and the dataset count).
   - After you accept the hypothetical correction, the decision is *not established*.
   - Collecting more evidence costs less than approving or rejecting blind.
 - Your own report: **Investigate my own evidence**. Upload a file, read what will be sent to

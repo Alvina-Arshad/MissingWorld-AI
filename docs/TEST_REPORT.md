@@ -1,14 +1,36 @@
 # Test report
 
-These are the latest local results, from **2026-12-21** on macOS arm64 with Python 3.13.7, Node 24 and Chromium (Playwright 1.66.1, after the dependency update described in SECURITY.md). CI (`.github/workflows/ci.yml`) runs the same commands on Ubuntu with Python 3.12 and Node 22. The P0/P1 sections below are kept as first reported; the P2 section lists what was added.
+These are the latest local results, from **2026-12-22** on macOS arm64 with Python 3.13.7, Node 24 and Chromium (Playwright 1.66.1). CI (`.github/workflows/ci.yml`) runs the same commands on Ubuntu with Python 3.12 and Node 22. The P0, P1 and P2 sections below are kept as first reported; the P3 section lists what was added.
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend unit, property, API and concurrency tests | `cd backend && .venv/bin/python -m pytest -q` | **379 passed** in 44 s (P0: 93, P1: 185), with `MW_Z3_STRICT=1` |
+| Backend unit, property, API, concurrency, security and signature tests | `cd backend && .venv/bin/python -m pytest -q` | **488 passed, 1 skipped** in 105 s (P0: 93, P1: 185, P2: 379 total, P3: +110), with `MW_Z3_STRICT=1`. The skipped test runs only when a signing key is configured; with the local key it passes (`tests/test_signing.py`: 13 / 13). |
 | Frontend unit tests | `cd frontend && npm test` | **4 passed** |
 | Type check and production build | `cd frontend && npx tsc --noEmit && npm run build` | **clean** |
-| Browser end-to-end and accessibility | `cd frontend && npx playwright test` | **25 passed** in 1.5 min (P0: 11, P1: 17) |
-| Deterministic benchmarks | P0/P1 runners plus `run_multiclaim_benchmark.py`, `run_adversarial_benchmark.py`, `run_decision_benchmark.py`, `run_sensitivity_benchmark.py`, `run_certificate_benchmark.py`, `run_reliability.py engine` | all agree with their references (see BENCHMARK_REPORT.md) |
+| Browser end-to-end, accessibility and CSP | `cd frontend && npx playwright test` | **29 passed** in 2.0 min (P2: 25; P3: +3 autonomous investigation, +1 CSP on all 24 pages). axe-core: no serious or critical violations on any of the 24 pages. |
+| UI layout audit | `node frontend/scripts/ui-audit.mjs <url>` | 24 pages × 7 sizes (1920×1080 down to 320×640): no page-level horizontal overflow. Controls outside the viewport occur only inside tables that scroll sideways on purpose (Data Workspace at ≤ 768 px, Scenario Builder at 320 px). |
+| Deterministic benchmarks | all P0–P2 runners, plus `run_p3_benchmarks.py` | all agree with their references (see BENCHMARK_REPORT.md) |
+
+## P3 additions (2026-12-22)
+
+### Backend (+110, total 489)
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_investigation.py` | 68 | compiler grounding, typing and rejection; partitions, periods and rounding; material vs immaterial questions; the denominator safeguard and conservative scope defaults; presets and ground truth; orchestrator states, pauses, repair, cancel, retry and re-run; fake provider; AI planner validation (unknown tools dropped); API session isolation; parallel runs |
+| `test_consistency_checks.py` | 19 | sensitivity label mapping, no-missing-outcome case, unknown statuses never pass, tipping-point minimality, checks skipped (never passed) without results |
+| `test_security_p3.py` | 10 | CSP on the API and SPA, the Swagger exception, malformed Content-Length, rate limit 429 with Retry-After, per-session separation, in-flight cap 503, queueing for a slot, release after errors, forwarded-for trust, invalid session headers |
+| `test_signing.py` | 13 | RFC 8032 test vectors, agreement with `cryptography` on random keys, malformed inputs, unsigned and unlisted-key outcomes, official key via `--trusted-key`, resealed tampering breaks the signature, swapped keys, bad blocks, CLI, endpoint never exposes the seed, bad configuration issues unsigned |
+
+### Browser (+4, total 29)
+
+`e2e/p3.spec.ts` covers three flows:
+
+- the full Halvern run: confirmation, contradiction, hypothetical correction, traced report, 8 checks and a verified certificate;
+- only the material question asked, with a conditional result;
+- AI buttons disabled without a key.
+
+`e2e/ui.spec.ts` adds the CSP check: every page is loaded, any `securitypolicyviolation` fails the test, and a chart must render.
 
 ## P2 additions (2026-12-21)
 

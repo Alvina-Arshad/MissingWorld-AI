@@ -20,7 +20,26 @@ On top of this core, the system adds:
 - sensitivity analysis under MCAR, MAR and MNAR assumptions
 - proof certificates that a short standard-library program can check independently
 
-Each engine agreed with an independent brute-force reference on every comparison: 26,412 comparisons in total, on small random problems. In a live evaluation on 48 frozen, developer-written scenarios, the same Gemini model reached the correct verdict in 60.9% of answered runs alone and 88.9% with MissingWorld's tools. Its unsupported conclusions fell from 14 to 2. All evaluation material was written by the developer, so these results are not independent validation.
+The final version (P3) adds an autonomous **Evidence Discovery Agent**:
+
+- Gemini extracts a typed multi-claim model from an unfamiliar report.
+- A deterministic compiler turns it into constraints, rejecting what it cannot ground or type.
+- Each open modelling choice is re-solved both ways, so the user is asked only the questions that change the answer.
+- A bounded agent runs 29 typed tools and 8 cross-engine consistency checks.
+- Every result is issued as an Ed25519-signed certificate.
+
+**Results against independent references:**
+
+- Each engine agreed with a brute-force reference on every comparison: 26,412 comparisons on small random problems.
+- The compiler agreed on 1,620 of 1,620.
+- 200 full autonomous runs produced no cross-engine disagreement.
+
+**Live AI results:**
+
+- *P2, 48 frozen scenarios:* the same Gemini model was correct in 60.9% of answered runs alone and 88.9% with MissingWorld's tools.
+- *P3, 36 frozen report scenarios:* the full agent pipeline and Gemini alone reached similar verdict accuracy (29/36 vs 28/36). The pipeline detected all 6 contradictions (Gemini alone: 2 of 4 answered) and produced traced, certified results.
+
+All evaluation material was written by the developer, so these results are not independent validation.
 
 ## 1. Problem
 
@@ -50,6 +69,21 @@ The decision is therefore **not established** by the evidence: it is neither tru
 - Every analysis, solve, plan and certificate is recorded with a hash of its inputs and of its canonical problem.
 - An evidence dependency graph traces each result to its sources and assumptions, and marks results computed from an earlier version of the investigation as stale.
 - A hash-chained replay re-computes the deterministic steps.
+
+**Autonomous investigation (P3)** ([AUTONOMOUS_INVESTIGATION.md](AUTONOMOUS_INVESTIGATION.md), [CONSTRAINT_COMPILER.md](CONSTRAINT_COMPILER.md)).
+
+- *Extraction.* Gemini returns a schema-validated extraction: groups, partitions, statements in six quantity types with five operators, a decision, costs, losses, ambiguities, and an embedded-instruction flag. Each statement needs a verbatim quote.
+- *Compilation.* The compiler encodes each group g as g and its known-outcome subset g__obs, so respondent rates and population rates are different constraints. It rejects statements whose quote or value is not in the document. Conclusions are tested, never added as facts.
+- *Denominator safeguard.* A whole-group rate in a partially observed group is read conservatively unless the quote says it covers everyone.
+- *Material clarification.* For every unresolved dimension (rounding, exclusivity, exhaustiveness, scope, period), the model is re-solved with the alternative. The question is asked only if the signature changes: the consistency status, the decision verdicts and the conclusion verdicts.
+- *Agent.* A state machine with 18 states and two human checkpoints. A deterministic or AI planner selects tool names from a typed registry, and mandatory tools are always run.
+- *Cross-engine checks.* Eight checks compare the independent engines on the same model, among them:
+  - closed-form bounds against the claim-model range;
+  - adversarial worlds against the constraints;
+  - the tipping point against exact arithmetic;
+  - the sensitivity worst case against the tipping-point status;
+  - collection costs recomputed from the stated costs.
+- *Certificates.* Certificates are signed with Ed25519 (RFC 8032) over their SHA-256 digest. The standalone verifier implements RFC 8032 verification in the standard library and compares the key with the published official key.
 
 ## 3. Methods
 
@@ -140,12 +174,32 @@ The most common constant answer would score 37.5%.
 
 A second model's run stopped at the free-tier quota after 7 scenarios. It is reported as partial and is not compared.
 
+**P3 autonomous investigation** (`p3_benchmarks.json`, `p3_live_20261221T225639Z.json`):
+
+| Suite | Reference | Result |
+|---|---|---|
+| Constraint compiler, 540 generated extractions | brute-force enumeration | 1,620 / 1,620 |
+| Cross-engine checks, 200 full runs | 8 checks | 1,398 pass, 0 fail, 202 not applicable |
+| Deterministic pipeline (D), 36 scenarios | brute force | 36 / 36; contradictions 6/6; abstentions 3/3; 0 unnecessary questions |
+| Live pipeline (C), `gemini-3.5-flash-lite` | brute force | 29/36 = 80.6% (Wilson 65.0–90.2%); contradictions 6/6; injection flags 3/3; extraction P = R = 0.74 |
+| Live Gemini alone (A), same model | brute force | 28/36 = 77.8% (61.9–88.3%); 28/32 answered; contradictions 2/4; 1 false contradiction |
+
+**The C errors:**
+
+- *5 of 7 are schema-driven.* "27 inspected parts" was modelled as a sample of an unknown population. Decisions can only be placed on whole groups, so the verdict was not established for that model.
+- *2 of 7 are scope defaults.* A scope question raised by the AI defaulted to the AI's own population-wide reading.
+
+**Not blind.** The denominator safeguard and the conservative scope default were added after seeing live failures. The second has not been re-measured live.
+
+**Cost.** The pipeline used about 6× the tokens of the standalone answer.
+
 **Performance.** These are in-process measurements on a laptop (see [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md)):
 
 - Full single-claim analysis: median 33.5 ms
 - Minimum counterexample: 36.9 ms
 - Inconsistent 8-group multi-claim report: 555 ms
 - Concurrent sessions: 11.7–16.7 per second at 1–16 workers, with results identical to sequential runs
+- Full autonomous investigation (Halvern, 27 steps): median 2.4 s. Throughput is about 25 per minute and does not rise with more clients, because Z3 work is serialised. At 16 parallel clients, 4 of 32 whole-run requests were shed with 503 after a 20 s queue.
 
 ## 5. Limitations
 
@@ -154,9 +208,9 @@ A second model's run stopped at the free-tier quota after 7 scenarios. It is rep
 - **Engine scope:**
   - Benchmark agreement is shown on small problems. For larger problems the system relies on the solver plus independent re-checks.
   - The decision search is exhaustive only up to 20,000 plans; beyond that the result is labelled approximate.
-  - Multi-claim specifications are not yet extracted by AI.
+  - The multi-claim extraction schema places decisions only on whole groups, not on observed subsets.
 - **Assumptions.** MNAR models illustrate chosen mechanisms. The data cannot distinguish MCAR, MAR and MNAR.
-- **Certificates** use digests, not signatures. Some results are solver-only and are labelled as such.
+- **Certificates** are signed only when the deployment's signing key is configured. A signature shows who issued a certificate, not that its inputs describe the world. Some results are solver-only and are labelled as such.
 - **Deployment.** The public deployment runs on a free tier with memory-only sessions.
 
 See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
@@ -164,8 +218,9 @@ See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 ## 6. Reproducibility
 
 ```bash
-cd backend && .venv/bin/python -m pytest -q        # 379 tests (strict Z3 mode)
-cd frontend && npx playwright test                 # 25 browser tests incl. axe-core on 23 pages
+cd backend && .venv/bin/python -m pytest -q        # backend tests (strict Z3 mode), see TEST_REPORT.md
+cd frontend && npx playwright test                 # 29 browser tests incl. axe-core and CSP checks on 24 pages
+backend/.venv/bin/python benchmarks/run_p3_benchmarks.py          # P3 compiler, consistency, scenarios
 backend/.venv/bin/python benchmarks/run_multiclaim_benchmark.py   # and the other run_*.py scripts
 ```
 
@@ -180,6 +235,7 @@ The code and documents were written with heavy assistance from an AI coding assi
 - Chen, T. Y., Cheung, S. C., & Yiu, S. M. (1998). *Metamorphic testing: a new approach for generating next test cases* (HKUST-CS98-01). Hong Kong University of Science and Technology.
 - de Moura, L., & Bjørner, N. (2008). Z3: An efficient SMT solver. *TACAS 2008*, LNCS 4963, 337–340.
 - Farkas, J. (1902). Theorie der einfachen Ungleichungen. *Journal für die reine und angewandte Mathematik*, 124, 1–27.
+- Josefsson, S., & Liusvaara, I. (2017). *Edwards-Curve Digital Signature Algorithm (EdDSA)*. RFC 8032, IETF.
 - Liffiton, M. H., & Sakallah, K. A. (2008). Algorithms for computing minimal unsatisfiable subsets of constraints. *Journal of Automated Reasoning*, 40(1), 1–33.
 - Little, R. J. A., & Rubin, D. B. (2019). *Statistical Analysis with Missing Data* (3rd ed.). Wiley.
 - Manski, C. F. (1989). Anatomy of the selection problem. *Journal of Human Resources*, 24(3), 343–360.

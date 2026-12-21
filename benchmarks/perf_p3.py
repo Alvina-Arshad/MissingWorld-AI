@@ -34,16 +34,31 @@ def summary(ms):
 
 
 def investigation(base: str) -> dict:
-    h = {"X-MW-Session": f"perf-{uuid.uuid4().hex[:20]}"}
     t0 = time.perf_counter()
+    try:
+        return _investigation(base, t0)
+    except (httpx.HTTPError, KeyError) as e:
+        status = getattr(getattr(e, "response", None), "status_code", None)
+        return {"ms": (time.perf_counter() - t0) * 1000, "state": f"http_{status}" if status else type(e).__name__, "verdict": None,
+                "checks_failed": 0, "steps": 0}
+
+
+def _post(c, path, **kw):
+    r = c.post(path, **kw)
+    r.raise_for_status()
+    return r
+
+
+def _investigation(base: str, t0: float) -> dict:
+    h = {"X-MW-Session": f"perf-{uuid.uuid4().hex[:20]}"}
     with httpx.Client(base_url=base, headers=h, timeout=120) as c:
         r = c.post("/api/investigations", json={"preset_id": "halvern", "mode": "reference", "auto_confirm": True})
         r.raise_for_status()
         iid = r.json()["id"]
-        inv = c.post(f"/api/investigations/{iid}/run").json()["investigation"]
+        inv = _post(c, f"/api/investigations/{iid}/run").json()["investigation"]
         if inv["state"] == "awaiting_repair_confirmation":
-            c.post(f"/api/investigations/{iid}/repair", json={"option": {"type": "minimum_correction", "index": 0}}).raise_for_status()
-            inv = c.post(f"/api/investigations/{iid}/run").json()["investigation"]
+            _post(c, f"/api/investigations/{iid}/repair", json={"option": {"type": "minimum_correction", "index": 0}})
+            inv = _post(c, f"/api/investigations/{iid}/run").json()["investigation"]
         rep = c.get(f"/api/investigations/{iid}/report").json()
         c.delete("/api/session")
     ms = (time.perf_counter() - t0) * 1000
@@ -77,6 +92,7 @@ def main(argv):
         wall = (time.perf_counter() - t0) * 1000
         out["parallel"].append({"workers": workers, "runs": len(rs), "wall_ms": round(wall, 1), **summary([r["ms"] for r in rs]),
                                 "all_completed": all(r["state"] == "completed" for r in rs),
+                                "states": {st: sum(r["state"] == st for r in rs) for st in sorted({r["state"] for r in rs})},
                                 "identical_verdicts": len({str(r["verdict"]) for r in rs}) == 1,
                                 "checks_failed": sum(r["checks_failed"] for r in rs),
                                 "throughput_per_min": round(len(rs) / (wall / 60000), 1)})

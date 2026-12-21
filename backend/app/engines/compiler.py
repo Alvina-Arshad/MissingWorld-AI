@@ -25,8 +25,9 @@ Defaults (each recorded as an assumption, each changeable by the user):
     * percentages are rounded to the nearest unit written ("92%" means [91.5%, 92.5%]);
     * subgroups are not assumed exclusive or exhaustive unless stated;
     * statements from a reporting period other than the main one are excluded;
-    * a statement keeps the quantity the extractor proposed (respondents vs everyone), except
-      the denominator safeguard: a rate or count stated for a whole group in which only part of
+    * a statement keeps the quantity the extractor proposed (respondents vs everyone); when a scope
+      question is open (raised by the AI or by the safeguard), the default is the reading limited to
+      known outcomes. The denominator safeguard: a rate or count stated for a whole group in which only part of
       the outcomes are known, without wording such as "all" or the group's size in the quote, is
       read conservatively as describing the known outcomes only, and the user is asked if it matters.
 
@@ -172,10 +173,12 @@ def dimensions(ext: Extraction) -> list[Dimension]:
             seen.add(s.id)
             alt = ALT_QUANTITY[s.quantity]
             lab = labels.get(s.group, s.group)
+            # conservative default whoever raised the question: the reading limited to known outcomes
+            default = "alternative" if alt.startswith("observed") and s.quantity.startswith("population") else "as_extracted"
             dims.append(Dimension(f"scope:{s.id}", "scope", a.question or f"What does '{s.value}' in this statement refer to?",
                                   [{"id": "as_extracted", "label": describe_quantity(s.quantity, lab, ext.outcome_label)},
                                    {"id": "alternative", "label": describe_quantity(alt, lab, ext.outcome_label)}],
-                                  "as_extracted", target=s.id, quote=a.quote or s.quote, origin="ai"))
+                                  default, target=s.id, quote=a.quote or s.quote, origin="ai"))
     # Deterministic denominator safeguard (does not rely on the AI noticing): a rate or count stated for a
     # whole group, in a group where only part of the outcomes are known, may describe respondents only.
     # The conservative reading (respondents only) is the default; the user can confirm the wider one.
@@ -319,7 +322,7 @@ def compile_extraction(ext: Extraction, doc: Optional[Document] = None, choices:
                                        "text": next(o["label"] for o in d.options if o["id"] == cur[d.key]) + " (confirmed by the user)."})
         elif d.kind == "period":
             out["assumptions"].append({"key": d.key, "origin": "default", "text": f"Figures for '{d.target}' are left out: the main period is '{main_period}'."})
-        elif d.kind == "scope" and d.origin == "compiler" and cur.get(d.key) == "alternative":
+        elif d.kind == "scope" and d.default == "alternative" and cur.get(d.key) == "alternative":
             out["assumptions"].append({"key": d.key, "origin": "default", "quote": d.quote,
                                        "text": "Read conservatively as describing only the outcomes that are known, because only part of the "
                                                "group's outcomes are known and the statement does not say it covers everyone."})

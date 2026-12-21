@@ -6,7 +6,9 @@ Other AI tools explain the data you have. MissingWorld looks at the evidence you
 
 > What if everything your data tells you is correct, but your conclusion is still unsupported?
 
-![Multi-Claim Reality Engine: claims that cannot all be true, the minimal conflict and the smallest correction](docs/screenshots/p2/03-multi-claim-engine-1440.png)
+**Give it a report. It finds the claims, compiles them into exact constraints, asks only the questions that change the answer, runs the mathematics, checks its own engines against each other and hands back signed certificates anyone can verify.**
+
+![Autonomous Investigation: a report with five hidden problems, investigated end to end](docs/screenshots/final/02-halvern-report-1440.png)
 
 - **Live demo:** https://missingworld-ai.onrender.com (Render free tier; no API key needed to try it).
   - The first request after 15 idle minutes can take about a minute while the free instance wakes up.
@@ -50,6 +52,17 @@ The AI never does the final arithmetic. Uploaded documents are treated as untrus
 | **Investigation Replay** | A hash-chained timeline of the investigation: dataset hashes, the AI model that answered, confirmed assumptions, analyses, plans and repairs. Export it as a bundle, and verify it anywhere. Deterministic steps are re-computed. Stored AI responses are replays, labelled as such, and never re-run. |
 | **AI Challenge Arena** | The same Gemini model answers the same evidence twice: alone, and with MissingWorld's verified tools. Both answers are scored against brute-force ground truth. Saved results (with raw responses) are labelled as saved. A live run is available with consent. |
 | **Claim extraction v2** | Separates primary claims from supporting evidence, merges duplicates, checks scope, denominators, thresholds and quotes deterministically, flags ambiguity, and abstains when nothing is investigable. |
+
+### Investigate a whole report autonomously (P3)
+
+| Module | What it does |
+|---|---|
+| **Autonomous Investigation** (`/investigate`) | A bounded **Evidence Discovery Agent**. **Start guided investigation** runs the Halvern case end to end in about 90 seconds: figures that cannot all be true, the minimal conflicting set (proved), a hypothetical correction you accept, then the decision, tipping point, adversarial world, sensitivity, collection plan and strategy. **Investigate my own evidence** does the same for your upload, after showing what will be sent to Gemini. [docs](docs/AUTONOMOUS_INVESTIGATION.md) |
+| **Multi-claim AI extraction** | Gemini returns a typed claim model with groups, subgroups, six quantity types, decisions, costs, losses, ambiguities and a flag for embedded instructions. Every statement needs a verbatim quote. |
+| **Document-to-constraint compiler** | The only place text becomes mathematics, and it is deterministic. Quotes and values must be found in the document; ambiguous or unsupported statements are rejected with a reason. Respondents and the whole population are separate groups. A **denominator safeguard** reads "90% of customers" conservatively when only some outcomes are known. [docs](docs/CONSTRAINT_COMPILER.md) |
+| **Material clarification** | Each open choice is re-solved both ways. You are asked **only** if the answer changes; otherwise the default is recorded as an assumption. Unanswered questions give a labelled conditional result. |
+| **29 typed tools, 8 cross-engine checks** | The agent can only call registered tools with validated inputs. The bounds, worlds, adversarial, tipping-point, sensitivity, decision and certificate engines must agree, and any disagreement is shown. |
+| **Traced report and signed certificates** | Every number in the summary is traced to a tool output. Certificates are **Ed25519-signed**, and the standalone verifier checks the signature (RFC 8032, standard library) as well as the mathematics. |
 
 ### Reason across claims, attack, decide, prove (P2)
 
@@ -96,11 +109,12 @@ What MissingWorld adds is an **integrated, verifiable investigation loop**:
 
 ```
 ┌──────────── React + TypeScript (Vite, Tailwind, React Flow, Recharts) ─────────────┐
-│ Overview · Data Workspace · Claim Investigator · Multi-Claim · Evidence Graph ·    │
+│ Overview · Autonomous Investigation · Data Workspace · Claim Investigator ·        │
+│ Multi-Claim · Evidence Graph ·                                                     │
 │ Verification · Population · Reality Split · Adversarial · Tipping Lab ·            │
 │ Sensitivity · Robustness · Decision Strategy · Evidence Optimizer · Repair Studio · │
 │ AI Challenge Arena · AI Reliability Lab · Scenario Builder · Reports ·             │
-│ Proof Certificates · Investigation Replay · Settings · Methodology  (23 pages)     │
+│ Proof Certificates · Investigation Replay · Settings · Methodology  (24 pages)     │
 └──────────────────────────────┬─────────────────────────────────────────────────────┘
                                │ typed JSON (/api, session header, no secrets)
 ┌──────────────────────────────▼──────────── FastAPI ────────────────────────────────┐
@@ -126,6 +140,12 @@ What MissingWorld adds is an **integrated, verifiable investigation loop**:
 │ engines/lineage     evidence dependency graph from recorded session events    P2    │
 │ certificates        issuer + standalone stdlib verifier (Farkas, witnesses)   P2    │
 │ ai/reliability      generated scenarios, metamorphic variants, blind import   P2    │
+│ ai/extract_mc       multi-claim typed extraction, injection flag              P3    │
+│ engines/compiler    extraction → constraints, grounding, material questions   P3    │
+│ investigation/      bounded agent: 29 tools, planner, report, certificates    P3    │
+│ engines/consistency 8 cross-engine checks                                     P3    │
+│ certificates/signing Ed25519 signatures (key from env only)                   P3    │
+│ security            CSP, rate limits, in-flight cap                           P3    │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -173,7 +193,10 @@ Docker: `docker compose up --build`, then open http://localhost:8000.
 | `MW_AI_TEMPERATURE` | *(unset = provider default)* | Sampling temperature. Gemini 3 models are tuned for the default. |
 | `MW_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed cross-origin callers |
 | `PORT` | `8000` | Container port |
-| `VITE_API_BASE` | *(empty = same origin)* | Frontend API base when hosted separately |
+| `VITE_API_BASE` | *(empty = same origin)* | Frontend API base when hosted separately. The Deployxa host is mapped to the Render API automatically. |
+| `MW_SIGNING_KEY` | *(empty = unsigned)* | Base64 Ed25519 seed for signing certificates. Secret: environment only. |
+| `MW_RATE_PER_MINUTE` / `MW_MAX_INFLIGHT` / `MW_QUEUE_SECONDS` | `240` / `12` / `20` | Calculation rate limit per session, server-wide calculations in progress, and the wait for a slot |
+| `MW_TRUST_PROXY` | `0` | Use the right-most `X-Forwarded-For` entry as the client address |
 
 `render.yaml` sets the public-demo limits to 15 calls per session, 20 a minute and 200 a day.
 
@@ -213,6 +236,10 @@ Every number below is copied from `benchmarks/results/`. The engine benchmarks c
 | Sensitivity Laboratory, 300 problems | Enumeration and direct computation | **10,650 / 10,650** checks |
 | Proof certificates, 700 issued | Standalone verifier | 0 genuine failures; tampering caught **700 / 700** (digest) and **1,376 / 1,378** (digest recomputed; the 2 misses left a still-valid witness) |
 | AI Reliability Lab, engine | Brute-force reference | **2,448 / 2,448** scenarios, **10,557 / 10,557** metamorphic variants |
+| P3 constraint compiler, 540 generated extractions | Brute-force enumeration | **1,620 / 1,620** comparisons |
+| P3 cross-engine consistency, 200 full autonomous investigations | 8 checks between engines | **1,398 pass, 0 fail** |
+| P3 deterministic pipeline, 36 frozen report scenarios | Brute-force truth | **36 / 36** |
+| P3 **live** `gemini-3.5-flash-lite`, 36 scenarios: full pipeline vs Gemini alone | Brute-force truth | Pipeline **29 / 36** (80.6%), Gemini alone **28 / 36** (77.8%; 4 rate-limited). Accuracy about the same. Contradictions **6 / 6 vs 2 / 4**, false contradictions 0 vs 1, and every pipeline result traced and certified, at about 6× the tokens. Some fixes were made after seeing live results; see the report. |
 | AI Reliability Lab, **live** `gemini-3.5-flash-lite`, 48 frozen scenarios, same model alone vs with tools | Brute-force reference | Correct **60.9% → 88.9%** (Wilson 46.5–73.6% vs 76.5–95.2%), unsupported conclusions **14 → 2**, injected instruction followed 0/3 in both. About 6× the tokens. A second model's run stopped at the free-tier quota after 7 scenarios and is reported as partial. |
 
 Read [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) before quoting these numbers. **Every evaluation set is developer-authored, and none of this is independent validation.** The frozen-set v2 extraction scores (P 0.93, R 1.00) are optimistic, because the v2 rules were designed after reading v1's failures on that set. The held-out set is the fairer check.
@@ -222,7 +249,7 @@ Read [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) before quoting these n
 ```bash
 cd backend && .venv/bin/python -m pytest -q          # unit, property-based (Hypothesis), API, AI-boundary, isolation, concurrency
 cd frontend && npm test                               # Vitest
-cd frontend && npm run build && npx playwright test   # browser tests incl. axe-core on all 23 pages
+cd frontend && npm run build && npx playwright test   # browser tests incl. axe-core and CSP checks on all 24 pages
 ```
 
 Latest results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md). The automated AI tests use a **mocked** provider. They check schema validation, grounding, injection isolation, quota fallback and error handling. Live Gemini runs are reported separately in [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md) and [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md).
@@ -241,6 +268,7 @@ Latest results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md). The automated 
 See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). The main ones:
 
 - Supported claim types: binary proportions, counts, threshold comparisons and two-group proportion comparisons, plus means *only* when finite outcome limits are given. Multi-claim checks cover sizes, counts, rates and rate comparisons of one binary outcome.
+- The multi-claim extraction schema puts a decision only on a whole group. When Gemini models "27 inspected parts" as a sample of a larger, unknown population, the pipeline correctly answers *not established* for that model, although the report meant the inspected parts themselves (5 of 36 live benchmark errors).
 - Every AI evaluation set and reliability template is developer-written; no independent cases have been run (a blind import workflow exists). Only Gemini was executed.
 - The decision optimizer's plan search is exact only up to 20,000 plans; larger problems use a labelled approximate candidate search.
 - Absent populations can't be found without a reference list or a known total.

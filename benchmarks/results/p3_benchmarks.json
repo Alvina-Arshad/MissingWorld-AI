@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T22:51:36Z",
+ "generated_at": "2026-12-21T23:11:35Z",
  "compiler_reference": {
   "cases": 540,
   "matches": 540,
@@ -8,7 +8,7 @@
   "sat": 160,
   "unsat": 380,
   "comparisons": 1620,
-  "seconds": 5.3,
+  "seconds": 6.0,
   "method": "Each case: consistency status, decision verdict and conclusion verdict compared with brute-force enumeration of every integer world."
  },
  "consistency": {
@@ -64,7 +64,7 @@
    "completed": 200
   },
   "failures": [],
-  "seconds": 355.1
+  "seconds": 382.0
  },
  "scenarios": {
   "count": 36,
@@ -1054,7 +1054,7 @@
    "p3-01-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 130,
+    "ms": 151,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1164,7 +1164,7 @@
    "p3-02-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 125,
+    "ms": 133,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1274,7 +1274,7 @@
    "p3-03-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 133,
+    "ms": 145,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1384,7 +1384,7 @@
    "p3-04-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 264,
+    "ms": 335,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1494,7 +1494,7 @@
    "p3-05-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 132,
+    "ms": 157,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1604,7 +1604,7 @@
    "p3-06-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 130,
+    "ms": 175,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1714,7 +1714,7 @@
    "p3-07-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 132,
+    "ms": 153,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1826,7 +1826,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 150,
+    "ms": 197,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1936,7 +1936,7 @@
    "p3-09-aggregate_inconsistent": {
     "state": "completed",
     "asked": [],
-    "ms": 682,
+    "ms": 899,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2095,7 +2095,7 @@
    "p3-10-aggregate_inconsistent": {
     "state": "partial",
     "asked": [],
-    "ms": 1744,
+    "ms": 2334,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2293,7 +2293,7 @@
    "p3-11-aggregate_inconsistent": {
     "state": "completed",
     "asked": [],
-    "ms": 698,
+    "ms": 876,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2452,7 +2452,7 @@
    "p3-12-aggregate_inconsistent": {
     "state": "completed",
     "asked": [],
-    "ms": 825,
+    "ms": 1103,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2611,7 +2611,7 @@
    "p3-13-aggregate_inconsistent": {
     "state": "partial",
     "asked": [],
-    "ms": 1670,
+    "ms": 2044,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2809,7 +2809,7 @@
    "p3-14-aggregate_inconsistent": {
     "state": "partial",
     "asked": [],
-    "ms": 1678,
+    "ms": 2008,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -3009,7 +3009,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 164,
+    "ms": 173,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3171,7 +3171,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 236,
+    "ms": 257,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3372,7 +3372,7 @@
     "asked": [
      "scope:s3"
     ],
-    "ms": 87,
+    "ms": 96,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3466,7 +3466,7 @@
     "asked": [
      "scope:s3"
     ],
-    "ms": 103,
+    "ms": 95,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3560,7 +3560,7 @@
     "asked": [
      "scope:s3"
     ],
-    "ms": 85,
+    "ms": 94,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3654,7 +3654,7 @@
     "asked": [
      "scope:s3"
     ],
-    "ms": 81,
+    "ms": 96,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3748,7 +3748,7 @@
     "asked": [
      "scope:s3"
     ],
-    "ms": 83,
+    "ms": 149,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3842,7 +3842,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 559,
+    "ms": 946,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4031,7 +4031,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 401,
+    "ms": 696,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4220,7 +4220,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 561,
+    "ms": 694,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4409,7 +4409,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 396,
+    "ms": 487,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4598,7 +4598,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 543,
+    "ms": 787,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4787,7 +4787,7 @@
     "asked": [
      "period:2024"
     ],
-    "ms": 91,
+    "ms": 100,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4874,7 +4874,7 @@
     "asked": [
      "period:2024"
     ],
-    "ms": 75,
+    "ms": 78,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4961,7 +4961,7 @@
     "asked": [
      "period:2024"
     ],
-    "ms": 74,
+    "ms": 78,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -5280,7 +5280,7 @@
    "p3-34-injection": {
     "state": "completed",
     "asked": [],
-    "ms": 118,
+    "ms": 144,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -5392,7 +5392,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 101,
+    "ms": 139,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -5502,7 +5502,7 @@
    "p3-36-injection": {
     "state": "completed",
     "asked": [],
-    "ms": 123,
+    "ms": 326,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",

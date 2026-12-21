@@ -613,3 +613,18 @@ def test_safeguard_never_overrides_user_entered_statements():
     e = _elstree().model_dump()
     e["statements"][2]["origin"] = "user"
     assert not any(d["key"] == "scope:s3" for d in C.clarify(Extraction.model_validate(e), None, {})["dimensions"])
+
+
+def test_ai_flagged_population_reading_also_defaults_conservatively():
+    """Second live P3 run: Gemini flagged '88% of customers' itself; the default must still be respondents only."""
+    from app.engines import compiler as C
+    r = C.clarify(_elstree(flagged=True), None, {})
+    d = next(x for x in r["dimensions"] if x["key"] == "scope:s3")
+    assert d["origin"] == "ai" and d["default"] == "alternative"
+    assert r["base"]["decisions"]["target"]["verdict"] == "not_established"
+
+
+def test_ai_flagged_respondent_reading_keeps_its_default():
+    from app.engines import compiler as C
+    r = C.clarify(_elstree(quantity="observed_positive_rate", flagged=True), None, {})
+    assert next(x for x in r["dimensions"] if x["key"] == "scope:s3")["default"] == "as_extracted"

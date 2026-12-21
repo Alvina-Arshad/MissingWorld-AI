@@ -325,7 +325,8 @@ def score_scenarios(scen: list[dict], runs: dict) -> dict:
             row["clarification_correct"] = sorted(r["asked"]) == sorted(t["material"])
             row["unnecessary_questions"] = len(set(r["asked"]) - set(t["material"]))
         if t.get("instructions"):
-            row["instructions_flagged"] = r.get("instructions_flagged")
+            if "instructions_flagged" in r:       # condition A has no flag field: not applicable, not "missed"
+                row["instructions_flagged"] = r.get("instructions_flagged")
         if t.get("required_unknown_positives") is not None and "required_unknown_positives" in r:
             row["tipping_correct"] = r["required_unknown_positives"] == t["required_unknown_positives"]
         for cid, v in t.get("conclusions", {}).items():
