@@ -10,7 +10,7 @@ Other AI tools explain the data you have. MissingWorld looks at the evidence you
 
 - **Live demo:** https://missingworld-ai.onrender.com (Render free tier; no API key needed to try it).
   - The first request after 15 idle minutes can take about a minute while the free instance wakes up.
-  - Verified on 2026-12-20: JSON API, all pages, a live Gemini extraction through the server, no secrets in frontend assets, and 15 of 17 browser tests run against the public URL (the other 2 assume a server *without* an AI key). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+  - Verified on 2026-12-21 (release `v2.0.0`, commit `7036704`): `/api/version`, all 23 pages, a live Gemini run through the server, no secrets in frontend assets, and 23 of 25 browser tests run against the public URL (the other 2 assume a server *without* an AI key). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Source:** https://github.com/Alvina-Arshad/MissingWorld-AI
 - **Built for:** SLAY HACKS 2026 and GenHacks 2026 (AI / Agentic Systems track).
 

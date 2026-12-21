@@ -28,15 +28,14 @@
 - [x] **Docs.** README, ARCHITECTURE, MATHEMATICAL_METHODOLOGY, MULTI_CLAIM_ENGINE, ADVERSARIAL_ENGINE, DECISION_OPTIMIZER, SENSITIVITY_ANALYSIS, PROOF_CERTIFICATES, AI_EVALUATION_METHODOLOGY, INDEPENDENT_EVALUATION, BENCHMARK_REPORT, TEST_REPORT, SECURITY, PERFORMANCE_REPORT, DATASETS, DEPLOYMENT, KNOWN_LIMITATIONS, DEVPOST_SLAYHACKS, DEVPOST_GENHACKS, DEMO_SCRIPT, TECHNICAL_REPORT (Markdown and PDF).
 - [x] **Screenshots and diagrams.** 19 P2 screenshots with captions and a suggested order (`docs/screenshots/p2/README.md`). Architecture diagram (`docs/architecture-p2.svg`). Measured reliability chart (`docs/reliability-p2.svg`).
 
-## Done after merging and redeploying
+## Merge, deploy, release
 
-- [ ] `p2` merged into `main`, CI green on `main`.
-- [ ] Render redeployed. `/api/version` shows the merged commit, and the P2 pages work in production.
-- [ ] Release tag created after the production check.
+- [x] `p2` merged into `main` (`7036704`), CI green on `main` (backend, frontend, docker).
+- [x] Render redeployed; `/api/version` shows `7036704`; P2 pages, live Gemini and 23/25 browser tests verified in production (DEPLOYMENT.md).
+- [x] Release tag `v2.0.0` on `7036704`.
 
 ## Needs the owner
 
-- [ ] **Render redeploy.** Dashboard → *missingworld-ai* → **Manual Deploy → Deploy latest commit** (DEPLOYMENT.md, "P2 release").
 - [ ] **Video.** Record about 2:45 following `docs/DEMO_SCRIPT.md`, and upload it to YouTube or Vimeo.
 - [ ] **Devpost.** Fill in both entries from `docs/DEVPOST_SLAYHACKS.md` and `docs/DEVPOST_GENHACKS.md`. Add the video link, screenshots (in the suggested order) and a thumbnail. Submit them yourself.
 - [ ] **Hackathon rules.** Confirm the deadlines, team details, eligibility and track choice on both Devpost pages.

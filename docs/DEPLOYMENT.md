@@ -1,6 +1,16 @@
 # Deployment
 
-## Current status (checked 2026-12-20)
+## P2 production check (2026-12-21)
+
+Deployed `7036704` (merge of P2, tag `v2.0.0`) with Manual Deploy; build and start took 1 min 22 s.
+
+- `/api/version` returns commit `7036704f9f4f…` from `RENDER_GIT_COMMIT` and every engine version; `/api/health` is JSON; unknown `/api/*` paths return JSON 404.
+- `/api/config`: AI configured, model `gemini-3.5-flash-lite`. Reliability overview lists both saved runs and the engine benchmark (2,448 scenarios); the frozen split loads from the image; providers: Gemini executed, OpenAI/Anthropic/Ollama not executed.
+- **Live Gemini through production:** one AI Reliability Lab scenario (frozen seed, nonresponse) answered in both conditions by `gemini-3.5-flash-lite`, both correct (`not_established`), 1.2 s alone and 7.8 s with tools.
+- **No secrets:** the key, the Deployxa token and any `AIza…` pattern searched for in `index.html` and all 37 served JS/CSS assets: 0 matches.
+- **Browser tests against the public URL:** 23 of 25 pass, including all 8 P2 tests, the 8-step guided demo and axe-core on all 23 pages. The 2 that fail assert that AI buttons are disabled on a server without a key; in production they are correctly enabled.
+
+## Earlier status (checked 2026-12-20)
 
 **Live: https://missingworld-ai.onrender.com** (Render free Docker web service, Blueprint-managed, region Oregon).
 
