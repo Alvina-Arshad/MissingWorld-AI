@@ -200,7 +200,7 @@ export default function Reliability() {
 
   useEffect(() => {
     api.get<{ providers: ProviderRow[] }>("/api/reliability/providers").then((p) => setProviders(p.providers)).catch(() => setProviders(null));
-    api.get<Overview>("/api/reliability/overview").then((o) => { setOv(o); setRunName(o.saved_runs[o.saved_runs.length - 1]?.name ?? null); }).catch((e: ApiError) => setErr(e.message));
+    api.get<Overview>("/api/reliability/overview").then((o) => { setOv(o); setRunName([...o.saved_runs].sort((a, b) => (b.model_calls ?? 0) - (a.model_calls ?? 0))[0]?.name ?? null); }).catch((e: ApiError) => setErr(e.message));
   }, []);
   useEffect(() => {
     if (!runName) return;
@@ -249,7 +249,7 @@ export default function Reliability() {
               <Badge tone="brand">Saved run · not a new inference</Badge>
               <Badge>{saved.models_that_answered.join(", ") || saved.requested_model}</Badge>
               <Badge>{saved.split} split · {saved.scenarios_run} scenarios · {saved.model_calls} model calls</Badge>
-              {Object.entries(saved.provider_failures || {}).map(([k, n]) => <Badge key={k} tone="warn">{n} lost to {k.replace(/_/g, " ")}</Badge>)}
+              {Object.entries(saved.provider_failures || {}).map(([k, n]) => <Badge key={k} tone="warn">{n} unanswered: {k.replace(/_/g, " ")}</Badge>)}
             </div>
             {saved.stopped && <Note tone="warn">The run {saved.stopped}. Rates cover the answered runs only.</Note>}
             <div className="grid gap-4 xl:grid-cols-2">

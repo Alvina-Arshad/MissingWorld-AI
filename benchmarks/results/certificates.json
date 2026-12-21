@@ -77,19 +77,14 @@
       "attempted": 100
     },
     "multiclaim:witness_value": {
-      "detected": 59,
+      "detected": 60,
       "attempted": 62
     }
   },
-  "tamper_semantic_detected_total": 1375,
+  "tamper_semantic_detected_total": 1376,
   "tamper_semantic_attempted_total": 1378,
-  "semantic_edits_not_detected": 3,
+  "semantic_edits_not_detected": 2,
   "undetected_examples": [
-    {
-      "edit": "multiclaim:witness_value",
-      "status": "verified",
-      "not_checked": []
-    },
     {
       "edit": "multiclaim:witness_value",
       "status": "verified",
@@ -101,8 +96,8 @@
       "not_checked": []
     }
   ],
-  "issue_seconds": 11.35,
-  "verify_seconds": 86.64,
+  "issue_seconds": 13.5,
+  "verify_seconds": 87.93,
   "failures": [],
   "notes": "Undetected semantic edits are edits whose altered value is not checked independently (for example a flip count on an objective whose optimality only the solver establishes) or that leave the claim true. They are reported, not hidden."
 }
