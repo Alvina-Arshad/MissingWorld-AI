@@ -113,3 +113,24 @@ test("keyboard: skip link and modal focus trap", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(dlg).toBeHidden();
 });
+
+test("CSP: no Content-Security-Policy violations on any page, charts render", async ({ page }) => {
+  test.setTimeout(150_000);
+  const violations: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error" && /Content Security Policy/i.test(m.text())) violations.push(m.text()); });
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (e) => console.error(`Content Security Policy violation: ${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await loadConfirmedDemo(page);
+  const resp = await page.goto("/");
+  expect(resp?.headers()["content-security-policy"] ?? "").toContain("default-src 'self'");
+  for (const [, path] of PAGES) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("main .animate-spin")).toHaveCount(0, { timeout: 20_000 });
+  }
+  await page.goto("/tipping");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("main svg.recharts-surface").first()).toBeVisible({ timeout: 20_000 });
+  expect(violations, violations.join("\n")).toEqual([]);
+});

@@ -52,6 +52,7 @@ from .engines.decision import DecisionError
 from .engines.sensitivity import SensitivityError
 from .session import sid_of, valid_sid
 from .repair import build_repair, reword_with_ai
+from .security import CSP, CSP_DOCS, LIMITS, is_heavy
 
 log = logging.getLogger("missingworld")
 logging.getLogger("httpx").setLevel(logging.WARNING)  # do not log outbound request lines
@@ -63,7 +64,7 @@ ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("MW_CORS_ORIGINS", "http://
 app = FastAPI(title="MissingWorld AI", version=ENGINE_VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.include_router(p2_router)
 app.include_router(investigation_router)
-app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST", "PATCH", "DELETE"],
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
                    allow_headers=["Content-Type", "X-MW-Session"], allow_credentials=False)
 
 
@@ -74,12 +75,31 @@ def _startup() -> None:
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
-    if request.headers.get("content-length") and int(request.headers["content-length"]) > MAX_FILE_BYTES + 1024 * 64:
-        return JSONResponse({"error": "payload_too_large", "message": f"Uploads are limited to {MAX_FILE_BYTES // 1048576} MB."}, status_code=413)
-    resp = await call_next(request)
+    cl = request.headers.get("content-length")
+    if cl:
+        if not cl.isdigit():
+            return JSONResponse({"error": "bad_request", "message": "Invalid Content-Length."}, status_code=400)
+        if int(cl) > MAX_FILE_BYTES + 1024 * 64:
+            return JSONResponse({"error": "payload_too_large", "message": f"Uploads are limited to {MAX_FILE_BYTES // 1048576} MB."}, status_code=413)
+    heavy = is_heavy(request.method, request.url.path)
+    if heavy:
+        ok, retry = LIMITS.allow(LIMITS.client_keys(request.headers, request.client.host if request.client else None))
+        if not ok:
+            return JSONResponse({"error": "rate_limited", "message": "Too many calculation requests. Please wait a moment and try again."},
+                                status_code=429, headers={"Retry-After": str(retry)})
+        if not await LIMITS.acquire():
+            return JSONResponse({"error": "server_busy", "message": "The server is busy with other calculations. Please retry in a few seconds."},
+                                status_code=503, headers={"Retry-After": "3"})
+    try:
+        resp = await call_next(request)
+    finally:
+        if heavy:
+            LIMITS.leave()
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "no-referrer"
     resp.headers["X-Frame-Options"] = "SAMEORIGIN"
+    resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    resp.headers["Content-Security-Policy"] = CSP_DOCS if request.url.path.startswith("/api/docs") else CSP
     return resp
 
 

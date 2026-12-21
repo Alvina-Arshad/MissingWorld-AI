@@ -16,7 +16,7 @@ from . import multiclaim as mc
 
 MC_TO_CORE = {"established": "guaranteed", "refuted": "impossible", "not_established": "contingent"}
 MC_TO_ADV = {"established": "always_passes", "refuted": "always_fails", "not_established": "contested"}
-CORE_TO_SENS = {"guaranteed": "met", "impossible": "not_met", "contingent": "not_established"}
+CORE_TO_SENS = {"guaranteed": {"met", "established"}, "impossible": {"not_met", "refuted"}, "contingent": {"not_established"}}
 
 
 def _c(cid: str, title: str, status: str, detail: str) -> dict:
@@ -115,7 +115,9 @@ def run_checks(ctx) -> list[dict]:
     else:
         wc = next((m for m in s["models"] if m["id"] == "worst_case"), None)
         exp = CORE_TO_SENS.get(tp["status"])
-        ok = wc is not None and wc["verdict"] == exp
+        if tp["status"] == "no_missing":     # every outcome known: the threshold is simply met or missed
+            exp = {"met", "established"} if _holds(pop.y, pop.N, pop.op, t) else {"not_met", "refuted"}
+        ok = wc is not None and exp is not None and wc["verdict"] in exp
         out.append(_c("sensitivity_vs_assumptions", "Sensitivity analysis agrees with the assumption-free result", "pass" if ok else "fail",
                       f"No-assumption model: {wc['verdict'] if wc else 'missing'}; tipping-point engine: {tp['status']}."))
 
