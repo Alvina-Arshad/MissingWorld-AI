@@ -25,7 +25,10 @@ Defaults (each recorded as an assumption, each changeable by the user):
     * percentages are rounded to the nearest unit written ("92%" means [91.5%, 92.5%]);
     * subgroups are not assumed exclusive or exhaustive unless stated;
     * statements from a reporting period other than the main one are excluded;
-    * a statement keeps the quantity the extractor proposed (respondents vs everyone).
+    * a statement keeps the quantity the extractor proposed (respondents vs everyone), except
+      the denominator safeguard: a rate or count stated for a whole group in which only part of
+      the outcomes are known, without wording such as "all" or the group's size in the quote, is
+      read conservatively as describing the known outcomes only, and the user is asked if it matters.
 
 Material clarification. For every unresolved choice the compiler re-runs the analysis with the
 alternative. Only if the answer changes (consistency status, decision verdict or a conclusion's
@@ -80,6 +83,19 @@ def _numbers(text: str) -> list[Fraction]:
         except (ValueError, ZeroDivisionError):
             pass
     return out
+
+
+def _num(value: str) -> Optional[Fraction]:
+    ns = _numbers(value)
+    return ns[0] if len(ns) == 1 else None
+
+
+_WHOLE = re.compile(r"\b(all|every|entire|whole|total|overall population)\b", re.I)
+
+
+def _explicitly_whole(quote: str, sizes: list) -> bool:
+    """True when the quote itself says the figure covers the whole group (a universal word, or the group size)."""
+    return bool(_WHOLE.search(quote)) or any(n in _numbers(quote) for n in sizes)
 
 
 def value_in_quote(value: str, quote: str) -> bool:
@@ -160,6 +176,28 @@ def dimensions(ext: Extraction) -> list[Dimension]:
                                   [{"id": "as_extracted", "label": describe_quantity(s.quantity, lab, ext.outcome_label)},
                                    {"id": "alternative", "label": describe_quantity(alt, lab, ext.outcome_label)}],
                                   "as_extracted", target=s.id, quote=a.quote or s.quote, origin="ai"))
+    # Deterministic denominator safeguard (does not rely on the AI noticing): a rate or count stated for a
+    # whole group, in a group where only part of the outcomes are known, may describe respondents only.
+    # The conservative reading (respondents only) is the default; the user can confirm the wider one.
+    for s in statements:
+        if s.id in seen or s.role != "reported" or s.quantity not in ("population_positive_rate", "population_positive_count"):
+            continue
+        if s.origin in ("user", "dataset"):      # typed by the user or computed from data: the quantity is deliberate
+            continue
+        sizes = [_num(x.value) for x in statements if x.group == s.group and x.quantity == "population_size" and x.op == "="]
+        known = [_num(x.value) for x in statements if x.group == s.group and x.quantity == "observed_count" and x.op == "="]
+        if not known or not sizes or None in sizes + known or min(known) >= max(sizes):
+            continue
+        if _explicitly_whole(s.quote or "", sizes):
+            continue
+        seen.add(s.id)
+        lab = labels.get(s.group, s.group)
+        dims.append(Dimension(f"scope:{s.id}", "scope",
+                              f"Only {min(known):,} of {max(sizes):,} outcomes in {lab} are known. Does '{s.value}' describe all of {lab}, "
+                              f"or only those whose outcome is known?",
+                              [{"id": "as_extracted", "label": describe_quantity(s.quantity, lab, ext.outcome_label)},
+                               {"id": "alternative", "label": describe_quantity(ALT_QUANTITY[s.quantity], lab, ext.outcome_label)}],
+                              "alternative", target=s.id, quote=s.quote, origin="compiler"))
     main, others = _periods(ext)
     for per in others:
         dims.append(Dimension(f"period:{per}", "period",
@@ -281,6 +319,10 @@ def compile_extraction(ext: Extraction, doc: Optional[Document] = None, choices:
                                        "text": next(o["label"] for o in d.options if o["id"] == cur[d.key]) + " (confirmed by the user)."})
         elif d.kind == "period":
             out["assumptions"].append({"key": d.key, "origin": "default", "text": f"Figures for '{d.target}' are left out: the main period is '{main_period}'."})
+        elif d.kind == "scope" and d.origin == "compiler" and cur.get(d.key) == "alternative":
+            out["assumptions"].append({"key": d.key, "origin": "default", "quote": d.quote,
+                                       "text": "Read conservatively as describing only the outcomes that are known, because only part of the "
+                                               "group's outcomes are known and the statement does not say it covers everyone."})
     for a in ext.ambiguities:
         if a.kind == "other" or (a.kind in ("scope", "denominator") and f"scope:{a.target}" not in cur):
             out["unresolved_notes"].append({"kind": a.kind, "question": a.question, "quote": a.quote})

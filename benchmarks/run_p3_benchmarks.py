@@ -409,8 +409,13 @@ def main(argv):
         for cond in live:
             runs = {}
             for i, sc in enumerate(scen):
-                r = run_scenario(sc, "ai", f"p3live-{cond}-{stamp[-6:]}-{i:02d}") if cond == "C" else run_standalone(sc)
+                try:
+                    r = run_scenario(sc, "ai", f"p3live-{cond}-{stamp[-6:]}-{i:02d}") if cond == "C" else run_standalone(sc)
+                except Exception as e:      # recorded as a failed attempt, never dropped
+                    r = {"error": "harness_exception", "message": f"{type(e).__name__}: {e}"[:300]}
                 runs[sc["id"]] = r
+                raw["conditions"][cond] = {"runs": runs, "in_progress": True}
+                path.write_text(json.dumps(raw, indent=1, default=str) + "\n")       # saved after every attempt
                 v = r.get("verdict")
                 print(f"  {cond} {sc['id']}: {v} (expected {sc['truth']['verdict']}) {r.get('error') or ''}", flush=True)
                 if (r.get("error") or {}) and isinstance(r.get("error"), dict) and r["error"].get("state") == "quota_exhausted" or r.get("error") == "quota_exceeded":

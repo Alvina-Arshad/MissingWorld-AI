@@ -200,10 +200,12 @@ def _engine_versions() -> dict:
     from .engines import compiler as compiler_mod
     from .ai import extract_mc as extract_mc_mod
     from .investigation import orchestrator as orchestrator_mod
+    from .certificates import signing as signing_mod
     return {"multiclaim": multiclaim.ENGINE, "adversarial": adversarial.ENGINE, "decision": decision.ENGINE,
             "sensitivity": sensitivity.ENGINE, "reliability": rel_mod.RELIABILITY_VERSION, "arena": arena_mod.ARENA_VERSION,
             "certificate_schema": verify_certificate.SCHEMA, "certificate_verifier": verify_certificate.VERIFIER_VERSION,
-            "compiler": compiler_mod.COMPILER_VERSION, "extractor": extract_mc_mod.EXTRACTOR_VERSION, "agent": orchestrator_mod.AGENT_VERSION}
+            "compiler": compiler_mod.COMPILER_VERSION, "extractor": extract_mc_mod.EXTRACTOR_VERSION, "agent": orchestrator_mod.AGENT_VERSION,
+            "certificate_signer": signing_mod.info()["key_id"]}
 
 
 @app.get("/api/config")

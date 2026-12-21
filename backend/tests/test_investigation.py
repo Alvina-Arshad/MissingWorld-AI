@@ -552,3 +552,64 @@ def test_api_parallel_investigations_are_independent():
     for t in ts:
         t.join()
     assert out == ["completed"] * 4
+
+
+# --- deterministic denominator safeguard (added after the first live P3 run showed the AI reading
+# "90% of customers" as population-wide when only 1,000 of 4,000 responded) -------------------------
+def _elstree(quote="90% of customers are satisfied with Elstree Energy.", quantity="population_positive_rate", value="90%", flagged=False):
+    from app.ai.extract_mc import Extraction
+    doc = ("Elstree Energy supplies 4,000 customers.\nOur latest survey received 1,000 responses.\n" + quote +
+           "\nOur customer pledge is met when at least 80% of customers are satisfied.")
+    e = {"title": "Elstree", "outcome_label": "satisfied", "groups": [{"id": "customers", "label": "customers"}],
+         "statements": [{"id": "s1", "group": "customers", "quantity": "population_size", "op": "=", "value": "4,000", "quote": "Elstree Energy supplies 4,000 customers."},
+                        {"id": "s2", "group": "customers", "quantity": "observed_count", "op": "=", "value": "1,000", "quote": "Our latest survey received 1,000 responses."},
+                        {"id": "s3", "group": "customers", "quantity": quantity, "op": "=", "value": value, "quote": quote}],
+         "decision": {"group": "customers", "op": ">=", "threshold": "80%", "label": "pledge", "quote": "Our customer pledge is met when at least 80% of customers are satisfied."},
+         "ambiguities": ([{"kind": "scope", "target": "s3", "question": "respondents or all?", "quote": quote}] if flagged else [])}
+    return Extraction.model_validate(e)
+
+
+def test_safeguard_asks_scope_when_ai_reads_survey_rate_as_population_wide():
+    from app.engines import compiler as C
+    r = C.clarify(_elstree(), None, {})
+    assert r["material"] == ["scope:s3"]
+    assert r["base"]["decisions"]["target"]["verdict"] == "not_established"      # conservative default
+    dim = next(d for d in r["dimensions"] if d["key"] == "scope:s3")
+    assert dim["origin"] == "compiler" and dim["default"] == "alternative"
+    # the user can confirm the wider reading; then the pledge is met
+    assert C.clarify(_elstree(), None, {"scope:s3": "as_extracted"})["base"]["decisions"]["target"]["verdict"] == "established"
+
+
+def test_safeguard_records_the_conservative_assumption():
+    from app.engines import compiler as C
+    out = C.compile_extraction(_elstree())
+    a = next(x for x in out["assumptions"] if x["key"] == "scope:s3")
+    assert a["origin"] == "default" and "conservatively" in a["text"]
+
+
+@pytest.mark.parametrize("quote", ["90% of all customers are satisfied with Elstree Energy.",
+                                   "90% of our 4,000 customers are satisfied with Elstree Energy.",
+                                   "90% of every customer group are satisfied with Elstree Energy."])
+def test_safeguard_respects_explicit_whole_population_wording(quote):
+    from app.engines import compiler as C
+    r = C.clarify(_elstree(quote=quote), None, {})
+    assert not any(d["key"] == "scope:s3" for d in r["dimensions"])
+
+
+def test_safeguard_not_triggered_for_respondent_rates_or_complete_data():
+    from app.engines import compiler as C
+    assert not any(d["key"].startswith("scope") for d in C.clarify(_elstree(quantity="observed_positive_rate"), None, {})["dimensions"])
+
+
+def test_safeguard_does_not_duplicate_an_ai_flagged_scope_question():
+    from app.engines import compiler as C
+    dims = [d for d in C.clarify(_elstree(flagged=True), None, {})["dimensions"] if d["key"] == "scope:s3"]
+    assert len(dims) == 1 and dims[0]["origin"] == "ai"
+
+
+def test_safeguard_never_overrides_user_entered_statements():
+    from app.engines import compiler as C
+    from app.ai.extract_mc import Extraction
+    e = _elstree().model_dump()
+    e["statements"][2]["origin"] = "user"
+    assert not any(d["key"] == "scope:s3" for d in C.clarify(Extraction.model_validate(e), None, {})["dimensions"])

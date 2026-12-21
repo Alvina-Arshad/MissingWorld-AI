@@ -139,6 +139,12 @@ def certificate_verify(cert: dict = Body(...)):
         return {"status": "malformed", "exit_code": 2, "error": str(e), "checks": []}
 
 
+@router.get("/certificates/signing-key")
+def certificate_signing_key():
+    from ..certificates import signing
+    return signing.info()
+
+
 @router.get("/certificates/verifier.py", response_class=PlainTextResponse)
 def certificate_verifier():
     return PlainTextResponse(VERIFIER_PATH.read_text(encoding="utf-8"), media_type="text/x-python")
@@ -161,8 +167,11 @@ Exit codes: 0 every claimed result verified; 1 a check failed (altered or wrong)
 2 not a readable certificate; 3 nothing failed, but some results are only reported by the
 engine's solver (for example the optimality of a search) and were not independently checked.
 
-The SHA-256 digest shows whether the content changed. It is an integrity mechanism, not a
-digital signature: anyone can recompute it, so the verifier also re-checks the mathematics.
+The SHA-256 digest shows whether the content changed. On its own it is an integrity mechanism,
+not a signature: anyone can recompute it, so the verifier also re-checks the mathematics.
+If the certificate carries an Ed25519 signature, the verifier checks it (RFC 8032, standard
+library) and reports whether the signing key is the official MissingWorld key listed in
+verify_certificate.py ("Authenticity: official") or another key (authenticity not established).
 A feasible witness alone does not establish optimality or unsatisfiability.
 The certificate checks the mathematics of the stated model, not whether the model's inputs
 describe the real world.
@@ -170,8 +179,9 @@ describe the real world.
 
 
 def _report_md(out: dict) -> str:
+    au = out.get("authenticity") or {}
     lines = [f"# Verification report ({out['kind']})", "", f"Verifier {out['verifier']}, status **{out['status']}** (exit code {out['exit_code']}).",
-             f"Digest: `{out['digest']}`", "", "| Check | Level | Detail |", "|---|---|---|"]
+             f"Digest: `{out['digest']}`", f"Authenticity: **{au.get('status', 'unsigned')}**. {au.get('detail', '')}", "", "| Check | Level | Detail |", "|---|---|---|"]
     for c in out["checks"]:
         lines.append(f"| {c['check']} | {c['level']} | {c['detail'].replace('|', '/')} |")
     return "\n".join(lines) + "\n"

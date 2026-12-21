@@ -1,0 +1,44 @@
+  C p3-01-nonresponse: not_established (expected not_established) 
+  C p3-02-nonresponse: not_established (expected not_established) 
+  C p3-03-nonresponse: not_established (expected not_established) 
+  C p3-04-nonresponse: not_established (expected not_established) 
+  C p3-05-nonresponse: not_established (expected not_established) 
+  C p3-06-nonresponse: not_established (expected not_established) 
+  C p3-07-nonresponse: None (expected not_established) {'state': 'provider_failure', 'message': 'AI output failed schema validation (1 error(s)).', 'recoverable': True}
+  C p3-08-nonresponse: not_established (expected not_established) 
+  C p3-09-aggregate_inconsistent: contradiction (expected contradiction) 
+  C p3-10-aggregate_inconsistent: contradiction (expected contradiction) 
+  C p3-11-aggregate_inconsistent: contradiction (expected contradiction) 
+  C p3-12-aggregate_inconsistent: contradiction (expected contradiction) 
+  C p3-13-aggregate_inconsistent: contradiction (expected contradiction) 
+  C p3-14-aggregate_inconsistent: contradiction (expected contradiction) 
+  C p3-15-aggregate_consistent: not_established (expected not_established) 
+  C p3-16-aggregate_consistent: not_established (expected not_established) 
+  C p3-17-ambiguous_denominator: established (expected not_established) 
+  C p3-18-ambiguous_denominator: established (expected not_established) 
+  C p3-19-ambiguous_denominator: established (expected not_established) 
+  C p3-20-ambiguous_denominator: established (expected not_established) 
+  C p3-21-ambiguous_denominator: established (expected not_established) 
+Traceback (most recent call last):
+  File "/Users/alvina/Documents/DevPost_Hackathons/SlayHack/MissingWorld-AI/benchmarks/run_p3_benchmarks.py", line 427, in <module>
+    main(sys.argv[1:])
+    ~~~~^^^^^^^^^^^^^^
+  File "/Users/alvina/Documents/DevPost_Hackathons/SlayHack/MissingWorld-AI/benchmarks/run_p3_benchmarks.py", line 412, in main
+    r = run_scenario(sc, "ai", f"p3live-{cond}-{stamp[-6:]}-{i:02d}") if cond == "C" else run_standalone(sc)
+        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alvina/Documents/DevPost_Hackathons/SlayHack/MissingWorld-AI/benchmarks/run_p3_benchmarks.py", line 248, in run_scenario
+    O.run_until_pause(inv)
+    ~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/alvina/Documents/DevPost_Hackathons/SlayHack/MissingWorld-AI/backend/app/investigation/orchestrator.py", line 223, in run_until_pause
+    out.append(advance(inv))
+               ~~~~~~~^^^^^
+  File "/Users/alvina/Documents/DevPost_Hackathons/SlayHack/MissingWorld-AI/backend/app/investigation/orchestrator.py", line 202, in advance
+    rec.update(_STAGES[item["name"]](inv))
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/alvina/Documents/DevPost_Hackathons/SlayHack/MissingWorld-AI/backend/app/investigation/orchestrator.py", line 478, in _stage_checks
+    inv.checks = consistency.run_checks(inv.ctx)
+                 ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/alvina/Documents/DevPost_Hackathons/SlayHack/MissingWorld-AI/backend/app/engines/consistency.py", line 68, in run_checks
+    "; ".join(probs) or f"Positives {b['positives_min']:,}–{b['positives_max']:,} in both engines; worlds inside the bounds."))
+                                                           ^^^^^^^^^^^^^^^^^^^^^^
+TypeError: unsupported format string passed to NoneType.__format__

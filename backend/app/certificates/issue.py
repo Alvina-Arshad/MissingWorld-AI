@@ -21,6 +21,7 @@ from ..engines import adversarial as adv
 from ..engines import decision as dec
 from ..engines import multiclaim as mc
 from ..engines.solver import _Z3_LOCK
+from . import signing
 from . import verify_certificate as V
 
 CANON = "JSON with sorted keys, no insignificant whitespace, UTF-8, the 'integrity' field excluded"
@@ -47,13 +48,13 @@ def _finish(kind: str, problem: dict, result: dict, *, engine: str, summary: str
                                         "3": "nothing failed; some results only solver-reported"}},
     }
     cert["integrity"] = {"algorithm": "sha256", "canonicalization": CANON, "digest": V.digest(cert), "note": HASH_NOTE}
-    return cert
+    return signing.sign(cert)
 
 
 def reseal(cert: dict) -> dict:
     """Recompute the digest (used only to build deliberately altered examples)."""
     c = {k: v for k, v in cert.items() if k != "integrity"}
-    c["integrity"] = {**cert["integrity"], "digest": V.digest(c)}
+    c["integrity"] = {**cert["integrity"], "digest": V.digest(c)}   # any signature is kept: it no longer matches, which the verifier reports
     return c
 
 

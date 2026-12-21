@@ -30,6 +30,7 @@ Please report vulnerabilities privately through GitHub's *Report a vulnerability
   - a server-wide per-minute and per-day cap
   - provider timeout and bounded retries
   - agent loop at most 8 steps; Arena and Reliability tool loop at most 6 turns
+  - P3 Evidence Discovery Agent: at most 2 AI calls (extraction and optional planning), 60 steps, 6 investigations per session. The planner can only choose tool names from a fixed registry.
 - **Labelled output.** Cached or saved AI output is always labelled *saved* or *replay* and is never presented as live. Private model reasoning is neither requested nor displayed.
 - **Remaining risk.** These defences reduce prompt-injection risk; they cannot remove it. The reliability benchmark's injection template measured 0 of 3 followed injections in each condition, which is far too few cases to claim robustness.
 
@@ -55,15 +56,42 @@ Please report vulnerabilities privately through GitHub's *Report a vulnerability
 
 ## HTTP
 
-- **Headers:** `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: SAMEORIGIN`.
-- **CORS:** limited to the origins in `MW_CORS_ORIGINS`. The production app is same-origin.
+- **Headers:** `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy` (camera, microphone, geolocation off).
+- **Content-Security-Policy (P3)** on every response:
+  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'`.
+  - No inline or remote scripts, and no `eval`.
+  - `style-src 'unsafe-inline'` is needed by the chart library's inline styles.
+  - Only `/api/docs` (Swagger UI) may load its assets from cdn.jsdelivr.net.
+  - A browser test loads all 24 pages and fails on any CSP violation (`e2e/ui.spec.ts`).
+- **Rate limiting (P3), on calculation, AI and upload endpoints** (`app/security.py`):
+  - **Sliding one-minute window**, keyed on both the session and the client address:
+    - `MW_RATE_PER_MINUTE`: 240 requests per session per minute;
+    - four times that per address.
+    - Over the limit returns `429` with `Retry-After`.
+  - **Server-wide cap** on calculations in progress (`MW_MAX_INFLIGHT`, 12). Requests queue for a slot for up to `MW_QUEUE_SECONDS` (20) and only then get `503`, so 48 concurrent test users all complete.
+  - **Client address.** `X-Forwarded-For` is ignored unless `MW_TRUST_PROXY=1`. Even then, only the right-most entry is used, the one appended by the proxy; the client-supplied left-most entries never are.
+  - **Not set on Render.** On Render the address key is therefore the proxy's, so the address limit acts as one more global cap. The session limit is the per-user one, and a client that rotates session ids is held back only by the global limits.
+- **Malformed `Content-Length`** is rejected with 400 before any parsing.
+- **CORS:** limited to the origins in `MW_CORS_ORIGINS`. The production app is same-origin. The Deployxa frontend calls the Render API across origins, and `allow_credentials` is off.
 - **HTTPS:** terminated by Render.
+
+## Certificate signing (P3)
+
+- **Signatures.** Proof certificates are signed with **Ed25519** when `MW_SIGNING_KEY` is set: a base64 32-byte seed, a secret environment variable, never committed.
+  - The signed message is `missingworld-certificate-v1\n` plus the SHA-256 digest.
+  - The private key is used only in `app/certificates/signing.py`, through the `cryptography` library.
+  - `GET /api/certificates/signing-key` returns only the public key and its id.
+- **Verification.** The standalone verifier checks signatures with its own standard-library implementation of RFC 8032. Tests check it against the RFC 8032 test vectors and against `cryptography` with random keys.
+  - The official public key is listed in the verifier (id `a583bf29c27deb21`).
+  - Results: `official`, `signed_unknown_key` (valid, but authenticity not established), `unsigned`, or `invalid_signature` (fails, exit 1).
+  - Altering a certificate and recomputing its digest now fails the signature check.
+- **Limit.** Anyone who obtains the seed can sign as MissingWorld. Rotating it means publishing a new verifier with the new public key.
 
 ## Dependencies (reviewed 2026-12-21)
 
 **Licences:**
 
-- **Runtime Python:** fastapi (MIT), uvicorn (BSD-3), pydantic (MIT), pandas (BSD), numpy (BSD), duckdb (MIT), z3-solver (MIT), openpyxl (MIT), pypdf (BSD), httpx (BSD-3), python-multipart (Apache-2.0).
+- **Runtime Python:** cryptography (Apache-2.0 / BSD, added in P3 for signing), fastapi (MIT), uvicorn (BSD-3), pydantic (MIT), pandas (BSD), numpy (BSD), duckdb (MIT), z3-solver (MIT), openpyxl (MIT), pypdf (BSD), httpx (BSD-3), python-multipart (Apache-2.0).
 - **Runtime frontend:** react, react-dom, react-router-dom, recharts, @xyflow/react (MIT), lucide-react (ISC).
 - **Dev only, not shipped:** playwright and axe-core (MPL-2.0), caniuse-lite (CC-BY-4.0).
 - All are compatible with the project's MIT licence.
@@ -79,7 +107,6 @@ Please report vulnerabilities privately through GitHub's *Report a vulnerability
 ## Not protected / known gaps
 
 - **No accounts or authentication.** Anyone with the URL can use the public demo. This is deliberate, and there is no fake login.
-- **No Content-Security-Policy header yet.**
-- **No per-IP rate limit on deterministic endpoints.** Solver work is bounded by timeouts and request size limits, and it is serialised. A determined client could still keep the single free instance busy.
-- **Hashes are not signatures.** Replay bundles and proof certificates use SHA-256 for integrity, which shows that content changed, not who produced it.
+- **Rate limits are in-process.** They reset on restart and are not shared across instances (there is one). A client that rotates session ids is held back only by the global caps, so it could still keep the single free instance busy.
+- **Replay bundles use hashes, not signatures.** SHA-256 shows that content changed, not who produced it. Proof certificates are signed only when `MW_SIGNING_KEY` is configured.
 - **Single process, memory only.** A restart clears all sessions.

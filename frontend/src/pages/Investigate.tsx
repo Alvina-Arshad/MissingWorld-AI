@@ -1,8 +1,8 @@
 import { AlertTriangle, Bot, CheckCircle2, ChevronRight, CircleDashed, Download, FileCheck2, FileText, Loader2, Pause, Play, RotateCcw, ShieldCheck, Square, Upload, XCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Badge, Card, InfoTip, Modal, Note, PageHeader, Stat } from "../components/ui";
-import { api, ApiError, download } from "../lib/api";
+import { AuthBadge, Badge, Card, InfoTip, Modal, Note, PageHeader, Stat } from "../components/ui";
+import { api, API_BASE, ApiError, download } from "../lib/api";
 import { useInv } from "../state/Investigation";
 
 /* ------------------------------------------------------------------------------------------ */
@@ -42,7 +42,7 @@ const STATE_TEXT: Record<string, string> = {
   awaiting_repair_confirmation: "Contradiction found: choose how to continue", contradictions_analyzed: "Contradiction analysed", worlds_generated: "Worlds generated",
   decision_analyzed: "Decision analysed", evidence_recommended: "Evidence recommended", independently_checked: "Independently checked", certificate_generated: "Certificates generated",
   completed: "Completed", partial: "Completed with issues", unsupported: "Unsupported", insufficient_evidence: "Insufficient evidence", invalid_input: "Invalid input",
-  solver_timeout: "Solver timed out", solver_unknown: "Solver undecided", quota_exhausted: "AI quota used up", provider_failure: "AI provider failed", cancelled: "Cancelled",
+  solver_timeout: "Solver timed out", solver_unknown: "Solver undecided", quota_exhausted: "AI quota used up", provider_failure: "AI provider failed", cancelled: "Cancelled", internal_error: "Stopped by an internal error",
 };
 const QTY: Record<string, string> = {
   population_size: "size", observed_count: "known outcomes", observed_positive_count: "positives among known", observed_positive_rate: "rate among known",
@@ -402,7 +402,7 @@ function ReportPanel({ inv, report }: { inv: Inv; report: any }) {
   const v = report.verdict;
   const vt = v.code.includes("contradiction") ? "neg" : v.code.endsWith("established") && !v.code.includes("not_") ? "pos" : v.code === "inconclusive" ? "neg" : "warn";
   const b = R.calculate_identification_bounds, tp = R.calculate_tipping_point, a = R.generate_adversarial_counterexample, d = R.compare_decision_strategies;
-  const mdDownload = async () => { const t = await (await fetch(`${(import.meta.env.VITE_API_BASE ?? "")}/api/investigations/${inv.id}/report.md`, { headers: { "X-MW-Session": localStorage.getItem("mw.session") ?? "" } })).text(); download(`missingworld-investigation-${inv.id}.md`, t, "text/markdown"); };
+  const mdDownload = async () => { const t = await (await fetch(`${API_BASE}/api/investigations/${inv.id}/report.md`, { headers: { "X-MW-Session": localStorage.getItem("mw.session") ?? "" } })).text(); download(`missingworld-investigation-${inv.id}.md`, t, "text/markdown"); };
   const checkCert = async (c: any) => { try { setVerify((x) => ({ ...x, [c.name]: { status: "running" } })); const r = await api.post<any>("/api/certificates/verify", c.certificate); setVerify((x) => ({ ...x, [c.name]: r })); } catch (e) { setVerify((x) => ({ ...x, [c.name]: { status: "error", error: String(e) } })); } };
   const passed = report.checks.filter((c: any) => c.status === "pass").length;
   const failed = report.checks.filter((c: any) => c.status === "fail").length;
@@ -452,10 +452,10 @@ function ReportPanel({ inv, report }: { inv: Inv; report: any }) {
                   <div className="text-[0.75rem] text-ink2">{c.certificate.summary}</div>
                   <div className="num text-[0.6875rem] text-muted [overflow-wrap:anywhere]">sha256 {c.certificate.integrity.digest}</div>
                   {r && <div className="mt-1">{r.status === "running" ? <Loader2 size={14} className="animate-spin" /> :
-                    <Badge tone={r.exit_code === 0 ? "pos" : r.exit_code === 3 ? "warn" : "neg"}>{r.exit_code === 0 ? "Every claimed result verified" : r.exit_code === 3 ? "Nothing failed; some parts solver-reported" : `Failed: ${r.status}`}</Badge>}</div>}
+                    <Badge tone={r.exit_code === 0 ? "pos" : r.exit_code === 3 ? "warn" : "neg"}>{r.exit_code === 0 ? "Every claimed result verified" : r.exit_code === 3 ? "Nothing failed; some parts solver-reported" : `Failed: ${r.status}`}</Badge>}{r.authenticity && <span className="ml-1.5"><AuthBadge a={r.authenticity} /></span>}</div>}
                 </li>);
             })}</ul>)}
-          <a className="btn-ghost btn-sm mt-2" href={`${import.meta.env.VITE_API_BASE ?? ""}/api/certificates/verifier.py`} download="verify_certificate.py"><Download size={14} />verify_certificate.py</a>
+          <a className="btn-ghost btn-sm mt-2" href={`${API_BASE}/api/certificates/verifier.py`} download="verify_certificate.py"><Download size={14} />verify_certificate.py</a>
         </Card>
       </div>
       {inv.ai_calls.length > 0 && <Card title="AI use"><ul className="text-[0.8125rem] text-ink2">{inv.ai_calls.map((c, i) => <li key={i}>{c.purpose}: {c.provider} {c.model} · {Math.round(c.latency_ms ?? 0).toLocaleString()} ms · {c.usage?.total_tokens?.toLocaleString() ?? "?"} tokens</li>)}</ul>

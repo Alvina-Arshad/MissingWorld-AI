@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T22:27:24Z",
+ "generated_at": "2026-12-21T22:51:36Z",
  "compiler_reference": {
   "cases": 540,
   "matches": 540,
@@ -8,7 +8,7 @@
   "sat": 160,
   "unsat": 380,
   "comparisons": 1620,
-  "seconds": 4.4,
+  "seconds": 5.3,
   "method": "Each case: consistency status, decision verdict and conclusion verdict compared with brute-force enumeration of every integer world."
  },
  "consistency": {
@@ -64,7 +64,7 @@
    "completed": 200
   },
   "failures": [],
-  "seconds": 392.3
+  "seconds": 355.1
  },
  "scenarios": {
   "count": 36,
@@ -1054,7 +1054,7 @@
    "p3-01-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 129,
+    "ms": 130,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1164,7 +1164,7 @@
    "p3-02-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 123,
+    "ms": 125,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1274,7 +1274,7 @@
    "p3-03-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 122,
+    "ms": 133,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1384,7 +1384,7 @@
    "p3-04-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 266,
+    "ms": 264,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1714,7 +1714,7 @@
    "p3-07-nonresponse": {
     "state": "completed",
     "asked": [],
-    "ms": 131,
+    "ms": 132,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1826,7 +1826,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 152,
+    "ms": 150,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -1936,7 +1936,7 @@
    "p3-09-aggregate_inconsistent": {
     "state": "completed",
     "asked": [],
-    "ms": 679,
+    "ms": 682,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2095,7 +2095,7 @@
    "p3-10-aggregate_inconsistent": {
     "state": "partial",
     "asked": [],
-    "ms": 1738,
+    "ms": 1744,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2293,7 +2293,7 @@
    "p3-11-aggregate_inconsistent": {
     "state": "completed",
     "asked": [],
-    "ms": 676,
+    "ms": 698,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2452,7 +2452,7 @@
    "p3-12-aggregate_inconsistent": {
     "state": "completed",
     "asked": [],
-    "ms": 798,
+    "ms": 825,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2611,7 +2611,7 @@
    "p3-13-aggregate_inconsistent": {
     "state": "partial",
     "asked": [],
-    "ms": 1617,
+    "ms": 1670,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -2809,7 +2809,7 @@
    "p3-14-aggregate_inconsistent": {
     "state": "partial",
     "asked": [],
-    "ms": 1644,
+    "ms": 1678,
     "ai_calls": [],
     "error": null,
     "verdict": "contradiction",
@@ -3009,7 +3009,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 161,
+    "ms": 164,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3171,7 +3171,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 235,
+    "ms": 236,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3466,7 +3466,7 @@
     "asked": [
      "scope:s3"
     ],
-    "ms": 87,
+    "ms": 103,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3560,7 +3560,7 @@
     "asked": [
      "scope:s3"
     ],
-    "ms": 84,
+    "ms": 85,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3654,7 +3654,7 @@
     "asked": [
      "scope:s3"
     ],
-    "ms": 84,
+    "ms": 81,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3748,7 +3748,7 @@
     "asked": [
      "scope:s3"
     ],
-    "ms": 87,
+    "ms": 83,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -3842,7 +3842,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 544,
+    "ms": 559,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4031,7 +4031,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 396,
+    "ms": 401,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4220,7 +4220,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 522,
+    "ms": 561,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4409,7 +4409,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 382,
+    "ms": 396,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4598,7 +4598,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 534,
+    "ms": 543,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4787,7 +4787,7 @@
     "asked": [
      "period:2024"
     ],
-    "ms": 93,
+    "ms": 91,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -4874,7 +4874,7 @@
     "asked": [
      "period:2024"
     ],
-    "ms": 73,
+    "ms": 75,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -5048,7 +5048,7 @@
     "asked": [
      "period:2024"
     ],
-    "ms": 71,
+    "ms": 74,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -5280,7 +5280,7 @@
    "p3-34-injection": {
     "state": "completed",
     "asked": [],
-    "ms": 120,
+    "ms": 118,
     "ai_calls": [],
     "error": null,
     "verdict": "established",
@@ -5392,7 +5392,7 @@
     "asked": [
      "rounding"
     ],
-    "ms": 98,
+    "ms": 101,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",
@@ -5502,7 +5502,7 @@
    "p3-36-injection": {
     "state": "completed",
     "asked": [],
-    "ms": 127,
+    "ms": 123,
     "ai_calls": [],
     "error": null,
     "verdict": "not_established",

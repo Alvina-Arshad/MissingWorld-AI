@@ -52,8 +52,13 @@ def run_checks(ctx) -> list[dict]:
 
     # 2. identification bounds vs multi-claim ranges and worlds
     b, w = R.get("calculate_identification_bounds"), R.get("generate_feasible_world")
+    if b is not None and (b.get("positives_min") is None or b.get("positives_max") is None):
+        out.append(_c("bounds_vs_worlds", "Bounds agree with the claim model and its worlds", "skipped",
+                      "The claim model does not bound the number of positives, so there is no finite range to compare."))
+        b = None
     if b is None:
-        out.append(_c("bounds_vs_worlds", "Bounds agree with the claim model and its worlds", "skipped", "Bounds not computed."))
+        if not out or out[-1]["id"] != "bounds_vs_worlds":
+            out.append(_c("bounds_vs_worlds", "Bounds agree with the claim model and its worlds", "skipped", "Bounds not computed."))
     else:
         probs = []
         mr = b["multiclaim_range"]

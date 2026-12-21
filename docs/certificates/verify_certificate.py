@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MissingWorld AI proof-certificate verifier.
 
-    python verify_certificate.py certificate.json [--json]
+    python verify_certificate.py certificate.json [--json] [--trusted-key BASE64_PUBLIC_KEY]
 
 Standard library only. It does not import MissingWorld, Z3 or any solver unless you
 pass --reproduce and z3-solver is installed. Every number is checked with exact
@@ -29,9 +29,18 @@ its "integrity" field. A hash is an integrity mechanism, not a digital signature
 it shows whether the content changed, not who produced it. Anyone can recompute it,
 which is why the mathematical checks do not rely on it. A feasible witness alone
 does not establish optimality or unsatisfiability.
+
+Authenticity. A certificate may also carry an Ed25519 signature over its digest. This
+file verifies it with its own standard-library implementation of RFC 8032 and compares
+the signing key with the official MissingWorld key listed below (or a key you pass with
+--trusted-key). A valid signature from a listed key shows the certificate was issued by
+that deployment and not changed since. An invalid signature fails verification. An
+unsigned certificate, or one signed by an unlisted key, is reported as "authenticity not
+established"; its mathematics is still checked in full.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import itertools
 import json
@@ -41,9 +50,12 @@ import sys
 from fractions import Fraction
 
 SCHEMA = "missingworld.certificate/1"
-VERIFIER_VERSION = "1.0.0"
+VERIFIER_VERSION = "1.1.0"
 OK_LEVELS = {"verified_arithmetic", "verified_feasibility", "independently_checked_proof",
-             "exhaustively_checked", "reproduced_solver_result"}
+             "exhaustively_checked", "reproduced_solver_result", "verified_signature"}
+# Public keys of official MissingWorld deployments: key id (first 16 hex of SHA-256 of the raw key) -> base64 raw key.
+OFFICIAL_KEYS = {"a583bf29c27deb21": "uDqOzqftYBiq5GxFDkVm/MJPFZYqf6B6hgDIwJT8RvA="}
+SIGNATURE_CONTEXT = b"missingworld-certificate-v1\n"
 ENUM_LIMIT = 300_000
 
 
@@ -61,6 +73,111 @@ def canonical_bytes(cert: dict) -> bytes:
 
 def digest(cert: dict) -> str:
     return hashlib.sha256(canonical_bytes(cert)).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Ed25519 signature verification (RFC 8032, section 6 reference algorithm). Only public
+# data is processed here, so the lack of constant-time arithmetic does not matter.
+# ---------------------------------------------------------------------------
+_P = 2 ** 255 - 19
+_D = -121665 * pow(121666, _P - 2, _P) % _P
+_L = 2 ** 252 + 27742317777372353535851937790883648493
+_SQRT_M1 = pow(2, (_P - 1) // 4, _P)
+
+
+def _padd(a, b):
+    A = (a[1] - a[0]) * (b[1] - b[0]) % _P
+    B = (a[1] + a[0]) * (b[1] + b[0]) % _P
+    C = 2 * a[3] * b[3] * _D % _P
+    D = 2 * a[2] * b[2] % _P
+    E, F, G, H = B - A, D - C, D + C, B + A
+    return (E * F, G * H, F * G, E * H)
+
+
+def _pmul(s, pt):
+    q = (0, 1, 1, 0)
+    while s > 0:
+        if s & 1:
+            q = _padd(q, pt)
+        pt = _padd(pt, pt)
+        s >>= 1
+    return q
+
+
+def _peq(a, b):
+    return (a[0] * b[2] - b[0] * a[2]) % _P == 0 and (a[1] * b[2] - b[1] * a[2]) % _P == 0
+
+
+def _recover_x(y, sign):
+    if y >= _P:
+        return None
+    x2 = (y * y - 1) * pow(_D * y * y + 1, _P - 2, _P)
+    if x2 == 0:
+        return None if sign else 0
+    x = pow(x2, (_P + 3) // 8, _P)
+    if (x * x - x2) % _P:
+        x = x * _SQRT_M1 % _P
+    if (x * x - x2) % _P:
+        return None
+    if (x & 1) != sign:
+        x = _P - x
+    return x
+
+
+def _decompress(b: bytes):
+    if len(b) != 32:
+        return None
+    y = int.from_bytes(b, "little")
+    sign, y = y >> 255, y & ((1 << 255) - 1)
+    x = _recover_x(y, sign)
+    return None if x is None else (x, y, 1, x * y % _P)
+
+
+_GY = 4 * pow(5, _P - 2, _P) % _P
+_GX = _recover_x(_GY, 0)
+_G = (_GX, _GY, 1, _GX * _GY % _P)
+
+
+def ed25519_verify(public: bytes, msg: bytes, sig: bytes) -> bool:
+    if len(public) != 32 or len(sig) != 64:
+        return False
+    A, R = _decompress(public), _decompress(sig[:32])
+    if A is None or R is None:
+        return False
+    s = int.from_bytes(sig[32:], "little")
+    if s >= _L:
+        return False
+    h = int.from_bytes(hashlib.sha512(sig[:32] + public + msg).digest(), "little") % _L
+    return _peq(_pmul(s, _G), _padd(R, _pmul(h, A)))
+
+
+def key_id(public: bytes) -> str:
+    return hashlib.sha256(public).hexdigest()[:16]
+
+
+def check_signature(cert: dict, rep: "Report", digest_hex: str, trusted: dict) -> dict:
+    sig = (cert.get("integrity") or {}).get("signature")
+    if sig is None:
+        return {"status": "unsigned", "detail": "No signature: the mathematics is checked, but who issued the certificate is not established."}
+    try:
+        if sig.get("algorithm") != "ed25519":
+            raise ValueError("unsupported signature algorithm")
+        pub, val = base64.b64decode(sig["public_key"], validate=True), base64.b64decode(sig["value"], validate=True)
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        rep.add("Ed25519 signature", "failed", f"unreadable signature block: {e}")
+        return {"status": "invalid_signature", "detail": "The signature block is malformed."}
+    kid = key_id(pub)
+    if sig.get("key_id") not in (None, kid):
+        rep.add("Ed25519 signature", "failed", "the stated key id does not match the public key")
+        return {"status": "invalid_signature", "key_id": kid, "detail": "Key id mismatch."}
+    if not ed25519_verify(pub, SIGNATURE_CONTEXT + digest_hex.encode(), val):
+        rep.add("Ed25519 signature", "failed", "the signature does not match the certificate content: it was altered after signing")
+        return {"status": "invalid_signature", "key_id": kid, "detail": "The signature does not match the content."}
+    if trusted.get(kid) == sig["public_key"]:
+        rep.add("Ed25519 signature", "verified_signature", f"signed by the official MissingWorld key {kid} (RFC 8032, checked by this file)")
+        return {"status": "official", "key_id": kid, "detail": "Issued by an official MissingWorld deployment and unchanged since."}
+    return {"status": "signed_unknown_key", "key_id": kid,
+            "detail": f"Valid signature, but key {kid} is not a listed MissingWorld key: authenticity not established."}
 
 
 def Q(s) -> Fraction:
@@ -813,7 +930,7 @@ def verify_decision(cert, rep: Report, reproduce: bool):
 VERIFIERS = {"multiclaim": verify_multiclaim, "adversarial": verify_adversarial, "decision": verify_decision}
 
 
-def verify(cert: dict, reproduce: bool = False) -> dict:
+def verify(cert: dict, reproduce: bool = False, trusted_keys: dict | None = None) -> dict:
     rep = Report()
     if not isinstance(cert, dict) or cert.get("schema") != SCHEMA:
         raise Malformed(f"not a {SCHEMA} certificate")
@@ -827,6 +944,7 @@ def verify(cert: dict, reproduce: bool = False) -> dict:
     rep.ok(d == integ.get("digest"), "integrity digest (SHA-256 of canonical JSON)", "verified_arithmetic",
            "content unchanged since the digest was computed (integrity, not a signature)",
            "content does not match the digest: the certificate was altered")
+    auth = check_signature(cert, rep, d, {**OFFICIAL_KEYS, **(trusted_keys or {})})
     fn = VERIFIERS.get(cert["kind"])
     if fn is None:
         raise Malformed(f"unsupported certificate kind {cert['kind']!r}")
@@ -836,10 +954,23 @@ def verify(cert: dict, reproduce: bool = False) -> dict:
         rep.add("certificate structure", "failed", f"could not evaluate: {type(e).__name__}: {e}")
     status = "failed" if rep.failed else "unverified_parts" if rep.unverified else "verified"
     return {"verifier": VERIFIER_VERSION, "schema": SCHEMA, "kind": cert["kind"], "status": status,
-            "exit_code": 1 if rep.failed else 3 if rep.unverified else 0, "digest": d, "checks": rep.checks}
+            "exit_code": 1 if rep.failed else 3 if rep.unverified else 0, "digest": d, "authenticity": auth, "checks": rep.checks}
 
 
 def main(argv: list[str]) -> int:
+    argv = list(argv)
+    trusted = {}
+    while "--trusted-key" in argv:
+        i = argv.index("--trusted-key")
+        if i + 1 >= len(argv):
+            print("error: --trusted-key needs a base64 public key", file=sys.stderr)
+            return 2
+        try:
+            trusted[key_id(base64.b64decode(argv[i + 1], validate=True))] = argv[i + 1]
+        except ValueError:
+            print("error: --trusted-key is not valid base64", file=sys.stderr)
+            return 2
+        del argv[i:i + 2]
     args = [a for a in argv[1:] if not a.startswith("--")]
     as_json, reproduce = "--json" in argv, "--reproduce" in argv
     if len(args) != 1:
@@ -848,7 +979,7 @@ def main(argv: list[str]) -> int:
     try:
         with open(args[0], encoding="utf-8") as f:
             cert = json.load(f)
-        out = verify(cert, reproduce=reproduce)
+        out = verify(cert, reproduce=reproduce, trusted_keys=trusted)
     except (OSError, json.JSONDecodeError, Malformed) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
@@ -857,6 +988,7 @@ def main(argv: list[str]) -> int:
     else:
         mark = {"failed": "FAIL", "not_independently_checked": "----"}
         print(f"MissingWorld certificate ({out['kind']}), verifier {VERIFIER_VERSION}")
+        print(f"  Authenticity: {out['authenticity']['status']}: {out['authenticity']['detail']}")
         for c in out["checks"]:
             print(f"  [{mark.get(c['level'], ' OK ')}] {c['check']}\n         {c['level']}: {c['detail']}")
         print({"verified": "RESULT: every claimed result verified.",

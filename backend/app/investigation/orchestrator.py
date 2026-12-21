@@ -12,7 +12,9 @@ from __future__ import annotations
 import json
 import os
 import threading
+import logging
 import time
+import traceback
 import uuid
 from dataclasses import dataclass, field
 from typing import Optional
@@ -38,7 +40,7 @@ STATES = ["initialized", "ingested", "claims_extracted", "relationships_identifi
           "awaiting_confirmation", "compiled", "plan_created", "executing_tools", "awaiting_repair_confirmation", "independently_checked",
           "contradictions_analyzed", "worlds_generated", "decision_analyzed", "evidence_recommended", "certificate_generated", "completed"]
 TERMINAL = {"completed", "partial", "unsupported", "insufficient_evidence", "invalid_input", "solver_timeout", "solver_unknown",
-            "quota_exhausted", "provider_failure", "cancelled"}
+            "quota_exhausted", "provider_failure", "cancelled", "internal_error"}
 RECOVERABLE = {"quota_exhausted", "provider_failure"}
 WAITING = {"awaiting_confirmation", "awaiting_repair_confirmation"}
 
@@ -206,6 +208,14 @@ def advance(inv: Investigation) -> dict:
             state = "quota_exhausted" if e.kind in ("quota_exceeded", "rate_limited", "quota") or e.status == 429 else "provider_failure"
             rec.update(status="failed", reason=e.message[:300])
             _end(inv, state, e.message[:300], recoverable=True)
+        except InvestigationError:
+            raise
+        except Exception as e:      # a defect must end the run visibly, never crash the server or pass as a result
+            # code locations only: the exception message could quote document content
+            logging.getLogger("missingworld").error("investigation step %s failed (%s)\n%s", item["name"], type(e).__name__,
+                                                    "".join(traceback.format_tb(e.__traceback__)))
+            rec.update(status="failed", reason=f"Internal error ({type(e).__name__}).")
+            _end(inv, "internal_error", "An internal error stopped this step. The investigation ended without a final result.")
         rec["ms"] = round((time.perf_counter() - t0) * 1000, 2)
         rec["state_after"] = inv.state
         inv.steps.append(rec)
