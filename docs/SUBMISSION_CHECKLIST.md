@@ -1,28 +1,46 @@
 # Submission checklist
 
-## Done (verified in this repository)
+## Done (verified in this repository, 2026-12-21)
 
-- [x] All 12 P0 modules implemented, with no placeholder pages
-- [x] P1 modules implemented as full pages: Evidence Collection Optimizer, Evidence Repair Studio, Investigation Replay, AI Challenge Arena
-- [x] Claim extraction v2, evaluated live on the frozen set and a new held-out set (BENCHMARK_REPORT §7)
-- [x] Main synthetic demo reproduces the specification exactly (98%, 20%, 19.6–99.6%, 604/800, 75.5%)
-- [x] Three public datasets (UCI Student Performance, Adult, Bank Marketing; all CC BY 4.0) as controlled masking experiments with hidden ground truth
-- [x] 185 backend tests, 4 Vitest tests and 17 Playwright tests passing, including axe on all 16 pages; CI green
-- [x] Benchmarks run, with results in `benchmarks/results/`; P0 suites re-run on the final P1 code with identical results
-- [x] Screenshots: 22 P0 in `docs/screenshots/p0/`, 11 P1 (1440×960 plus mobile) in `docs/screenshots/p1/`, all inspected
-- [x] Dockerfile, docker-compose, Render Blueprint (`render.yaml`) and CI workflow
-- [x] Documentation set, licence and third-party notices
+- [x] **P0 and P1.** All 12 P0 modules and the 4 P1 modules, unchanged.
+- [x] **P2 modules, as full pages:**
+  - Multi-Claim Reality Engine
+  - Adversarial Evidence
+  - Decision Strategy
+  - Sensitivity Laboratory
+  - Proof Certificates (with a standalone verifier)
+  - Evidence Dependency Graph
+  - AI Reliability Lab (with cross-model registry, external import and blind workflow)
+  - Scenario Builder
+  - 8-step guided demo
+  - `/api/version`
+- [x] **Tests pass:**
+  - 379 backend tests (strict Z3 mode)
+  - 4 Vitest tests
+  - 25 Playwright tests, including axe-core on all 23 pages
+  - Type check and build are clean
+- [x] **Benchmarks.** Every P2 engine agrees with its independent reference (BENCHMARK_REPORT §13–19). Live reliability runs are saved with their raw output. Earlier result files are not overwritten.
+- [x] **Security:**
+  - Git-history secret scan: clean.
+  - `.env` never committed.
+  - Dependency licences reviewed.
+  - `npm audit fix` applied; the remaining advisories are documented in SECURITY.md.
+- [x] **Docs.** README, ARCHITECTURE, MATHEMATICAL_METHODOLOGY, MULTI_CLAIM_ENGINE, ADVERSARIAL_ENGINE, DECISION_OPTIMIZER, SENSITIVITY_ANALYSIS, PROOF_CERTIFICATES, AI_EVALUATION_METHODOLOGY, INDEPENDENT_EVALUATION, BENCHMARK_REPORT, TEST_REPORT, SECURITY, PERFORMANCE_REPORT, DATASETS, DEPLOYMENT, KNOWN_LIMITATIONS, DEVPOST_SLAYHACKS, DEVPOST_GENHACKS, DEMO_SCRIPT, TECHNICAL_REPORT (Markdown and PDF).
+- [x] **Screenshots and diagrams.** 19 P2 screenshots with captions and a suggested order (`docs/screenshots/p2/README.md`). Architecture diagram (`docs/architecture-p2.svg`). Measured reliability chart (`docs/reliability-p2.svg`).
+
+## Done after merging and redeploying
+
+- [ ] `p2` merged into `main`, CI green on `main`.
+- [ ] Render redeployed. `/api/version` shows the merged commit, and the P2 pages work in production.
+- [ ] Release tag created after the production check.
 
 ## Needs the owner
 
-- [x] **Gemini API key.** It's in the local `.env` (git-ignored) and stored as a secret in the Render service (and the Deployxa project).
-- [x] **Live AI check.** P0 and P1 live benchmarks ran (BENCHMARK_REPORT §6, §7, §9). Live extraction and the live agent were run in the app.
-- [x] **GitHub.** https://github.com/Alvina-Arshad/MissingWorld-AI is public, and CI is green.
-- [x] **Deployment.** Live at https://missingworld-ai.onrender.com (free Render service from `render.yaml`), production check done on 2026-12-20. Put the URL on Devpost.
-- [ ] **Deployxa (optional).** Its builds ignore the Dockerfile. Ask in the dashboard or support (DEPLOYMENT.md, Option B). Split hosting with a Render backend is possible (Option C).
-- [ ] **Deployxa prize.** Read the prize rules on Devpost. They couldn't be fetched automatically, and eligibility isn't claimed.
-- [ ] **Video.** Record the demo video (`docs/DEMO_SCRIPT.md`, about 2:30) and upload it to YouTube or Vimeo.
-- [ ] **Devpost.** Fill in both entries from `docs/DEVPOST_SLAYHACKS.md` and `docs/DEVPOST_GENHACKS.md`, attaching screenshots and the thumbnail.
-- [ ] **Hackathon rules.** Confirm the deadlines, team details and eligibility on both Devpost pages.
-- [ ] **Licence.** Confirm that MIT is the licence you want for the code.
-- [ ] **Gemini quota (decision).** The public demo uses the free tier (default `gemini-3.5-flash-lite`; `gemini-3.8-flash` allows only about 20 requests a day). A paid tier would protect judging, but needs your approval.
+- [ ] **Render redeploy.** Dashboard → *missingworld-ai* → **Manual Deploy → Deploy latest commit** (DEPLOYMENT.md, "P2 release").
+- [ ] **Video.** Record about 2:45 following `docs/DEMO_SCRIPT.md`, and upload it to YouTube or Vimeo.
+- [ ] **Devpost.** Fill in both entries from `docs/DEVPOST_SLAYHACKS.md` and `docs/DEVPOST_GENHACKS.md`. Add the video link, screenshots (in the suggested order) and a thumbnail. Submit them yourself.
+- [ ] **Hackathon rules.** Confirm the deadlines, team details, eligibility and track choice on both Devpost pages.
+- [ ] **Deployxa prize (optional).** Read the prize rules. Eligibility isn't claimed, and the Deployxa project still serves only the static frontend.
+- [ ] **Licence.** Confirm that MIT is the licence you want.
+- [ ] **Gemini quota (your decision).** The free tier can run out during judging. A paid tier would need your approval; it hasn't been enabled.
+- [ ] **Independent evaluation (optional).** Ask someone else to write cases following `docs/INDEPENDENT_EVALUATION.md`.

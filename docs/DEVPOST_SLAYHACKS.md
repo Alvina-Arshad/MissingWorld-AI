@@ -1,53 +1,92 @@
-# MissingWorld AI: SLAY HACKS 2026 submission
+# MissingWorld AI: SLAY HACKS 2026 submission (draft)
 
 **Tagline:** See what your data doesn't show.
 
+**Links**
+- Live demo: https://missingworld-ai.onrender.com (free instance; the first request after idle time can take about a minute)
+- Source: https://github.com/Alvina-Arshad/MissingWorld-AI (MIT)
+- Video: *(add after recording, following `docs/DEMO_SCRIPT.md`)*
+
 ## Inspiration
 
-A university reports that 98% of students are satisfied, above its 80% target. The 98% is real: 196 of 200 respondents said yes. But 800 students never answered.
+A university reports that 98% of students are satisfied, comfortably above its 80% target. The 98% is real: 196 of 200 respondents said yes. But 800 students never answered.
 
-Using only what was observed, the true rate could be anywhere from 19.6% to 99.6%. The headline is correct, and the conclusion still isn't supported.
+Using only what was observed, the true rate for all 1,000 students could be anywhere from 19.6% to 99.6%. The target is met only if at least 604 of the 800 silent students are satisfied. The headline is correct. The conclusion still isn't supported.
 
-Reports, dashboards and AI evaluations make this jump all the time. It's hard to spot, because every number you *can* check is right.
+Reports, dashboards and AI evaluations make this jump constantly. It is hard to catch, because every number you *can* check is right. We wanted a tool that checks the part you can't see.
 
 ## What it does
 
-MissingWorld AI investigates the evidence you don't have.
+MissingWorld AI investigates the evidence you don't have. An AI reads the report, exact engines do the reasoning, and a person stays in charge.
 
-1. **AI Claim Investigator.** Gemini reads a report and pulls out measurable claims as a typed specification: population, numerator, denominator, threshold and assumptions. Every field is tied to an exact quote. It flags the jump from "respondents" to "all students". A person confirms or corrects each claim.
-2. **Statistical verification.** Two independent engines, pandas and DuckDB, reproduce the statistic. Duplicates, unmatched records and invalid values are handled openly and listed.
-3. **Population Explorer.** Shows coverage against a reference population and separates missing *outcomes* from missing *records*, by subgroup.
-4. **Reality Split.** This is the signature screen. It builds two concrete, record-level worlds that both agree with every observation. One meets the decision threshold and one fails it. Each world is re-verified independently and can be exported.
-5. **Minimum counterexample and Tipping Point Lab.** These find the exact integer boundary: 604 of 800 unknowns must be positive (75.5%). With 603, the decision fails. With subgroup constraints, Z3 finds the boundary, and the closed form cross-checks it.
-6. **Decision Robustness.** Classifies the conclusion across the assumption ranges you state: robustly supported, robustly contradicted, sensitive, or not evaluable.
-7. **Evidence Graph and Integrity Report.** A claim-to-evidence dependency graph, and an exported reproducible report (JSON, Markdown, CSV or print) with input hashes and every assumption.
-8. **Guided demo.** Walks through all of this in about 90 seconds on live application state.
-9. **Evidence Collection Optimizer.** Answers "what should we collect next?" under a budget. Groups can have different costs, capacities, required minimums and priorities. Z3 finds the plan with the largest *guaranteed* reduction in uncertainty, without assuming what the new outcomes will show. It shows the before/after uncertainty corridor, the marginal value of one more observation, a budget curve, and whether a decision *could* become established. On Aldermoor, no follow-up plan smaller than 604 can establish the 80% target.
-10. **Evidence Repair Studio.** Rewrites an unsupported conclusion as a statement the evidence supports. Every number in it comes from the engine and is checked again. The optional AI rewording is rejected if it adds or drops a single statistic.
-11. **Investigation Replay.** A tamper-evident, hash-chained record of the whole investigation. Anyone can export it and verify it. Deterministic steps are re-computed. AI steps are shown as stored replays, never re-run.
-12. **AI Challenge Arena.** The same Gemini model answers the same evidence twice: alone, and with MissingWorld's verified tools. Both are scored against brute-force ground truth.
+**Investigate**
+
+- **AI Claim Investigator.** Gemini turns a report into typed claims (population, numerator, denominator, threshold), each tied to an exact quote. It catches the jump from "respondents" to "all students". A person confirms every claim before anything runs.
+- **Statistical verification.** pandas and DuckDB independently reproduce the statistic.
+- **Reality Split.** Two concrete, record-level worlds that both agree with every observation, one meeting the target and one failing it. Each is re-verified.
+- **Multi-Claim Reality Engine.** Reports make several claims at once. Z3 checks whether one population can make them all true. If not, it names the smallest set of conflicting claims and the smallest correction. Example: "600 engineers at 90%, 400 operations staff at 50%, 85% overall" is impossible, because the groups imply 74%.
+
+**Analyse**
+
+- **Adversarial Evidence.** The closest world, consistent with every answer, in which the decision is wrong, proven minimal. For the university: 178 changed answers in one faculty.
+- **Sensitivity Laboratory.** The verdict under each missing-data assumption (worst case, MCAR, MAR, MNAR), with the exact tipping points where it flips.
+
+**Decide**
+
+- **Decision Strategy.** Approve now, reject now, or collect more evidence first, compared by worst-case loss under the user's own costs.
+- **Evidence Collection Optimizer.** Which follow-ups give the largest *guaranteed* reduction in uncertainty for a budget.
+- **Evidence Repair Studio.** Rewrites an unsupported conclusion as one the evidence supports. Every number comes from the engine.
+
+**Prove**
+
+- **Proof Certificates.** Any result exports as a certificate that a standalone script, using only Python's standard library, re-checks with exact arithmetic. Change one number and verification fails, even if the hash is recomputed.
+- **Evidence Dependency Graph.** Traces every result to its sources and assumptions, and flags results that went stale.
+- **Integrity Report and Investigation Replay.** A reproducible record of the whole investigation.
+
+**Research**
+
+- **AI Reliability Lab and AI Challenge Arena.** Do verified tools make an AI more reliable? We measured it (below).
+- **Scenario Builder.** Build a fictional report from subgroup numbers and watch the solver find the contradiction.
+
+A **guided demo** walks through all of this in eight steps on live application state.
 
 ## How we built it
 
-- **Frontend:** React, TypeScript, Vite, Tailwind, React Flow and Recharts.
-- **Backend:** FastAPI, Pydantic, pandas, DuckDB and Z3.
-- **AI:** The Gemini REST API with response schemas.
-- **Engines:** All decision arithmetic uses exact rational numbers.
-- **Testing:** Hypothesis property tests compare the engines with brute-force enumeration. Playwright and axe-core test the UI.
+- **Frontend:** React, TypeScript, Vite, Tailwind, React Flow and Recharts. 23 pages, keyboard accessible, tested with axe-core.
+- **Backend:** FastAPI, Pydantic, pandas, DuckDB and the Z3 solver. All decision arithmetic uses exact rational numbers.
+- **AI:** Gemini with response schemas and function calling, server-side only.
+- **Engine checks:** each engine is checked against an independent brute-force reference:
+
+| Engine | Agreement with the reference |
+|---|---|
+| Multi-claim | 4,006 / 4,006 |
+| Adversarial | 3,300 / 3,300 |
+| Decision | 8,456 / 8,456 |
+| Sensitivity | 10,650 / 10,650 |
+| Earlier core engines | 1,000 / 1,000, 500 / 500, 900 / 900 |
+
+- **Tests:** 379 backend tests, including property-based and concurrency tests; 25 browser tests; 4 unit tests.
 
 ## Responsible AI
 
-- The AI only handles language. It never computes the final numbers, and it never writes code or SQL.
-- Uploaded documents are treated as untrusted data. A test document full of injected instructions gets flagged, and it has no effect.
-- Consent comes before any AI call, and dataset rows are never sent.
-- Saved demo extractions are labelled *not AI*.
-- Alternative worlds are always labelled hypothetical, never predictions.
+- The AI handles language only. It never computes the final numbers, and it never writes code or SQL that runs.
+- Uploaded documents are treated as untrusted data. Injected instructions are flagged and have no effect.
+- The user consents before any AI call, and data rows are never sent.
+- Saved results are labelled as saved, never shown as live.
+- Alternative worlds and counterexamples are always labelled hypothetical, never predictions.
+- Certificates say what they prove and what only the solver established. A hash is not presented as a signature.
 
 ## Real-world impact
 
-MissingWorld applies anywhere a sample statistic becomes a population decision: survey-based funding decisions, service-level reports, clinical follow-up, and AI model evaluations where only some outputs were graded.
+MissingWorld applies anywhere a sample statistic becomes a population decision:
 
-We tested it on three real public datasets (UCI Student Performance, Adult and Bank Marketing, all CC BY 4.0), with simulated non-response:
+- survey-based funding
+- service-level reports
+- clinical follow-up
+- quality audits
+- AI model evaluations where only some outputs were graded
+
+We tested it on three public datasets (UCI Student Performance, Adult and Bank Marketing; CC BY 4.0) with simulated non-response:
 
 - Under outcome-dependent masks, the respondent-based conclusion was wrong in **every** replication: 500 of 500 for Student Performance, and 250 of 250 each for Adult and Bank.
 - MissingWorld's bounds contained the hidden truth every time, and it never gave a confident wrong answer.
@@ -56,32 +95,33 @@ The masks are simulations on complete data. They say nothing about how any real 
 
 ## Challenges
 
-- **Exact integer boundaries.** Getting strict and non-strict inequalities right at the integer boundary, and never quietly clamping an impossible threshold.
-- **Visualisation.** Making alternative worlds honest: exact counts, no misleading rounding, and every world re-verified.
-- **AI boundary.** Keeping the AI useful while making sure it can't change the analysis.
+- **Strictness at the integer boundary.** Getting strict and non-strict inequalities exactly right, and treating rounded percentages as intervals, not equalities.
+- **Proofs a sceptic can check.** Farkas certificates for conflicts, witness worlds for feasibility, and honest labels for what only the solver knows.
+- **A real concurrency bug.** Z3's shared context was corrupted by garbage collection on other threads, which crashed the server under parallel sessions. We gave each solver section its own context, added a strict mode that fails any unguarded use, and added a concurrency test.
+- **Honest answers can be unexciting.** "Not established" is often the correct verdict. We built the decision, sensitivity and optimizer tools so that it comes with a next step.
 
 ## What we're proud of
 
-- **Brute-force agreement:** 1,000 of 1,000 random decision cases match exhaustive enumeration.
-- **Solver agreement:** 500 of 500 subgroup problems, and 900 of 900 evidence-collection plans, match exhaustive enumeration.
-- **Tools change what the AI concludes.** In the AI Challenge Arena, the same model reached the correct verdict 78% of the time alone and 100% with MissingWorld's tools. Unsupported conclusions fell from 22% to 0%. This is a small, developer-written benchmark (12 scenarios × 3 runs), and the tools cost about 6× the tokens.
-- **Better extraction, measured on held-out data.** On documents written before the new pipeline existed: precision 1.00, recall 0.94, F1 0.97 (v1 on the same documents: 0.71, 0.88, 0.79).
-- **A reproducible artifact:** every investigation ends in something you can check and replay, not a chat transcript.
+- **Engines that agree with brute force:** 26,412 comparisons across the four P2 engines, with zero disagreements.
+- **Certificates that catch forgery:**
+  - 700 certificates, no genuine one fails.
+  - 1,376 of 1,378 forged edits caught, even with the hash recomputed.
+  - The 2 misses changed a witness into another valid witness. We report them rather than hide them.
+- **Measured AI reliability.** The same Gemini model on 48 frozen scenarios was correct 61% of the time alone and 89% with MissingWorld's tools. Its unsupported conclusions fell from 14 to 2. This is a small, developer-written benchmark, and the tools cost about 6× the tokens.
 
 ## What's next
 
-- Independent evaluation data, written by people other than the developer.
-- More providers, including a local model.
-- Richer constraints (cross-group relations), and planning for follow-up non-response.
-- Persistent, shareable investigations, with real accounts.
+- Independent evaluation cases from outside authors. The blind import workflow is ready.
+- More AI providers, including a local model.
+- Signed certificates, persistent investigations and accounts.
 
 ## Honest status
 
-- **Live AI:** needs a Gemini key on the server. All evaluation sets are developer-authored and small (27 extraction documents, 12 Arena scenarios), so they aren't independent validation. Every extracted claim is still confirmed by a person. The public demo uses Gemini's free tier (default `gemini-3.5-flash-lite`), so its quota can run out.
-- **Honest answers can be unexciting.** With most outcomes unknown and no confirmed assumptions, MissingWorld usually says *not established*. It never gave a confident wrong answer, but it rarely gives a confident right one either. The Optimizer then shows what evidence would settle it.
-- **Deployment:** live at https://missingworld-ai.onrender.com (free Render instance; it sleeps when idle, so the first request can take about a minute). See `docs/DEPLOYMENT.md`. Source: https://github.com/Alvina-Arshad/MissingWorld-AI
-- **Development:** built with the help of an AI coding assistant. See the README disclosure.
+- **Evaluation:** every benchmark and evaluation set was written by the developer. None is independent validation.
+- **AI quota:** the public demo uses Gemini's free tier, so live AI can run out of quota. Every engine, saved result and demo keeps working without it.
+- **Decision search:** the Decision Strategy search is exact only up to 20,000 plans. Larger problems use a labelled approximate search.
+- **Development:** built with heavy help from an AI coding assistant (Claude, via Claude Code), from the author's specification. See the README disclosure.
 
 ## Built with
 
-react · typescript · vite · tailwindcss · react-flow · recharts · python · fastapi · pydantic · pandas · duckdb · z3 · gemini · playwright · axe-core · hypothesis · docker
+react · typescript · vite · tailwindcss · react-flow · recharts · python · fastapi · pydantic · pandas · duckdb · z3 · gemini · playwright · axe-core · hypothesis · docker · render

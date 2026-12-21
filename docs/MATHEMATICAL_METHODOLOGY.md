@@ -197,6 +197,30 @@ The optimizer can also show *P(decision becomes established)* for a plan. **This
 
 The output is P(established as met), P(established as not met) and P(still undetermined), next to a warning. The worst-case plan and every guaranteed number above **don't** use this model.
 
+## 11. Multi-claim consistency (`engines/multiclaim.py`)
+
+Several claims about related groups are encoded over integer unknowns `n_g` (members) and `p_g` (positives), with `0 ≤ p_g ≤ n_g`. Relations (partition, subset, union with an explicit intersection) are added only when stated. A rate claim `p/n = v` is linearised as `p = v·n` (exact) or, under a rounding model with resolution `h`, as `(v − h/2)·n ≤ p ≤ (v + h/2)·n` (nearest) or `v·n ≤ p < (v + h)·n` (truncate). Z3 decides satisfiability; an unsatisfiable core over per-claim guard literals is shrunk by deletion to a minimal unsatisfiable subset (Liffiton & Sakallah, 2008); a bounded search finds a minimum-cardinality conflict; Z3 Optimize finds the minimum weighted correction. Every world is re-checked with exact rationals. Comparisons of two rates with variable denominators are non-linear and may be `unknown`. Full description: [MULTI_CLAIM_ENGINE.md](MULTI_CLAIM_ENGINE.md).
+
+## 12. Minimum counterexamples (`engines/adversarial.py`)
+
+Over the unknown-outcome vector `x` (observed outcomes fixed, `x_g` within confirmed bounds), Z3 Optimize finds the world on the other side of the decision that minimises `Σ|x_g − r_g|`, a weighted version, or the number of groups changed, relative to an **explicit** reference world `r`; three further objectives need no reference. Absolute values and change indicators are linearised. Optimality is reported only when proven. [ADVERSARIAL_ENGINE.md](ADVERSARIAL_ENGINE.md).
+
+## 13. Decisions under partial identification (`engines/decision.py`)
+
+With losses stated by the user, approve/reject/collect are compared by worst-case total loss over every feasible world, including the worst observations a collection plan could return (Wald, 1950). The inner max–min is computed exactly by dynamic programming over groups. Minimax regret (Savage, 1951) coincides with worst-case loss in this model because one immediate action is always loss-free in hindsight; the engine states this. Expected loss is computed only under explicit, user-supplied independent probabilities. [DECISION_OPTIMIZER.md](DECISION_OPTIMIZER.md).
+
+## 14. Sensitivity analysis (`engines/sensitivity.py`)
+
+Interval assumptions (worst case, confirmed ranges, user rate ranges) give identification intervals; point assumptions (MCAR, MAR by group, MNAR via an odds ratio γ in the exponential-tilting family of Scharfstein, Rotnitzky & Robins, 1999, or via a rate difference δ, a pattern-mixture shift) give expected counts. Tipping points: exact for δ (the expected rate is linear in δ); bisection on exact rationals for γ (monotone). No result is a confidence interval. [SENSITIVITY_ANALYSIS.md](SENSITIVITY_ANALYSIS.md).
+
+## 15. Proof certificates
+
+Feasibility is certified by a witness world; infeasibility of a linear conflict by Farkas multipliers (non-negative rationals combining the constraints into `0 ≥ c > 0`; Farkas, 1902; Schrijver, 1986); inclusion-minimality by one witness world per removed claim. Results only the solver establishes (minimum cardinality, optimality) are labelled as not independently checked. [PROOF_CERTIFICATES.md](PROOF_CERTIFICATES.md).
+
+## 16. AI evaluation
+
+Scenarios carry their parameters, so reference answers are computed by brute force, not read from text. Metamorphic relations (Chen, Cheung & Yiu, 1998; Segura et al., 2016) test invariance to renaming, reordering, irrelevant text, wording of the threshold and scaling of counts. Wilson intervals are reported and are optimistic because runs are not independent. [AI_EVALUATION_METHODOLOGY.md](AI_EVALUATION_METHODOLOGY.md).
+
 ## References
 
 - Manski, C. F. (1989). Anatomy of the selection problem. *Journal of Human Resources*, 24(3), 343–360.
@@ -208,3 +232,12 @@ The output is P(established as met), P(established as not met) and P(still undet
 - Rosenbaum, P. R. (2002). *Observational Studies* (2nd ed.), ch. 4 (sensitivity analysis). Springer.
 - Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *JASA*, 22(158), 209–212.
 - de Moura, L., & Bjørner, N. (2008). Z3: An efficient SMT solver. *TACAS 2008*, LNCS 4963, 337–340.
+- Chen, T. Y., Cheung, S. C., & Yiu, S. M. (1998). *Metamorphic testing: a new approach for generating next test cases* (Technical Report HKUST-CS98-01). Hong Kong University of Science and Technology.
+- Daniels, M. J., & Hogan, J. W. (2008). *Missing Data in Longitudinal Studies*. Chapman & Hall/CRC.
+- Farkas, J. (1902). Theorie der einfachen Ungleichungen. *Journal für die reine und angewandte Mathematik*, 124, 1–27.
+- Liffiton, M. H., & Sakallah, K. A. (2008). Algorithms for computing minimal unsatisfiable subsets of constraints. *Journal of Automated Reasoning*, 40(1), 1–33.
+- Savage, L. J. (1951). The theory of statistical decision. *JASA*, 46(253), 55–67.
+- Scharfstein, D. O., Rotnitzky, A., & Robins, J. M. (1999). Adjusting for nonignorable drop-out using semiparametric nonresponse models. *JASA*, 94(448), 1096–1120.
+- Schrijver, A. (1986). *Theory of Linear and Integer Programming*. Wiley.
+- Segura, S., Fraser, G., Sanchez, A. B., & Ruiz-Cortés, A. (2016). A survey on metamorphic testing. *IEEE Transactions on Software Engineering*, 42(9), 805–824.
+- Wald, A. (1950). *Statistical Decision Functions*. Wiley.

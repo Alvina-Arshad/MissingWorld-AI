@@ -156,7 +156,8 @@ def test_version_endpoint_exposes_only_a_validated_commit(monkeypatch):
     monkeypatch.setenv("RENDER_GIT_COMMIT", "a5c1132deadbeef")
     v = client.get("/api/version").json()
     assert v["commit"] == "a5c1132deadbeef" and v["commit_source"] == "RENDER_GIT_COMMIT"
-    assert set(v["engines"]) >= {"multiclaim", "adversarial", "decision", "sensitivity", "reliability"}
+    assert set(v["engines"]) >= {"multiclaim", "adversarial", "decision", "sensitivity", "reliability", "certificate_verifier"}
+    assert v["engines"]["certificate_schema"] == "missingworld.certificate/1"
     monkeypatch.setenv("RENDER_GIT_COMMIT", "<script>")
     assert client.get("/api/version").json()["commit"] is None
     assert "key" not in str(v).lower()

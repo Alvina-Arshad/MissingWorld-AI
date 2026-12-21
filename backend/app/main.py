@@ -161,9 +161,11 @@ def version():
 
 
 def _engine_versions() -> dict:
+    from .certificates import verify_certificate
     from .engines import adversarial, decision, multiclaim, sensitivity
     return {"multiclaim": multiclaim.ENGINE, "adversarial": adversarial.ENGINE, "decision": decision.ENGINE,
-            "sensitivity": sensitivity.ENGINE, "reliability": rel_mod.RELIABILITY_VERSION, "arena": arena_mod.ARENA_VERSION}
+            "sensitivity": sensitivity.ENGINE, "reliability": rel_mod.RELIABILITY_VERSION, "arena": arena_mod.ARENA_VERSION,
+            "certificate_schema": verify_certificate.SCHEMA, "certificate_verifier": verify_certificate.VERIFIER_VERSION}
 
 
 @app.get("/api/config")
