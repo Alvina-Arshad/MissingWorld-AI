@@ -84,7 +84,7 @@ test("AI reliability lab: generated challenge, independent truth, engine agrees 
   await fresh(page);
   await nav(page, "AI Reliability Lab");
   const main = page.locator("main");
-  await expect(main.getByText(/not independent external evaluation/)).toBeVisible({ timeout: 20_000 });
+  await expect(main.getByText(/not independent external evaluation/).first()).toBeVisible({ timeout: 20_000 });
   await main.getByLabel("Category").selectOption("strict_boundary");
   // every member voted and the vote sits exactly on a strict threshold: settled as not met
   await expect(main.getByText("True answer").locator("xpath=following-sibling::dd[1]")).toHaveText("Established: not met", { timeout: 20_000 });
