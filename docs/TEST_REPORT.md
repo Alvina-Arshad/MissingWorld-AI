@@ -1,14 +1,42 @@
 # Test report
 
-These are the latest local results, from 2026-12-20 on macOS arm64 with Python 3.13.7, Node 24 and Chromium (Playwright 1.49). CI (`.github/workflows/ci.yml`) runs the same commands on Ubuntu with Python 3.12 and Node 22. On the latest pushed commit (`3b75f69`), its backend, frontend and docker jobs are all green on GitHub.
+These are the latest local results, from **2026-12-21** on macOS arm64 with Python 3.13.7, Node 24 and Chromium (Playwright 1.66.1, after the dependency update described in SECURITY.md). CI (`.github/workflows/ci.yml`) runs the same commands on Ubuntu with Python 3.12 and Node 22. The P0/P1 sections below are kept as first reported; the P2 section lists what was added.
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend unit, property and API tests | `cd backend && .venv/bin/python -m pytest -q` | **185 passed** (P0: 93) |
+| Backend unit, property, API and concurrency tests | `cd backend && .venv/bin/python -m pytest -q` | **379 passed** in 44 s (P0: 93, P1: 185), with `MW_Z3_STRICT=1` |
 | Frontend unit tests | `cd frontend && npm test` | **4 passed** |
 | Type check and production build | `cd frontend && npx tsc --noEmit && npm run build` | **clean** |
-| Browser end-to-end and accessibility | `cd frontend && npx playwright test` | **17 passed** (P0: 11) |
-| Deterministic benchmarks | `benchmarks/run_benchmarks.py`, `run_optimizer_benchmark.py`, `run_masking_public.py` | all pass (see BENCHMARK_REPORT.md) |
+| Browser end-to-end and accessibility | `cd frontend && npx playwright test` | **25 passed** in 1.5 min (P0: 11, P1: 17) |
+| Deterministic benchmarks | P0/P1 runners plus `run_multiclaim_benchmark.py`, `run_adversarial_benchmark.py`, `run_decision_benchmark.py`, `run_sensitivity_benchmark.py`, `run_certificate_benchmark.py`, `run_reliability.py engine` | all agree with their references (see BENCHMARK_REPORT.md) |
+
+## P2 additions (2026-12-21)
+
+### Backend (+194, total 379)
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_multiclaim.py` | 26 | consistency, MUS minimality, minimum cardinality, rounding models, relations, repairs, decisions, non-linear `unknown`, re-check of every world |
+| `test_adversarial.py` | 11 | six objectives against enumeration, explicit reference required, locks and ranges, verdicts |
+| `test_decision.py` | 52 | worst-case DP against brute force, regret = loss, expected loss only with probabilities, candidate search labelled approximate, frontier |
+| `test_sensitivity.py` | 11 | identification intervals, MCAR/MAR/MNAR, exact δ and bracketed γ tipping points, empty user ranges reported |
+| `test_certificates.py` | 21 | issue and verify each kind, Farkas proofs, minimality witnesses, tampering with and without resealing, exit codes, standalone verifier |
+| `test_reliability.py` | 49 | 16 templates, truth by brute force, accepted alternatives, metamorphic invariance, frozen file unchanged, live run with mocked provider, consent, saved results labelled, version endpoint, providers not executed |
+| `test_external_import.py` | 6 | import limits and validation, independence only when stated, blind sealing and scoring, digest mismatch refused |
+| `test_lineage.py` | 5 | graph from recorded events, lineage and impact, staleness, certificate links |
+| `test_builder.py` | 12 | domains, implied rates, partition flags, contradiction introduced only when the solver confirms it |
+| `test_p2_concurrency.py` | 1 | 16 sessions on 8 threads; every result equals the sequential result; process exits cleanly |
+| `conftest.py` | — | sets `MW_Z3_STRICT=1`: any Z3 use outside a guarded section fails the test run |
+
+### Browser (+8, total 25)
+
+`p2.spec.ts`: Multi-Claim (signature contradiction derived, repairs labelled hypothetical), Adversarial (minimum counterexample against an explicit reference), Decision Strategy (total loss, regions, honest search label), Proof Certificates (issue, verify, tamper with and without resealing, package download), Sensitivity Laboratory (assumptions, tipping points, computed charts), AI Reliability Lab (generated challenge, independent truth, engine agrees on variants), Evidence Dependency Graph (lineage and impact of an assumption), Scenario Builder (contradiction and solver-confirmed edit). `ui.spec.ts`: the guided demo now runs 8 steps; **axe-core finds no serious or critical violations on all 23 pages**.
+
+### Found and fixed during P2 testing
+
+- **Z3 crash under concurrent sessions.** A shared global Z3 context was corrupted by garbage collection on other threads: a native crash, or a hang at interpreter exit. Fixed with a per-section context; strict mode then found two unguarded Z3 uses in certificate issuing, also fixed.
+- Reliability Lab tables broke words on mobile; the workspace card hid sidebar items at 1440×960; a raw `refuted` label in the Scenario Builder; duplicate-text locators after a saved run existed (CI run 50686781990).
+- After `npm audit fix` upgraded Playwright, the browser binary had to be reinstalled; all 25 tests then passed.
 
 No test was skipped, and none is marked as an expected failure.
 

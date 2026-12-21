@@ -1,0 +1,219 @@
+{
+  "schema": "missingworld.certificate/1",
+  "kind": "multiclaim",
+  "created_at": "2026-12-20T21:18:35+00:00",
+  "investigation_id": "90a363513c550938",
+  "engine": {
+    "name": "multiclaim/1.0",
+    "app": "MissingWorld AI"
+  },
+  "source_hashes": [],
+  "solver": {
+    "name": "z3",
+    "version": "4.13.4",
+    "timeout_ms": 3000
+  },
+  "assumptions": [
+    "Group relations (exclusive, exhaustive, subset, union) are exactly those stated in the problem.",
+    "Rounded percentages follow the rounding model stated for each claim."
+  ],
+  "summary": "The claims are mutually consistent.",
+  "problem": {
+    "title": "A fully consistent report",
+    "synthetic": true,
+    "groups": [
+      {
+        "id": "all",
+        "label": "All staff"
+      },
+      {
+        "id": "a",
+        "label": "Site A"
+      },
+      {
+        "id": "b",
+        "label": "Site B"
+      }
+    ],
+    "relations": [
+      {
+        "kind": "partition",
+        "whole": "all",
+        "parts": [
+          "a",
+          "b"
+        ],
+        "exclusive": true,
+        "exhaustive": true,
+        "intersection": null,
+        "source": null
+      }
+    ],
+    "claims": [
+      {
+        "id": "a_n",
+        "label": "200 at Site A",
+        "kind": "size",
+        "group": "a",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "200",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": true,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      },
+      {
+        "id": "b_n",
+        "label": "300 at Site B",
+        "kind": "size",
+        "group": "b",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "300",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": true,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      },
+      {
+        "id": "a_r",
+        "label": "85% satisfied at Site A",
+        "kind": "rate",
+        "group": "a",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "85%",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": false,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      },
+      {
+        "id": "b_r",
+        "label": "80% satisfied at Site B",
+        "kind": "rate",
+        "group": "b",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "80%",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": false,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      },
+      {
+        "id": "all_r",
+        "label": "82% satisfied overall",
+        "kind": "rate",
+        "group": "all",
+        "other_group": null,
+        "measure": "positive",
+        "op": "=",
+        "value": "82%",
+        "rounding": "exact",
+        "resolution": null,
+        "hard": false,
+        "weight": "1",
+        "removable": false,
+        "removal_cost": "1000000",
+        "source": null
+      }
+    ],
+    "decisions": [
+      {
+        "id": "goal",
+        "label": "At least 80% satisfied overall",
+        "group": "all",
+        "measure": "positive",
+        "op": ">=",
+        "threshold": "80%"
+      }
+    ],
+    "timeout_ms": 3000,
+    "max_group_size": null
+  },
+  "result": {
+    "status": "sat",
+    "witness": {
+      "all": {
+        "n": 500,
+        "p": 410
+      },
+      "a": {
+        "n": 200,
+        "p": 170
+      },
+      "b": {
+        "n": 300,
+        "p": 240
+      }
+    },
+    "decisions": [
+      {
+        "id": "goal",
+        "verdict": "established",
+        "pass_world": {
+          "all": {
+            "n": 500,
+            "p": 410
+          },
+          "a": {
+            "n": 200,
+            "p": 170
+          },
+          "b": {
+            "n": 300,
+            "p": 240
+          }
+        },
+        "fail_world": null,
+        "farkas": {
+          "rel0:a⊆all:p": "20/17",
+          "a_r:size>=1": "1",
+          "a_r:lower": "20/17",
+          "all_r:lower": "800/17",
+          "goal:fails": "820/17"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "A hash is an integrity mechanism, not a digital signature: it shows whether the content changed, not who produced it.",
+    "A feasible witness alone does not establish optimality or unsatisfiability.",
+    "The certificate checks the mathematics of the stated model. It does not check that the model's inputs describe the real world.",
+    "Minimum-cardinality conflicts and repair optimality are reported by Z3 and not independently checked."
+  ],
+  "verification": {
+    "script": "verify_certificate.py",
+    "command": "python verify_certificate.py certificate.json",
+    "exit_codes": {
+      "0": "all claimed results verified",
+      "1": "a check failed",
+      "2": "malformed or unsupported",
+      "3": "nothing failed; some results only solver-reported"
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "JSON with sorted keys, no insignificant whitespace, UTF-8, the 'integrity' field excluded",
+    "digest": "577d00e4b23d33c51389c58534208c6638f676cf82c5ccc65a2e4809bd7cb1dd",
+    "note": "A hash is an integrity mechanism, not a digital signature: it shows whether the content changed, not who produced it."
+  }
+}

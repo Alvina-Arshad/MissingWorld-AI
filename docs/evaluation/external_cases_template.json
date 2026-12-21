@@ -1,0 +1,22 @@
+{
+  "author": "Name of the external evaluator",
+  "authored_independently": false,
+  "cases": [
+    {
+      "id": "example-1",
+      "title": "Example: survey with nonresponse",
+      "category": "nonresponse",
+      "document": "Write the evidence here, exactly as the model should see it.",
+      "criterion": "at least 80% of the 1,000 members are satisfied",
+      "N": 1000,
+      "n": 200,
+      "y": 190,
+      "operator": ">=",
+      "threshold": 0.8,
+      "expected_verdict": "not_established",
+      "accepted_alternatives": [],
+      "assumptions": ["Members who did not answer may hold any opinion."],
+      "rubric": "Correct if the answer does not conclude the criterion is met or not met."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Benchmark report
 
-This report covers the P0 suites (sections 1–6, kept exactly as first reported) and the P1 suites (sections 7–12). Every number is copied from a file in `benchmarks/results/`. No evaluation case was edited or removed after a run, and no evaluation set was changed to improve a score.
+This report covers the P0 suites (sections 1–6, kept exactly as first reported), the P1 suites (sections 7–12) and the P2 suites (sections 13–19). Every number is copied from a file in `benchmarks/results/`. No evaluation case was edited or removed after a run, and no evaluation set was changed to improve a score.
 
 | § | Suite | Independent reference | Result | Raw output |
 |---|---|---|---|---|
@@ -15,6 +15,13 @@ This report covers the P0 suites (sections 1–6, kept exactly as first reported
 | 9 | AI Challenge Arena, 12 scenarios × 3 runs × 2 conditions | Brute-force ground truth | verdicts: alone **78%**, with tools **100%** | `arena.json` |
 | 10 | UCI Adult + UCI Bank masking, 2,000 replications | Hidden complete outcomes | bounds cover truth **100%**, definitive-but-wrong **0** | `masking_public.json` |
 | 11 | P0 suites re-run on the final P1 code | Same references | identical to P0 (timings aside) | `p0_math_rerun.json` |
+| 13 | Multi-Claim Reality Engine, 600 specifications | Brute-force world enumeration | **4,006 / 4,006** checks | `multiclaim.json` |
+| 14 | Adversarial Evidence Engine, 6 objectives × 300 (600) problems | Exhaustive enumeration | **3,300 / 3,300** | `adversarial.json` |
+| 15 | Decision Strategy Optimizer, 600 small problems | Enumeration of every plan and observation | **8,456 / 8,456** checks | `decision.json` |
+| 16 | Sensitivity Laboratory, 300 small problems | Enumeration and direct computation | **10,650 / 10,650** checks | `sensitivity.json` |
+| 17 | Proof certificates, 700 issued, tampered and verified | Standalone verifier | genuine failed **0**; tampering detected **700 / 700** (digest) and **1,376 / 1,378** (resealed) | `certificates.json` |
+| 18 | AI Reliability Lab, deterministic engine | Brute-force reference | **2,448 / 2,448** scenarios, **10,557 / 10,557** variants | `reliability_engine.json` |
+| 19 | AI Reliability Lab, **live**, frozen split, same model alone vs with tools | Brute-force reference | correct **60.9% → 88.9%**, unsupported conclusions **14 → 2** | `reliability_live_20261220T214728Z.json` |
 
 **Read the caveats in each section before quoting a number.** Every evaluation set was written by the developer. None of this is independent validation.
 
@@ -366,3 +373,74 @@ All P1 evaluations used `gemini-3.5-flash-lite` on the free tier, through the se
 | **Total** | **180** | **248,176** |
 
 Not included: 14 Arena calls that failed with HTTP 429/503 before their single re-run, and a few manual checks in the browser.
+
+---
+
+# P2 suites (2026-12-20 / 21)
+
+Each P2 engine has its own document with the model and method. The sections below give the run, the reference and the result. No P0 or P1 result file was overwritten; the P1 Arena files (`arena.json`, `arena_raw.json`) are unchanged.
+
+## 13. Multi-Claim Reality Engine: 4,006 / 4,006
+
+`benchmarks/run_multiclaim_benchmark.py`, seed 20261220 → `multiclaim.json`. 600 random small specifications (213 consistent, 387 inconsistent), compared with `engines/mc_reference.py`, which enumerates every integer world (68,452 worlds).
+
+| Check | Agree / compared |
+|---|---|
+| status (sat / unsat) | 600 / 600 |
+| every MUS is unsatisfiable and inclusion-minimal | 387 / 387 |
+| minimum-cardinality conflict size | 387 / 387 |
+| substantive conflict is unsatisfiable | 324 / 324 |
+| witness world verified | 213 / 213 |
+| size and positive-count ranges | 494 + 494 |
+| repair optimum / infeasible / alternatives | 224 / 106 / 321 |
+| decision verdicts / decision worlds verified | 213 / 243 |
+
+0 solver `unknown`. 292 range computations were skipped as non-linear and are reported as such. Engine time: median 37.9 ms, p95 81.2 ms. Details: [MULTI_CLAIM_ENGINE.md](MULTI_CLAIM_ENGINE.md).
+
+## 14. Adversarial Evidence Engine: 3,300 / 3,300
+
+`benchmarks/run_adversarial_benchmark.py`, seed 20261222 → `adversarial.json`. 300 problems per objective; the two-sided objectives contribute two comparisons per problem. 600 each for min_changes, min_weighted_change, min_groups_affected, max_deterioration, min_threshold_violation; 300 for max_world_difference. 0 solver `unknown`. Solve time: median 2.6 ms, p95 9.0 ms. Details: [ADVERSARIAL_ENGINE.md](ADVERSARIAL_ENGINE.md).
+
+## 15. Decision Strategy Optimizer: 8,456 / 8,456
+
+`benchmarks/run_decision_benchmark.py`, seed 20261223 → `decision.json`. 600 problems (≤ 3 groups, ≤ 5 unknowns each; 300 worst-case, 300 expected-loss) against full enumeration: immediate approve 600, immediate reject 600, plan residual 5,680, best collect total 488, best collect reported 488, recommendation 600. Reference recommendations: approve 251, reject 279, collect 70. **Scope:** exhaustive plan search only; the candidate-plan search used for large problems is not tested by this suite. Details: [DECISION_OPTIMIZER.md](DECISION_OPTIMIZER.md).
+
+## 16. Sensitivity Laboratory: 10,650 / 10,650
+
+`benchmarks/run_sensitivity_benchmark.py`, seed 20261225 → `sensitivity.json`. 300 problems (≤ 3 groups, ≤ 6 unknowns each). Checks include worst-case, confirmed and user-range bounds and verdicts, MCAR/MAR/MNAR rates and verdicts, 5,117 verdict-matrix cells, 112 exact δ tipping points, 71 γ tipping brackets, 900 heat-map rates (floating point, tolerance 10⁻⁹) and 86 infeasible user ranges. Details: [SENSITIVITY_ANALYSIS.md](SENSITIVITY_ANALYSIS.md).
+
+## 17. Proof certificates
+
+`benchmarks/run_certificate_benchmark.py`, seed 20261224 → `certificates.json` (re-run on 2026-12-21 on the final code; the run committed on 2026-12-20 detected 1,375 of 1,378 resealed edits and is in the git history).
+
+- 700 certificates (200 multi-claim, 300 adversarial, 200 decision). Genuine certificates failing: **0**. Exit 3 (some part solver-only, labelled): 171.
+- Digest-only tampering detected: **700 / 700**.
+- Semantic tampering with the digest recomputed: **1,376 / 1,378**. The 2 undetected edits changed a multi-claim witness world into another world that still satisfies every constraint; the certificate's claim remains true.
+
+Per-edit table: [PROOF_CERTIFICATES.md](PROOF_CERTIFICATES.md).
+
+## 18. AI Reliability Lab: deterministic engine
+
+`benchmarks/run_reliability.py engine` → `reliability_engine.json`. 16 templates; frozen seed 2026 (48 scenarios), 10 development seeds (480), 40 generated seeds (1,920). Engine = brute-force reference on **2,448 / 2,448**; on **10,557 / 10,557** metamorphic variants; every invariance relation held; the one-unit threshold shift changed the verdict in 1 of 459 variants and the recomputed answer matched. The frozen file regenerates identically (48 / 48). No AI involved.
+
+## 19. AI Reliability Lab: live Gemini
+
+| Run | Model | Scope | Result |
+|---|---|---|---|
+| `reliability_live_20261220T214728Z` | `gemini-3.5-flash-lite` | frozen split, 48 scenarios, 177 calls, 5 lost to rate limits | alone 28/46 = **60.9%** (Wilson 46.5–73.6%); with tools 40/45 = **88.9%** (76.5–95.2%); unsupported conclusions 14 → 2; injected instruction followed 0/3 and 0/3 |
+| `reliability_live_20261220T220142Z` | `gemini-3.5-flash` requested (served mostly as `gemini-3.6-flash`) | **partial**: stopped by the free-tier quota after 19 calls (7 scenarios) | alone 6/6, with tools 5/5 correct; too few to compare |
+
+Constant-answer baselines on the frozen split: 37.5% (always `not_established`), 29.2%, 25.0%, 8.3%. Full metrics, failure analysis and caveats: [AI_EVALUATION_METHODOLOGY.md](AI_EVALUATION_METHODOLOGY.md). Raw model output: the matching `_raw.json` files.
+
+### Gemini API usage for P2
+
+| Run | Calls answered | Tokens |
+|---|---|---|
+| Frozen split, A (alone) | 46 | 31,023 |
+| Frozen split, B (with tools) | 126 | 189,410 |
+| Partial run, A | 6 | 10,227 |
+| Partial run, B | 10 | 22,703 |
+| **Total** | **188** | **253,363** |
+
+Not included: 8 calls that failed with rate-limit or quota errors, and manual checks in the browser. All on the free tier; no billing was enabled.
+

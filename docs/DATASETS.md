@@ -114,6 +114,18 @@ The true rate is 5,289/45,211 = 11.7%. The developer-authored claim, "**at least
 - One Portuguese bank's 2008–2010 telemarketing campaigns. A client can appear in several contacts, so rates describe contacts, not distinct clients.
 - Selective reporting is simulated. It is not a statement about how the bank reported its campaigns.
 
+## 5. P2 synthetic material (all fictional)
+
+| Material | Where | How it is made |
+|---|---|---|
+| Multi-claim presets (employee satisfaction signature example, rounded percentages, jointly inconsistent claims, overlapping populations, …) | `backend/app/engines/multiclaim.py` (`PRESETS`) | Hand-written fictional reports; each is labelled synthetic in the API and the UI |
+| Scenario Builder domains (university, employee, policy, customer, quality, research) | `backend/app/engines/scenario_builder.py` | Fictional default subgroups and rates; users edit them in the page |
+| AI Reliability Lab scenarios | `backend/app/ai/reliability.py` | Generated from 16 templates by seed: development 1000–1999, frozen 2026, generated otherwise. Organisation names, counts and wording are drawn from fixed lists by a seeded generator |
+| Frozen reliability split (48 scenarios) | `benchmarks/data/reliability_frozen.json` | Written once by `run_reliability.py freeze`; never regenerated; checked against regeneration (48 / 48 identical) |
+| External evaluation template | `docs/evaluation/external_cases_template.json` | A format example only; it contains no evaluation cases |
+
+None of these describes a real organisation, person or event. The reliability scenarios were written by the project developer and are not an independent benchmark.
+
 ## Evaluation on the additional datasets
 
 `benchmarks/run_masking_public.py` repeats the UCI masking evaluation on both datasets: 4 mechanisms × 250 replications each, 2,000 in total. Results are in `benchmarks/results/masking_public.json` and `docs/BENCHMARK_REPORT.md`. The end-to-end demos are tested in `backend/tests/test_public_experiments.py`.

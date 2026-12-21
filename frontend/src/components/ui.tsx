@@ -192,7 +192,7 @@ export function InfoTip({ children, label = "More information" }: { children: Re
   const id = useId();
   return (
     <span className="relative inline-flex align-middle">
-      <button type="button" className="text-muted hover:text-ink p-0.5" aria-label={label} aria-expanded={open} aria-controls={id}
+      <button type="button" className="text-muted hover:text-ink p-[5px] -m-[3px]" aria-label={label} aria-expanded={open} aria-controls={id}
         onClick={() => setOpen((o) => !o)} onBlur={() => setOpen(false)}>
         <CircleHelp size={14} aria-hidden />
       </button>

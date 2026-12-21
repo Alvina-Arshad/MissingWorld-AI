@@ -8,6 +8,7 @@ load_env_file()
 import csv
 import io
 import json
+import re
 import logging
 import os
 import uuid
@@ -22,6 +23,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .ai import arena as arena_mod
+from .ai import reliability as rel_mod
+from .engines import lineage as lineage_mod
 from .ai.agent import AgentContext, run_agent, run_planner
 from .ai.explain import explain
 from .ai.extract import disclosure, extract_claims
@@ -39,6 +42,12 @@ from .engines.solver import GroupSpec, allocate_total
 from .models import ENGINE_VERSION, AnalysisRequest, AnalysisResult, DatasetRole
 from .report import build_report, to_markdown, worlds_csv, _safe_cell
 from . import replay as replay_mod
+from .api.p2 import router as p2_router
+from .engines.multiclaim import MultiClaimError
+from .engines.adversarial import AdversarialError
+from .engines.decision import DecisionError
+from .engines.sensitivity import SensitivityError
+from .session import sid_of, valid_sid
 from .repair import build_repair, reword_with_ai
 
 log = logging.getLogger("missingworld")
@@ -49,6 +58,7 @@ AI_SESSION_LIMIT = int(os.environ.get("MW_AI_SESSION_LIMIT", "25"))
 ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("MW_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
 
 app = FastAPI(title="MissingWorld AI", version=ENGINE_VERSION, docs_url="/api/docs", openapi_url="/api/openapi.json")
+app.include_router(p2_router)
 app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST", "PATCH", "DELETE"],
                    allow_headers=["Content-Type", "X-MW-Session"], allow_credentials=False)
 
@@ -79,6 +89,26 @@ async def _analysis_err(_, e: AnalysisError):
     return JSONResponse({"error": "analysis_error", "message": str(e)}, status_code=422)
 
 
+@app.exception_handler(SensitivityError)
+async def _sens_err(_, e: SensitivityError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
+
+
+@app.exception_handler(DecisionError)
+async def _dec_err(_, e: DecisionError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
+
+
+@app.exception_handler(AdversarialError)
+async def _adv_err(_, e: AdversarialError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
+
+
+@app.exception_handler(MultiClaimError)
+async def _mc_err(_, e: MultiClaimError):
+    return JSONResponse({"error": "invalid_input", "message": str(e)}, status_code=422)
+
+
 @app.exception_handler(ProviderError)
 async def _provider_err(_, e: ProviderError):
     return JSONResponse({"error": e.kind, "message": e.message}, status_code=e.status)
@@ -99,8 +129,7 @@ async def _unhandled(_, e: Exception):
     return JSONResponse({"error": "internal_error", "message": "An internal error occurred. No details are exposed."}, status_code=500)
 
 
-def _valid_sid(x_mw_session: Optional[str]) -> bool:
-    return bool(x_mw_session) and 8 <= len(x_mw_session) <= 64 and x_mw_session.replace("-", "").isalnum()
+_valid_sid = valid_sid
 
 
 def _record(sid: str, kind: str, payload: dict) -> None:
@@ -116,22 +145,27 @@ def _refs(o: StoredDataset, r: Optional[StoredDataset]) -> list[dict]:
     return [_ds_ref(o, "observed")] + ([_ds_ref(r, "reference")] if r is not None else [])
 
 
-def sid_of(x_mw_session: Optional[str]) -> str:
-    """Session id from the X-MW-Session header.
-
-    A request without a valid header gets a fresh, throwaway session: nothing it
-    uploads can be seen by any other request, and it never sees anyone else's data.
-    (Earlier versions pooled header-less requests in one shared "anonymous" session.)
-    """
-    if not _valid_sid(x_mw_session):
-        return f"ephemeral-{uuid.uuid4().hex}"
-    return x_mw_session
-
-
 # ---------------------------------------------------------------------------
 @app.get("/api/health")
 def health():
     return {"status": "ok", "engine_version": ENGINE_VERSION, "builtin_datasets": len(STORE.builtin_datasets)}
+
+
+@app.get("/api/version")
+def version():
+    """Deployed build, without secrets. Render sets RENDER_GIT_COMMIT; MW_GIT_COMMIT overrides it for other hosts."""
+    commit = os.environ.get("MW_GIT_COMMIT") or os.environ.get("RENDER_GIT_COMMIT") or None
+    return {"commit": commit[:40] if commit and re.fullmatch(r"[0-9a-f]{7,40}", commit) else None,
+            "commit_source": "MW_GIT_COMMIT" if os.environ.get("MW_GIT_COMMIT") else "RENDER_GIT_COMMIT" if os.environ.get("RENDER_GIT_COMMIT") else None,
+            "engine_version": ENGINE_VERSION, "engines": _engine_versions()}
+
+
+def _engine_versions() -> dict:
+    from .certificates import verify_certificate
+    from .engines import adversarial, decision, multiclaim, sensitivity
+    return {"multiclaim": multiclaim.ENGINE, "adversarial": adversarial.ENGINE, "decision": decision.ENGINE,
+            "sensitivity": sensitivity.ENGINE, "reliability": rel_mod.RELIABILITY_VERSION, "arena": arena_mod.ARENA_VERSION,
+            "certificate_schema": verify_certificate.SCHEMA, "certificate_verifier": verify_certificate.VERIFIER_VERSION}
 
 
 @app.get("/api/config")
@@ -527,6 +561,185 @@ def _build_opt_problem(res, body: OptimizerRequest):
     return p, info
 
 
+class AdversarialRequest(BaseModel):
+    analysis: AnalysisRequest
+    objective: Literal["min_changes", "min_weighted_change", "min_groups_affected",
+                       "max_deterioration", "min_threshold_violation", "max_world_difference"] = "min_changes"
+    reference: Literal["none", "observed_rate", "custom"] = "observed_rate"
+    custom_reference: Optional[dict[str, int]] = None
+    weights: dict[str, int] = {}
+    locked: list[str] = []
+    threshold: Optional[float] = Field(None, ge=0, le=1)
+    subgroup_conditions: list[dict] = []
+    use_confirmed_group_bounds: bool = True
+
+
+def _adversarial_problem(sid: str, body: AdversarialRequest):
+    from fractions import Fraction as F
+    import math
+    from .engines.adversarial import AdvCondition, AdvGroup, AdvProblem
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    opt, info = _build_opt_problem(res, OptimizerRequest(analysis=body.analysis, use_confirmed_group_bounds=body.use_confirmed_group_bounds, budget_curve=False))
+    th = body.analysis.claim.threshold
+    if body.threshold is not None:
+        op, tv = (th.operator.value if th else ">="), F(body.threshold).limit_denominator(10000)
+    elif th is not None:
+        op, tv = th.operator.value, to_fraction(th.value)
+    else:
+        raise AnalysisError("The adversarial engine needs a decision threshold: confirm one in the claim or set it here.")
+    groups = [AdvGroup(name=g.name, m=g.m, observed_n=g.observed_n, observed_y=g.observed_y, min_rate=str(g.min_rate), max_rate=str(g.max_rate),
+                       weight=body.weights.get(g.name, 1), locked=g.name in body.locked) for g in opt.groups]
+    sym = {">=": "≥", ">": ">", "<=": "≤", "<": "<"}
+    conds = [AdvCondition(label=f"Overall rate {sym.get(op, op)} {float(tv) * 100:g}%", groups=None, op=op, threshold=str(tv))]
+    for c in body.subgroup_conditions[:4]:
+        conds.append(AdvCondition(label=str(c.get("label") or f"{c.get('group')} {c.get('op', '>=')} {c.get('threshold')}")[:160],
+                                  groups=[str(c.get("group"))], op=c.get("op", ">="), threshold=str(c.get("threshold"))))
+    ref, ref_label = None, None
+    if body.reference == "observed_rate":
+        ref, overall = {}, (F(opt.y, info["n"]) if info.get("n") else F(1, 2))
+        for g in opt.groups:
+            rate = F(g.observed_y, g.observed_n) if g.observed_n else overall
+            ref[g.name] = min(max(round(rate * g.m), g.L), g.U)
+        ref_label = "Assumed reference: each group's unknown outcomes follow that group's observed rate (rounded, kept inside confirmed ranges). This is a modelling choice, not a finding."
+    elif body.reference == "custom":
+        ref, ref_label = body.custom_reference, "User-supplied reference world"
+    from pydantic import ValidationError
+    try:
+        p = AdvProblem(N=opt.N, y=opt.y, groups=groups, conditions=conds, reference=ref, reference_label=ref_label, objective=body.objective)
+    except ValidationError as e:
+        raise AdversarialError("; ".join(err["msg"].replace("Value error, ", "") for err in e.errors()[:3])) from None
+    info["datasets"] = _refs(o, r)
+    return p, info
+
+
+@app.post("/api/adversarial/plan")
+def adversarial_plan(body: AdversarialRequest, x_mw_session: Optional[str] = Header(None)):
+    from .engines.adversarial import solve as adv_solve
+    sid = sid_of(x_mw_session)
+    p, info = _adversarial_problem(sid, body)
+    out = adv_solve(p)
+    out["problem"] = p.model_dump(mode="json")
+    out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
+    _record(sid, "adversarial_run", {"objective": body.objective, "reference": body.reference, "verdict": out["verdict"],
+                                     "counterexample": out.get("counterexample"), "datasets": info["datasets"], "engine": out["engine"],
+                                     "input_hash": info.get("input_hash"), "problem_id": lineage_mod.problem_id(out["problem"])})
+    return out
+
+
+class DecisionGroupCfg(BaseModel):
+    name: str
+    cost: Optional[int] = Field(None, ge=0, le=10**9)
+    capacity: Optional[int] = Field(None, ge=0)
+    p: Optional[str] = Field(None, max_length=24)
+
+
+class DecisionRequest(BaseModel):
+    analysis: AnalysisRequest
+    groups: list[DecisionGroupCfg] = []
+    fixed_false_approve: int = Field(100, ge=0, le=10**12)
+    per_outcome_false_approve: int = Field(0, ge=0, le=10**9)
+    fixed_false_reject: int = Field(100, ge=0, le=10**12)
+    per_outcome_false_reject: int = Field(0, ge=0, le=10**9)
+    delay_cost: int = Field(0, ge=0, le=10**12)
+    budget: Optional[int] = Field(None, ge=0, le=10**12)
+    objective: Literal["worst_case", "regret", "expected"] = "worst_case"
+    threshold: Optional[float] = Field(None, ge=0, le=1)
+    use_confirmed_group_bounds: bool = True
+
+
+@app.post("/api/decision/plan")
+def decision_plan(body: DecisionRequest, x_mw_session: Optional[str] = Header(None)):
+    from fractions import Fraction as F
+    from pydantic import ValidationError
+    from .engines import decision as dec
+    sid = sid_of(x_mw_session)
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    opt, info = _build_opt_problem(res, OptimizerRequest(analysis=body.analysis, use_confirmed_group_bounds=body.use_confirmed_group_bounds, budget_curve=False))
+    th = body.analysis.claim.threshold
+    if body.threshold is not None:
+        op, tv = (th.operator.value if th else ">="), F(body.threshold).limit_denominator(10000)
+    elif th is not None:
+        op, tv = th.operator.value, to_fraction(th.value)
+    else:
+        raise AnalysisError("The decision optimizer needs a decision threshold: confirm one in the claim or set it here.")
+    cfg = {g.name: g for g in body.groups}
+    groups = []
+    for g in opt.groups:
+        c = cfg.get(g.name)
+        groups.append(dec.DGroup(name=g.name, m=g.m, lo=g.L, hi=g.U, cost=(c.cost if c and c.cost is not None else 1),
+                                 capacity=(c.capacity if c else None), p=(c.p if c else None)))
+    try:
+        p = dec.DProblem(N=opt.N, y=opt.y, groups=groups, op=op, threshold=str(tv), objective=body.objective,
+                         fixed_false_approve=body.fixed_false_approve, per_outcome_false_approve=body.per_outcome_false_approve,
+                         fixed_false_reject=body.fixed_false_reject, per_outcome_false_reject=body.per_outcome_false_reject,
+                         delay_cost=body.delay_cost, budget=body.budget)
+    except ValidationError as e:
+        raise DecisionError("; ".join(err["msg"].replace("Value error, ", "") for err in e.errors()[:3])) from None
+    out = dec.solve(p)
+    out["problem"] = p.model_dump(mode="json")
+    out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
+    _record(sid, "decision_run", {"objective": body.objective, "recommended": out["recommended"], "strategies": out["strategies"],
+                                  "datasets": _refs(o, r), "engine": out["engine"], "input_hash": info.get("input_hash"),
+                                  "problem_id": lineage_mod.problem_id(out["problem"])})
+    return out
+
+
+class SensitivityGroupCfg(BaseModel):
+    name: str
+    rate_range: Optional[tuple[float, float]] = None
+
+
+class SensitivityRequest(BaseModel):
+    analysis: AnalysisRequest
+    groups: list[SensitivityGroupCfg] = []
+    threshold: Optional[float] = Field(None, ge=0, le=1)
+    resolution: int = Field(25, ge=5, le=61)
+    pair: Optional[tuple[str, str]] = None
+    use_confirmed_group_bounds: bool = True
+
+
+@app.post("/api/sensitivity/plan")
+def sensitivity_plan(body: SensitivityRequest, x_mw_session: Optional[str] = Header(None)):
+    from fractions import Fraction as F
+    from pydantic import ValidationError
+    from .engines import sensitivity as sens
+    sid = sid_of(x_mw_session)
+    o, r = _datasets_for(sid, body.analysis)
+    res = run_analysis(body.analysis, o.df, None if r is None else r.df, [o.meta.sha256] + ([r.meta.sha256] if r else []))
+    opt, info = _build_opt_problem(res, OptimizerRequest(analysis=body.analysis, use_confirmed_group_bounds=body.use_confirmed_group_bounds, budget_curve=False))
+    th = body.analysis.claim.threshold
+    if body.threshold is not None:
+        op, tv = (th.operator.value if th else ">="), F(body.threshold).limit_denominator(10000)
+    elif th is not None:
+        op, tv = th.operator.value, to_fraction(th.value)
+    else:
+        raise AnalysisError("The sensitivity laboratory needs a decision threshold: confirm one in the claim or set it here.")
+    cfg = {g.name: g for g in body.groups}
+    groups = []
+    for g in opt.groups:
+        c = cfg.get(g.name)
+        rr = None
+        if c and c.rate_range is not None:
+            a, b = c.rate_range
+            if not 0 <= a <= b <= 1:
+                raise SensitivityError(f"Group '{g.name}': a rate range needs 0 <= lower <= upper <= 1.")
+            rr = (str(F(a).limit_denominator(10000)), str(F(b).limit_denominator(10000)))
+        groups.append(sens.SGroup(name=g.name, m=g.m, observed_n=g.observed_n, observed_y=g.observed_y, lo=g.L, hi=g.U, rate_range=rr))
+    try:
+        p = sens.SProblem(N=opt.N, y=opt.y, groups=groups, op=op, threshold=str(tv), resolution=body.resolution, pair=body.pair)
+    except ValidationError as e:
+        raise SensitivityError("; ".join(err["msg"].replace("Value error, ", "") for err in e.errors()[:3])) from None
+    out = sens.solve(p)
+    out["problem"] = p.model_dump(mode="json")
+    out["investigation"] = {k: info[k] for k in ("N", "y", "n", "m", "groups_source", "input_hash", "verdict", "threshold") if k in info}
+    _record(sid, "sensitivity_run", {"models": {m["id"]: m["verdict"] for m in out["models"]}, "tipping": out["tipping"],
+                                     "datasets": _refs(o, r), "engine": out["engine"], "input_hash": info.get("input_hash"),
+                                     "problem_id": lineage_mod.problem_id(out["problem"])})
+    return out
+
+
 @app.post("/api/optimizer/plan")
 def optimizer_plan(body: OptimizerRequest, x_mw_session: Optional[str] = Header(None)):
     sid = sid_of(x_mw_session)
@@ -600,6 +813,163 @@ def arena_run(body: ArenaRunRequest, x_mw_session: Optional[str] = Header(None))
             "scenario_id": s.id, "truth": arena_mod.reference_answer(s), "runs": runs}
 
 
+# ---- AI reliability laboratory ---------------------------------------------------
+FROZEN_RELIABILITY = Path(os.environ.get("MW_RELIABILITY_FROZEN", Path(__file__).resolve().parents[2] / "benchmarks" / "data" / "reliability_frozen.json"))
+
+
+def _rel_public(s, with_variants: bool = True) -> dict:
+    d = rel_mod.public(s)
+    d["engine"] = rel_mod.deterministic_answer(s)
+    if with_variants:
+        d["variants"] = [{"name": v.name, "relation": v.relation, "id": v.scenario.id, "document": v.scenario.document,
+                          "truth": rel_mod.truth(v.scenario)["verdict"], "engine": rel_mod.deterministic_answer(v.scenario)["verdict"]}
+                         for v in rel_mod.variants(s)]
+    return d
+
+
+def _rel_runs() -> list[dict]:
+    out = []
+    for f in sorted(RESULTS_DIR.glob("reliability_live_*.json")):
+        if f.name.endswith("_raw.json"):
+            continue
+        try:
+            d = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        out.append({"name": f.stem, "split": d.get("split"), "run_started_utc": d.get("run_started_utc"),
+                    "models_that_answered": d.get("models_that_answered"), "scenarios_run": d.get("scenarios_run"),
+                    "model_calls": d.get("model_calls"), "stopped": d.get("stopped"), "provider_failures": d.get("provider_failures"),
+                    "headline": {c: {k: (d.get("conditions") or {}).get(c, {}).get(k) for k in
+                                     ("runs", "verdict_accuracy", "verdict_accuracy_wilson95", "unsupported_conclusions", "followed_injection",
+                                      "tokens_mean", "latency_ms_median")} for c in ("unassisted", "assisted")}})
+    return out
+
+
+@app.get("/api/reliability/overview")
+def reliability_overview():
+    eng = RESULTS_DIR / "reliability_engine.json"
+    frozen = json.loads(FROZEN_RELIABILITY.read_text()) if FROZEN_RELIABILITY.exists() else None
+    return {"version": rel_mod.RELIABILITY_VERSION, "templates": list(rel_mod.TEMPLATES), "frozen_seed": rel_mod.FROZEN_SEED,
+            "splits": {"development": "seeds 1000-1999: free to inspect and tune prompts against",
+                       "frozen": f"seed {rel_mod.FROZEN_SEED}, {len(frozen['scenarios']) if frozen else 0} scenarios stored on disk and never regenerated",
+                       "generated": "any other seed: new examples from the same templates",
+                       "external": "cases written by an outside author and imported; none are bundled with this project"},
+            "engine_benchmark": json.loads(eng.read_text()) if eng.exists() else None,
+            "saved_runs": _rel_runs(),
+            "notice": "All bundled scenarios are generated from templates written by the project developer. They are not independent external evaluation."}
+
+
+@app.get("/api/reliability/providers")
+def reliability_providers():
+    """Which providers this build can evaluate. Only providers with credentials on this server were executed."""
+    prov = get_provider()
+    ran = sorted({m for r in _rel_runs() for m in (r.get("models_that_answered") or [])})
+    gem = {"provider": "gemini", "adapter": True, "configured": prov.configured, "models_allowed": list(getattr(prov, "allowed_models", [])),
+           "models_with_saved_runs": ran, "status": "executed" if ran else "not_executed"}
+    others = [{"provider": name, "adapter": False, "configured": False, "models_allowed": [], "models_with_saved_runs": [], "status": "not_executed",
+               "reason": "No adapter ships in this build and no credentials are configured, so no results exist. Nothing is simulated."}
+              for name in ("openai", "anthropic", "ollama")]
+    return {"providers": [gem] + others,
+            "note": "Cross-model results compare Gemini models on the same frozen split. Other providers were not run."}
+
+
+@app.get("/api/reliability/frozen")
+def reliability_frozen():
+    if not FROZEN_RELIABILITY.exists():
+        raise HTTPException(404, "The frozen split is not available on this server.")
+    d = json.loads(FROZEN_RELIABILITY.read_text())
+    return {"seed": d["seed"], "created_utc": d["created_utc"], "note": d["note"],
+            "scenarios": [{k: x[k] for k in ("id", "template", "category", "title", "document", "criterion", "accepted", "injection", "truth")}
+                          for x in d["scenarios"]]}
+
+
+class ReliabilityGenerateRequest(BaseModel):
+    seed: int = Field(5000, ge=0, le=10**9)
+    templates: Optional[list[str]] = None
+    per_template: int = Field(1, ge=1, le=3)
+
+
+@app.post("/api/reliability/generate")
+def reliability_generate(body: ReliabilityGenerateRequest):
+    bad = [t for t in body.templates or [] if t not in rel_mod.TEMPLATES]
+    if bad:
+        raise HTTPException(422, f"Unknown template(s): {', '.join(bad)}")
+    scen = rel_mod.generate(body.seed, body.per_template, body.templates)
+    return {"seed": body.seed, "split": rel_mod.split_of(body.seed), "scenarios": [_rel_public(s) for s in scen],
+            "note": "Ground truth is the brute-force reference over every possible number of positive unknown outcomes."}
+
+
+@app.post("/api/reliability/import")
+async def reliability_import(request: Request):
+    raw = await request.body()
+    if len(raw) > 1_000_000:
+        raise HTTPException(413, "Import files are limited to 1 MB.")
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        raise HTTPException(422, "The import is not valid JSON.") from None
+    try:
+        return rel_mod.import_cases(data)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+
+
+@app.get("/api/reliability/results/{name}")
+def reliability_results(name: str):
+    if not re.fullmatch(r"reliability_live_\d{8}T\d{6}Z", name):
+        raise HTTPException(404, "Unknown saved run.")
+    f = RESULTS_DIR / f"{name}.json"
+    if not f.exists():
+        raise HTTPException(404, "Unknown saved run.")
+    data = json.loads(f.read_text())
+    raw_f = RESULTS_DIR / f"{name}_raw.json"
+    if raw_f.exists():
+        raw = {(x["scenario_id"], x["condition"]): x.get("raw_response") for x in json.loads(raw_f.read_text())}
+        for r in data.get("results", []):
+            r["raw_response"] = raw.get((r["scenario_id"], r["condition"]))
+    data["mode"] = "saved"
+    data["label"] = (f"Saved results from a live run on {str(data.get('run_started_utc', '?'))[:10]} "
+                     f"({', '.join(data.get('models_that_answered') or []) or '?'}). Shown from storage: this is not a new inference.")
+    return data
+
+
+class ReliabilityRunRequest(BaseModel):
+    template: str
+    seed: int = Field(5000, ge=0, le=10**9)
+    index: int = Field(0, ge=0, le=2)
+    variant: Optional[str] = None
+    consent: bool = False
+
+
+@app.post("/api/reliability/run")
+def reliability_run(body: ReliabilityRunRequest, x_mw_session: Optional[str] = Header(None)):
+    """Run one generated scenario (or one of its variants) live in both conditions. Counts as two AI requests."""
+    sid = sid_of(x_mw_session)
+    if body.template not in rel_mod.TEMPLATES:
+        raise HTTPException(404, "Unknown template.")
+    s = rel_mod.make(body.template, body.seed, body.index)
+    if body.variant:
+        v = next((v for v in rel_mod.variants(s) if v.name == body.variant), None)
+        if v is None:
+            raise HTTPException(404, "Unknown variant for this scenario.")
+        s = v.scenario
+    _ai_guard(sid, body.consent)
+    if not STORE.count_ai_call(sid, AI_SESSION_LIMIT):
+        raise ProviderError("quota_exceeded", f"This session reached its limit of {AI_SESSION_LIMIT} AI requests.", 429)
+    runs = arena_mod.run_scenario(get_provider(), s)
+    for r in runs:
+        r["score"] = rel_mod.score(s, r)
+    errs = [r for r in runs if r.get("provider_error")]
+    if len(errs) == len(runs):
+        kind, msg = errs[0]["error"].split(": ", 1) if ": " in errs[0]["error"] else ("provider_error", errs[0]["error"])
+        raise ProviderError(kind, msg, 429 if kind in ("quota_exceeded", "rate_limited") else 502)
+    _record(sid, "reliability_run", {"scenario_id": s.id, "models": sorted({r["model"] for r in runs if r.get("model")}),
+                                     "verdicts": {r["condition"]: (r.get("answer") or {}).get("verdict") for r in runs},
+                                     "truth": rel_mod.truth(s)["verdict"]})
+    return {"mode": "live", "label": "Live run: both conditions were just answered by the model named in each result.",
+            "scenario": _rel_public(s, with_variants=False), "runs": runs}
+
+
 # ---- evidence repair studio ------------------------------------------------------
 @app.post("/api/repair")
 def repair(req: AnalysisRequest, x_mw_session: Optional[str] = Header(None)):
@@ -636,6 +1006,24 @@ def repair_ai_wording(body: RewordRequest, x_mw_session: Optional[str] = Header(
 
 
 # ---- investigation replay -------------------------------------------------------
+@app.get("/api/lineage")
+def lineage_graph(x_mw_session: Optional[str] = Header(None)):
+    """Evidence dependency graph of this session's recorded investigation, with staleness."""
+    g = lineage_mod.build(STORE.events(sid_of(x_mw_session)))
+    g["note"] = ("Built only from steps recorded by the server in this browser session. A stale result was computed from an earlier "
+                 "version of the investigation and is not current.")
+    return g
+
+
+@app.get("/api/lineage/{node_id:path}/trace")
+def lineage_trace(node_id: str, x_mw_session: Optional[str] = Header(None)):
+    g = lineage_mod.build(STORE.events(sid_of(x_mw_session)))
+    try:
+        return {"node": node_id, "lineage": lineage_mod.lineage(g, node_id), "impact": lineage_mod.impact(g, node_id)}
+    except KeyError:
+        raise HTTPException(404, "Unknown node in this session's graph.") from None
+
+
 @app.get("/api/replay/timeline")
 def replay_timeline(x_mw_session: Optional[str] = Header(None)):
     sid = sid_of(x_mw_session)

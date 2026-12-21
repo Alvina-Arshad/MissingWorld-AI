@@ -1,0 +1,49 @@
+{
+  "benchmark": "adversarial_vs_enumeration",
+  "seed": 20261222,
+  "problems_per_objective": 300,
+  "objectives": [
+    "min_changes",
+    "min_weighted_change",
+    "min_groups_affected",
+    "max_deterioration",
+    "min_threshold_violation",
+    "max_world_difference"
+  ],
+  "comparisons": 3300,
+  "agreements": 3300,
+  "disagreements": 0,
+  "solver_unknown": 0,
+  "by_objective": {
+    "min_changes": {
+      "compared": 600,
+      "agree": 600
+    },
+    "min_weighted_change": {
+      "compared": 600,
+      "agree": 600
+    },
+    "min_groups_affected": {
+      "compared": 600,
+      "agree": 600
+    },
+    "max_deterioration": {
+      "compared": 600,
+      "agree": 600
+    },
+    "min_threshold_violation": {
+      "compared": 600,
+      "agree": 600
+    },
+    "max_world_difference": {
+      "compared": 300,
+      "agree": 300
+    }
+  },
+  "solve_ms": {
+    "median": 2.63,
+    "p95": 8.97,
+    "max": 79.1
+  },
+  "failures": []
+}

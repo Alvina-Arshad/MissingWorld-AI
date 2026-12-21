@@ -13,9 +13,9 @@
 - **A reference population is required.** That can be a reference list or a known total N. MissingWorld can't find people who are entirely absent from both. Without N, it reports *Insufficient information*.
 - **Unrestricted bounds are wide by design.** They narrow only with assumptions you confirm (rate ranges, group bounds). MissingWorld doesn't estimate how plausible any assumption is. On heavily masked data, the honest answer is usually *not established*: in the 2,000 Adult and Bank replications, every decision was contingent, with bounds 67–90 points wide (BENCHMARK_REPORT §10).
 - **No probability model in the analysis.** Worlds aren't given probabilities. MCAR, MAR and MNAR scenarios are labelled illustrations, not estimates.
-- **Simple constraints only.** Subgroup constraints are boxes per group plus one global threshold. More general linear constraints, such as cross-group relations, aren't exposed yet.
+- **Simple constraints in the main analysis.** The single-claim analysis uses boxes per group plus one global threshold. Cross-group relations (partitions, subsets, unions) are handled by the separate Multi-Claim Reality Engine, which works on stated counts and rates rather than on uploaded records.
 - **Group comparisons** report bounds on the difference. Threshold decisions on differences aren't supported.
-- **One outcome per investigation.** There's no multi-claim batch verification.
+- **One outcome per investigation.** The Multi-Claim Reality Engine checks several claims about one binary outcome across groups; claims about different outcomes are not linked.
 
 ## Evidence Collection Optimizer
 
@@ -36,9 +36,33 @@
   That's why a person confirms every claim.
 - **The Arena compares one model.** `gemini-3.5-flash-lite`, 3 runs per scenario. The tool-assisted condition used about 6× the tokens and 2× the latency. A stronger model, or another prompt, could narrow the gap.
 - **Free-tier quota.** The public demo defaults to `gemini-3.5-flash-lite` (the benchmark model), falling back to `gemini-3.5-flash` and `gemini-3.8-flash` (about 20 requests a day). On a public deployment with several judges, the daily quota can run out. AI features then report `quota_exceeded`, and everything else keeps working.
-- **Gemini is the only implemented provider.** The interface allows others.
+- **Gemini is the only provider that was executed.** OpenAI, Anthropic and Ollama appear in the Reliability Lab's provider list as *not executed*: no adapter was run and no credentials were configured, so no result exists for them.
 - **Injection defences reduce risk but can't remove it.** They are prompt isolation, schema-only output, quote grounding, heuristics, and a model that can't act. A model can still extract a claim wrongly.
 - **The agent loop is bounded** to 8 steps (the Arena to 6 turns). The deterministic planner covers the same tools without AI.
+
+## P2 engines
+
+- **Multi-Claim Reality Engine.** Specifications come from presets, the editor or the Scenario Builder; AI extraction of multi-claim specifications from a document is not implemented. Linear claims are decided exactly; comparisons of two rates with variable group sizes are non-linear and may return `unknown` (reported, never treated as a conflict). The minimum-cardinality conflict search stops after 400 subset checks and says so. Inconsistent 8-group reports took about 0.55 s locally; larger reports take longer, and each check has a timeout.
+- **Adversarial Evidence Engine.** "Fewest changes" is measured against a reference world, which is an assumption (by default: unknowns follow each group's observed rate, labelled as a modelling choice). A counterexample is hypothetical.
+- **Decision Strategy Optimizer.** The plan search is exhaustive only up to 20,000 plans; larger problems (including Aldermoor) search a documented candidate set and the result is labelled approximate. The benchmark (8,456 / 8,456) covers only problems small enough for exhaustive search. Losses are the user's; the tool does not choose them. Collection is assumed to succeed (no follow-up non-response).
+- **Sensitivity Laboratory.** MNAR models are illustrations of chosen mechanisms; the data cannot tell MCAR, MAR and MNAR apart. The γ tipping point is found by bisection to relative width 10⁻⁶ (the bracket is checked exactly); δ is exact.
+- **Proof certificates.** SHA-256 digests are not signatures. Some results (minimum cardinality, optimality of repairs and of some objectives, integrality-only conflicts) are solver-only and the verifier reports them as not independently checked (exit code 3). 2 of 1,378 resealed edits in the benchmark were not detected, because the edited witness world still satisfied every constraint.
+- **Evidence Dependency Graph.** Built only from steps the server recorded in this browser session; it does not see work done in another session, and a restart clears it.
+- **Scenario Builder.** Fictional presets only; at most 8 subgroups; contradictions are introduced by shifting one stated rate by whole percentage points (up to 50) and reported as not found otherwise.
+- **Throughput.** Z3 work is serialised for correctness, so concurrent sessions do not run solver work in parallel (11.7–16.7 sessions/s locally at 1–16 workers; the free host is slower).
+
+## Deferred from the P2 plan
+
+- **Autonomous discovery agent.** Not built beyond the existing bounded investigation agent (allow-listed tools, aggregates only, at most 8 steps).
+- **Further AI providers.** Not executed (see AI above).
+- **Public-key signing of certificates** and persistent, shareable investigations.
+
+## AI Reliability Laboratory
+
+- **Developer-written templates.** All 16 templates and the frozen split were written by the developer. This is not independent evaluation, and no independent cases have been run yet.
+- **Small live samples.** The full live run has 46 and 45 answered runs; the second model's run stopped after 7 scenarios (free-tier quota) and cannot be compared. Wilson intervals assume independent runs and are optimistic.
+- **Tools verify arithmetic, not inputs.** With tools, the model failed both missing-denominator cases by inventing a population size; the tools then verified the wrong numbers. Aggregation cases failed in both conditions.
+- **Cost.** With tools, about 6× the tokens and 2× the median latency of the model alone.
 
 ## Data handling
 
@@ -63,5 +87,7 @@
   - Sessions live in memory, so a restart or redeploy clears investigations in progress.
   - The Deployxa project still serves only the static frontend (its builds ignore the Dockerfile). See DEPLOYMENT.md.
 - **No accounts, persistence or sharing.** This is deliberate: there's no fake authentication.
-- **Not formally audited.** Accessibility is tested with axe-core and keyboard checks, including on the P1 pages, but isn't formally audited. Screen readers haven't been tested.
+- **Not formally audited.** Accessibility is tested with axe-core and keyboard checks on all 23 pages, but isn't formally audited. Screen readers haven't been tested.
+- **Small screens.** On phones, long preset titles in drop-down menus are truncated by the browser, and wide tables scroll sideways inside their card.
+- **Security self-assessment only.** No Content-Security-Policy header yet; no per-IP rate limit on deterministic endpoints. See SECURITY.md.
 - **Not a certification.** The Integrity Report and replay bundles are reproducibility artifacts, not statistical, legal or scientific certifications.

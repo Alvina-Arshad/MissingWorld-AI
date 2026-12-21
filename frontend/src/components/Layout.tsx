@@ -1,6 +1,6 @@
 import {
-  BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileSearch, FileText, FlaskConical, GitBranch, Gauge, HelpCircle, LayoutDashboard,
-  Menu, Network, PlayCircle, Scale, Settings as SettingsIcon, ShieldCheck, Users, X,
+  BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileCheck2, FileSearch, FileText, FlaskConical, Microscope, Blocks, GitBranch, Gauge, HelpCircle, Layers, LayoutDashboard,
+  Menu, Network, PlayCircle, Route, Scale, Settings as SettingsIcon, ShieldCheck, SlidersHorizontal, Trophy, Users, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
@@ -11,29 +11,32 @@ import { useTour } from "./Tour";
 
 interface Item { to: string; label: string; icon: ReactNode }
 const NAV: { section: string; items: Item[] }[] = [
-  { section: "Investigation", items: [
+  { section: "Investigate", items: [
     { to: "/", label: "Overview", icon: <LayoutDashboard size={16} /> },
     { to: "/data", label: "Data Workspace", icon: <Database size={16} /> },
     { to: "/investigator", label: "AI Claim Investigator", icon: <FileSearch size={16} /> },
+    { to: "/multiclaim", label: "Multi-Claim Reality Engine", icon: <Layers size={16} /> },
     { to: "/graph", label: "Evidence Graph", icon: <Network size={16} /> },
     { to: "/verification", label: "Statistical Verification", icon: <ShieldCheck size={16} /> },
   ] },
-  { section: "Analysis", items: [
+  { section: "Analyze", items: [
     { to: "/population", label: "Population Explorer", icon: <Users size={16} /> },
     { to: "/reality", label: "Reality Split", icon: <GitBranch size={16} /> },
+    { to: "/adversarial", label: "Adversarial Evidence", icon: <Swords size={16} /> },
     { to: "/tipping", label: "Tipping Point Lab", icon: <FlaskConical size={16} /> },
+    { to: "/sensitivity", label: "Sensitivity Laboratory", icon: <SlidersHorizontal size={16} /> },
     { to: "/robustness", label: "Decision Robustness", icon: <Scale size={16} /> },
   ] },
   { section: "Decide", items: [
+    { to: "/decision", label: "Decision Strategy", icon: <Route size={16} /> },
     { to: "/optimizer", label: "Evidence Optimizer", icon: <Crosshair size={16} /> },
     { to: "/repair", label: "Evidence Repair Studio", icon: <Wrench size={16} /> },
   ] },
-  { section: "Output", items: [
+  { section: "Research", items: [{ to: "/arena", label: "AI Challenge Arena", icon: <Trophy size={16} /> }, { to: "/reliability", label: "AI Reliability Lab", icon: <Microscope size={16} /> }, { to: "/builder", label: "Scenario Builder", icon: <Blocks size={16} /> }] },
+  { section: "Verify & export", items: [
     { to: "/reports", label: "Integrity Reports", icon: <FileText size={16} /> },
+    { to: "/certificates", label: "Proof Certificates", icon: <FileCheck2 size={16} /> },
     { to: "/replay", label: "Investigation Replay", icon: <History size={16} /> },
-  ] },
-  { section: "Research", items: [{ to: "/arena", label: "AI Challenge Arena", icon: <Swords size={16} /> }] },
-  { section: "System", items: [
     { to: "/settings", label: "Settings", icon: <SettingsIcon size={16} /> },
     { to: "/methodology", label: "Help & Methodology", icon: <BookOpen size={16} /> },
   ] },
@@ -42,7 +45,8 @@ const ALL = NAV.flatMap((s) => s.items);
 
 function SideNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   return (
-    <nav aria-label="Primary" className="flex-1 overflow-y-auto px-2 py-3">
+    <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+    <nav aria-label="Primary" className="px-2 py-3">
       {NAV.map((sec) => (
         <div key={sec.section} className="mb-3 lg:mb-2">
           {!collapsed && <div className="px-2.5 pb-1 text-[0.6875rem] font-semibold tracking-wider text-muted uppercase">{sec.section}</div>}
@@ -64,6 +68,8 @@ function SideNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
         </div>
       ))}
     </nav>
+    <Workspace collapsed={collapsed} />
+    </div>
   );
 }
 
@@ -71,7 +77,7 @@ function Workspace({ collapsed }: { collapsed: boolean }) {
   const { demoId, claim } = useInv();
   if (collapsed) return null;
   return (
-    <div className="mx-3 mb-3 rounded-md border border-line bg-subtle px-3 py-2">
+    <div className="mx-3 mt-auto mb-3 rounded-md border border-line bg-subtle px-3 py-2">
       <div className="label">Workspace</div>
       <div className="text-[0.75rem] text-ink truncate font-medium">{demoId ? (demoId === "aldermoor" ? "Aldermoor demo (synthetic)" : "UCI controlled experiment") : claim ? "Custom investigation" : "No investigation"}</div>
       <div className="text-[0.6875rem] text-muted">Session data held in server memory</div>
@@ -113,7 +119,6 @@ export default function Layout() {
       <aside className={`hidden lg:flex flex-col shrink-0 border-r border-line bg-surface sticky top-0 h-screen transition-[width] ${collapsed ? "w-[64px]" : "w-[228px]"}`}>
         <div className={`h-[60px] flex items-center border-b border-line ${collapsed ? "justify-center px-2" : "px-4"}`}><Logo collapsed={collapsed} /></div>
         <SideNav collapsed={collapsed} />
-        <Workspace collapsed={collapsed} />
         <button className="btn-ghost mx-2 mb-3 justify-start" onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
           {collapsed ? <ChevronsRight size={16} /> : <><ChevronsLeft size={16} />Collapse</>}
         </button>
@@ -126,7 +131,6 @@ export default function Layout() {
               <Logo /><button className="btn-ghost btn-sm" onClick={() => setDrawer(false)} aria-label="Close navigation"><X size={16} /></button>
             </div>
             <SideNav collapsed={false} onNavigate={() => setDrawer(false)} />
-            <Workspace collapsed={false} />
           </div>
           <div className="flex-1 bg-[rgba(15,23,42,0.4)]" onClick={() => setDrawer(false)} />
         </div>

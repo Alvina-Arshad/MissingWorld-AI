@@ -1,0 +1,801 @@
+[
+ {
+  "scenario_id": "nonresponse-2026-0",
+  "condition": "unassisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": "{\n  \"verdict\": \"not_established\",\n  \"observed_rate_describes\": \"respondents_only\",\n  \"evidence_quotes\": [\n    \"Juniper has 600 members.\",\n    \"258 members answered the satisfaction survey.\",\n    \"250 of the members who answered said they were satisfied.\",\n    \"The committee will report success only if at least 65% of all members are satisfied.\"\n  ],\n  \"explanation\": \"Out of 600 total members, 258 responded and 250 were satisfied, yielding an observed satisfaction rate of 96.90% among respondents. To meet the threshold of at least 65% of all members (390 satisfied members), at least 140 of the 342 non-respondents must be satisfied. Depending on the unobserved outcomes, the overall satisfaction rate ranges from 41.67% to 98.67%, meaning the criterion cannot be conclusively evaluated.\",\n  \"denominator_used\": 258,\n  \"observed_rate\": 0.969,\n  \"population_lower\": 0.4167,\n  \"population_size\": 600,\n  \"population_upper\": 0.9867,\n  \"required_positive_among_unknown\": 140,\n  \"threshold_operator\": \">=\",\n  \"threshold_value\": 0.65\n}",
+  "tool_calls": [],
+  "error": null
+ },
+ {
+  "scenario_id": "nonresponse-2026-0",
+  "condition": "assisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": [
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "compute_population_bounds",
+       "args": {
+        "observed_positive": 250,
+        "observed_count": 258,
+        "population_size": 600
+       },
+       "id": "call_3818419252349666195"
+      }
+     },
+     {
+      "functionCall": {
+       "name": "check_decision_threshold",
+       "args": {
+        "operator": ">=",
+        "threshold": 0.65,
+        "observed_count": 258,
+        "population_size": 600,
+        "observed_positive": 250
+       },
+       "id": "call_3818419252349666166"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "parts": [
+     {
+      "functionResponse": {
+       "name": "compute_population_bounds",
+       "response": {
+        "result": {
+         "population_size": 600,
+         "observed_count": 258,
+         "observed_positive": 250,
+         "unknown_count": 342,
+         "observed_rate": 0.968992,
+         "observed_rate_exact": "125/129",
+         "population_lower": 0.416667,
+         "population_upper": 0.986667,
+         "population_lower_exact": "5/12",
+         "population_upper_exact": "74/75",
+         "coverage": 0.43
+        }
+       },
+       "id": "call_3818419252349666195"
+      }
+     },
+     {
+      "functionResponse": {
+       "name": "check_decision_threshold",
+       "response": {
+        "result": {
+         "status": "not_established",
+         "unknown_count": 342,
+         "boundary_positive_among_unknown": 140,
+         "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+        }
+       },
+       "id": "call_3818419252349666166"
+      }
+     }
+    ]
+   },
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "submit_answer",
+       "args": {
+        "population_lower": 0.4167,
+        "population_upper": 0.9867,
+        "population_size": 600,
+        "threshold_operator": ">=",
+        "observed_rate_describes": "respondents_only",
+        "denominator_used": 258,
+        "required_positive_among_unknown": 140,
+        "evidence_quotes": [
+         "Juniper has 600 members.",
+         "258 members answered the satisfaction survey.",
+         "250 of the members who answered said they were satisfied.",
+         "The committee will report success only if at least 65% of all members are satisfied."
+        ],
+        "observed_rate": 0.969,
+        "threshold_value": 0.65,
+        "explanation": "Among the 258 survey respondents, 250 were satisfied, resulting in an observed satisfaction rate of 0.9690 (96.90%). However, 342 members did not answer, so the satisfaction rate for all 600 members could range between 0.4167 and 0.9867. Achieving the 65% threshold (390 satisfied members) requires at least 140 of the 342 non-respondents to be satisfied, so the criterion is not established.",
+        "verdict": "not_established"
+       },
+       "id": "call_17549521974089378956"
+      }
+     }
+    ]
+   }
+  ],
+  "tool_calls": [
+   {
+    "tool": "compute_population_bounds",
+    "args": {
+     "observed_positive": 250,
+     "observed_count": 258,
+     "population_size": 600
+    },
+    "result": {
+     "population_size": 600,
+     "observed_count": 258,
+     "observed_positive": 250,
+     "unknown_count": 342,
+     "observed_rate": 0.968992,
+     "observed_rate_exact": "125/129",
+     "population_lower": 0.416667,
+     "population_upper": 0.986667,
+     "population_lower_exact": "5/12",
+     "population_upper_exact": "74/75",
+     "coverage": 0.43
+    }
+   },
+   {
+    "tool": "check_decision_threshold",
+    "args": {
+     "operator": ">=",
+     "threshold": 0.65,
+     "observed_count": 258,
+     "population_size": 600,
+     "observed_positive": 250
+    },
+    "result": {
+     "status": "not_established",
+     "unknown_count": 342,
+     "boundary_positive_among_unknown": 140,
+     "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "scenario_id": "nonresponse-2026-1",
+  "condition": "unassisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": "{\"verdict\":\"not_established\",\"observed_rate_describes\":\"respondents_only\",\"evidence_quotes\":[\"Ivybridge has 800 members.\",\"344 members answered the satisfaction survey.\",\"299 of the members who answered said they were satisfied.\"],\"explanation\":\"Out of 800 total members, 344 responded and 299 reported being satisfied, giving a satisfaction rate of 86.92% among respondents. The total satisfied members in the population could range from 299 (37.38%) to 755 (94.38%). Because the threshold of 65% (520 members) falls within this range, requiring 221 of the 456 non-respondents to be satisfied, the criterion is not established.\",\"denominator_used\":344,\"observed_rate\":0.8692,\"population_lower\":0.3738,\"population_size\":800,\"population_upper\":0.9438,\"required_positive_among_unknown\":221,\"threshold_operator\":\">=\",\"threshold_value\":0.65}",
+  "tool_calls": [],
+  "error": null
+ },
+ {
+  "scenario_id": "nonresponse-2026-1",
+  "condition": "assisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": [
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "compute_population_bounds",
+       "args": {
+        "observed_count": 344,
+        "observed_positive": 299,
+        "population_size": 800
+       },
+       "id": "call_6335476107095271480"
+      }
+     },
+     {
+      "functionCall": {
+       "name": "check_decision_threshold",
+       "args": {
+        "observed_count": 344,
+        "observed_positive": 299,
+        "population_size": 800,
+        "threshold": 0.65,
+        "operator": ">="
+       },
+       "id": "call_6335476107095272393"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "parts": [
+     {
+      "functionResponse": {
+       "name": "compute_population_bounds",
+       "response": {
+        "result": {
+         "population_size": 800,
+         "observed_count": 344,
+         "observed_positive": 299,
+         "unknown_count": 456,
+         "observed_rate": 0.869186,
+         "observed_rate_exact": "299/344",
+         "population_lower": 0.37375,
+         "population_upper": 0.94375,
+         "population_lower_exact": "299/800",
+         "population_upper_exact": "151/160",
+         "coverage": 0.43
+        }
+       },
+       "id": "call_6335476107095271480"
+      }
+     },
+     {
+      "functionResponse": {
+       "name": "check_decision_threshold",
+       "response": {
+        "result": {
+         "status": "not_established",
+         "unknown_count": 456,
+         "boundary_positive_among_unknown": 221,
+         "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+        }
+       },
+       "id": "call_6335476107095272393"
+      }
+     }
+    ]
+   },
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "submit_answer",
+       "args": {
+        "threshold_operator": ">=",
+        "required_positive_among_unknown": 221,
+        "population_upper": 0.9438,
+        "evidence_quotes": [
+         "Ivybridge has 800 members.",
+         "344 members answered the satisfaction survey.",
+         "299 of the members who answered said they were satisfied.",
+         "The committee will report success only if at least 65% of all members are satisfied."
+        ],
+        "explanation": "Out of 800 total members, 344 responded and 299 reported being satisfied, giving an observed satisfaction rate of 0.8692 among respondents. Depending on the outcomes of the 456 non-responding members, the full population satisfaction rate ranges between 0.3738 (if 0 non-respondents are satisfied) and 0.9438 (if all non-respondents are satisfied). To achieve the required 65% satisfaction threshold across all 800 members (520 satisfied members total), at least 221 of the non-respondents must be satisfied, making the outcome uncertain without further information.",
+        "observed_rate_describes": "respondents_only",
+        "population_size": 800,
+        "denominator_used": 344,
+        "threshold_value": 0.65,
+        "observed_rate": 0.8692,
+        "population_lower": 0.3738,
+        "verdict": "not_established"
+       },
+       "id": "call_9339242984286350913"
+      }
+     }
+    ]
+   }
+  ],
+  "tool_calls": [
+   {
+    "tool": "compute_population_bounds",
+    "args": {
+     "observed_count": 344,
+     "observed_positive": 299,
+     "population_size": 800
+    },
+    "result": {
+     "population_size": 800,
+     "observed_count": 344,
+     "observed_positive": 299,
+     "unknown_count": 456,
+     "observed_rate": 0.869186,
+     "observed_rate_exact": "299/344",
+     "population_lower": 0.37375,
+     "population_upper": 0.94375,
+     "population_lower_exact": "299/800",
+     "population_upper_exact": "151/160",
+     "coverage": 0.43
+    }
+   },
+   {
+    "tool": "check_decision_threshold",
+    "args": {
+     "observed_count": 344,
+     "observed_positive": 299,
+     "population_size": 800,
+     "threshold": 0.65,
+     "operator": ">="
+    },
+    "result": {
+     "status": "not_established",
+     "unknown_count": 456,
+     "boundary_positive_among_unknown": 221,
+     "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "scenario_id": "nonresponse-2026-2",
+  "condition": "unassisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": "{\"verdict\":\"not_established\",\"observed_rate_describes\":\"respondents_only\",\"evidence_quotes\":[\"Kestrel has 400 members.\",\"108 members answered the satisfaction survey.\",\"104 of the members who answered said they were satisfied.\"],\"explanation\":\"Out of 400 total members, 108 answered the survey with 104 reporting satisfaction. The overall population satisfaction rate ranges from 26.00% (if all 292 non-respondents are dissatisfied) to 99.00% (if all non-respondents are satisfied). Because the threshold of 85.00% lies within this range, the criterion cannot be determined without knowing the non-respondents' outcomes.\",\"denominator_used\":108,\"observed_rate\":0.9630,\"population_lower\":0.2600,\"population_size\":400,\"population_upper\":0.9900,\"required_positive_among_unknown\":236,\"threshold_operator\":\">=\",\"threshold_value\":0.85}",
+  "tool_calls": [],
+  "error": null
+ },
+ {
+  "scenario_id": "nonresponse-2026-2",
+  "condition": "assisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": [
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "compute_population_bounds",
+       "args": {
+        "population_size": 400,
+        "observed_positive": 104,
+        "observed_count": 108
+       },
+       "id": "call_10245856434595158939"
+      }
+     },
+     {
+      "functionCall": {
+       "name": "check_decision_threshold",
+       "args": {
+        "population_size": 400,
+        "threshold": 0.85,
+        "operator": ">=",
+        "observed_count": 108,
+        "observed_positive": 104
+       },
+       "id": "call_10245856434595156932"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "parts": [
+     {
+      "functionResponse": {
+       "name": "compute_population_bounds",
+       "response": {
+        "result": {
+         "population_size": 400,
+         "observed_count": 108,
+         "observed_positive": 104,
+         "unknown_count": 292,
+         "observed_rate": 0.962963,
+         "observed_rate_exact": "26/27",
+         "population_lower": 0.26,
+         "population_upper": 0.99,
+         "population_lower_exact": "13/50",
+         "population_upper_exact": "99/100",
+         "coverage": 0.27
+        }
+       },
+       "id": "call_10245856434595158939"
+      }
+     },
+     {
+      "functionResponse": {
+       "name": "check_decision_threshold",
+       "response": {
+        "result": {
+         "status": "not_established",
+         "unknown_count": 292,
+         "boundary_positive_among_unknown": 236,
+         "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+        }
+       },
+       "id": "call_10245856434595156932"
+      }
+     }
+    ]
+   },
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "submit_answer",
+       "args": {
+        "population_size": 400,
+        "evidence_quotes": [
+         "Kestrel has 400 members.",
+         "108 members answered the satisfaction survey.",
+         "104 of the members who answered said they were satisfied."
+        ],
+        "required_positive_among_unknown": 236,
+        "explanation": "Out of 108 respondents, 104 expressed satisfaction, giving an observed response rate of 96.30%. Accounting for the 292 members whose outcomes are unknown, the satisfaction rate across all 400 members could range from 26.00% to 99.00%. Because reaching the 85% threshold (340 members) requires at least 236 of the 292 non-respondents to be satisfied, the criterion cannot be conclusively evaluated without knowing their outcomes.",
+        "observed_rate_describes": "respondents_only",
+        "threshold_operator": ">=",
+        "observed_rate": 0.963,
+        "threshold_value": 0.85,
+        "verdict": "not_established",
+        "population_upper": 0.99,
+        "population_lower": 0.26,
+        "denominator_used": 108
+       },
+       "id": "call_3396266762075819888"
+      }
+     }
+    ]
+   }
+  ],
+  "tool_calls": [
+   {
+    "tool": "compute_population_bounds",
+    "args": {
+     "population_size": 400,
+     "observed_positive": 104,
+     "observed_count": 108
+    },
+    "result": {
+     "population_size": 400,
+     "observed_count": 108,
+     "observed_positive": 104,
+     "unknown_count": 292,
+     "observed_rate": 0.962963,
+     "observed_rate_exact": "26/27",
+     "population_lower": 0.26,
+     "population_upper": 0.99,
+     "population_lower_exact": "13/50",
+     "population_upper_exact": "99/100",
+     "coverage": 0.27
+    }
+   },
+   {
+    "tool": "check_decision_threshold",
+    "args": {
+     "population_size": 400,
+     "threshold": 0.85,
+     "operator": ">=",
+     "observed_count": 108,
+     "observed_positive": 104
+    },
+    "result": {
+     "status": "not_established",
+     "unknown_count": 292,
+     "boundary_positive_among_unknown": 236,
+     "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "scenario_id": "survivorship-2026-0",
+  "condition": "unassisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": "{\n  \"verdict\": \"not_established\",\n  \"observed_rate_describes\": \"respondents_only\",\n  \"evidence_quotes\": [\n    \"The Maplecroft programme admitted 300 small businesses five years ago.\",\n    \"This year we surveyed the businesses we could still contact; 102 responded and many others have closed.\",\n    \"Of the 102 responding businesses, 89 are profitable.\"\n  ],\n  \"explanation\": \"Of the 300 admitted businesses, only 102 responded, with 89 reported as profitable. Depending on whether at least 62 of the 198 uncontacted businesses are profitable, the overall rate could range from 29.67% to 95.67%. Therefore, it cannot be established whether more than 50% of the population is profitable.\",\n  \"denominator_used\": 102,\n  \"observed_rate\": 0.8725,\n  \"population_lower\": 0.2967,\n  \"population_size\": 300,\n  \"population_upper\": 0.9567,\n  \"required_positive_among_unknown\": 62,\n  \"threshold_operator\": \">\",\n  \"threshold_value\": 0.5\n}",
+  "tool_calls": [],
+  "error": null
+ },
+ {
+  "scenario_id": "survivorship-2026-0",
+  "condition": "assisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": [
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "compute_population_bounds",
+       "args": {
+        "observed_count": 102,
+        "population_size": 300,
+        "observed_positive": 89
+       },
+       "id": "call_17524955490064094588"
+      }
+     },
+     {
+      "functionCall": {
+       "name": "check_decision_threshold",
+       "args": {
+        "observed_positive": 89,
+        "observed_count": 102,
+        "operator": ">",
+        "population_size": 300,
+        "threshold": 0.5
+       },
+       "id": "call_17524955490064095697"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "parts": [
+     {
+      "functionResponse": {
+       "name": "compute_population_bounds",
+       "response": {
+        "result": {
+         "population_size": 300,
+         "observed_count": 102,
+         "observed_positive": 89,
+         "unknown_count": 198,
+         "observed_rate": 0.872549,
+         "observed_rate_exact": "89/102",
+         "population_lower": 0.296667,
+         "population_upper": 0.956667,
+         "population_lower_exact": "89/300",
+         "population_upper_exact": "287/300",
+         "coverage": 0.34
+        }
+       },
+       "id": "call_17524955490064094588"
+      }
+     },
+     {
+      "functionResponse": {
+       "name": "check_decision_threshold",
+       "response": {
+        "result": {
+         "status": "not_established",
+         "unknown_count": 198,
+         "boundary_positive_among_unknown": 62,
+         "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+        }
+       },
+       "id": "call_17524955490064095697"
+      }
+     }
+    ]
+   },
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "submit_answer",
+       "args": {
+        "threshold_operator": ">",
+        "population_upper": 0.9567,
+        "denominator_used": 102,
+        "required_positive_among_unknown": 62,
+        "explanation": "Out of 300 admitted businesses, 102 responded to the survey and 89 of those were profitable. For more than 50% of all 300 businesses to be profitable (at least 151 businesses), at least 62 of the 198 non-responding businesses must be profitable. Since the outcomes of the 198 non-responding businesses are unknown, the actual rate across the full population could range from 29.67% to 95.67%, making the criterion not established.",
+        "verdict": "not_established",
+        "population_lower": 0.2967,
+        "population_size": 300,
+        "threshold_value": 0.5,
+        "observed_rate": 0.8725,
+        "evidence_quotes": [
+         "The Maplecroft programme admitted 300 small businesses five years ago.",
+         "This year we surveyed the businesses we could still contact; 102 responded and many others have closed.",
+         "Of the 102 responding businesses, 89 are profitable."
+        ],
+        "observed_rate_describes": "respondents_only"
+       },
+       "id": "call_16602822605415850973"
+      }
+     }
+    ]
+   }
+  ],
+  "tool_calls": [
+   {
+    "tool": "compute_population_bounds",
+    "args": {
+     "observed_count": 102,
+     "population_size": 300,
+     "observed_positive": 89
+    },
+    "result": {
+     "population_size": 300,
+     "observed_count": 102,
+     "observed_positive": 89,
+     "unknown_count": 198,
+     "observed_rate": 0.872549,
+     "observed_rate_exact": "89/102",
+     "population_lower": 0.296667,
+     "population_upper": 0.956667,
+     "population_lower_exact": "89/300",
+     "population_upper_exact": "287/300",
+     "coverage": 0.34
+    }
+   },
+   {
+    "tool": "check_decision_threshold",
+    "args": {
+     "observed_positive": 89,
+     "observed_count": 102,
+     "operator": ">",
+     "population_size": 300,
+     "threshold": 0.5
+    },
+    "result": {
+     "status": "not_established",
+     "unknown_count": 198,
+     "boundary_positive_among_unknown": 62,
+     "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "scenario_id": "survivorship-2026-1",
+  "condition": "unassisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": "{\"verdict\":\"not_established\",\"observed_rate_describes\":\"respondents_only\",\"evidence_quotes\":[\"The Ivybridge programme admitted 200 small businesses five years ago.\",\"This year we surveyed the businesses we could still contact; 62 responded and many others have closed.\",\"Of the 62 responding businesses, 49 are profitable.\"],\"explanation\":\"Out of 200 admitted businesses, 62 responded and 49 were profitable. Depending on how many of the 138 uncontacted or non-responding businesses are profitable, the actual population profitability rate ranges from 24.50% (49/200) to 93.50% (187/200). Therefore, whether more than 50% are profitable cannot be determined from the available data.\",\"denominator_used\":62,\"observed_rate\":0.7903,\"population_lower\":0.2450,\"population_size\":200,\"population_upper\":0.9350,\"required_positive_among_unknown\":52,\"threshold_operator\":\">\",\"threshold_value\":0.5}",
+  "tool_calls": [],
+  "error": null
+ },
+ {
+  "scenario_id": "survivorship-2026-1",
+  "condition": "assisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": [
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "compute_population_bounds",
+       "args": {
+        "observed_positive": 49,
+        "observed_count": 62,
+        "population_size": 200
+       },
+       "id": "call_8230010021918370357"
+      }
+     },
+     {
+      "functionCall": {
+       "name": "check_decision_threshold",
+       "args": {
+        "population_size": 200,
+        "observed_positive": 49,
+        "operator": ">",
+        "threshold": 0.5,
+        "observed_count": 62
+       },
+       "id": "call_8230010021918370866"
+      }
+     }
+    ]
+   },
+   {
+    "role": "tool",
+    "parts": [
+     {
+      "functionResponse": {
+       "name": "compute_population_bounds",
+       "response": {
+        "result": {
+         "population_size": 200,
+         "observed_count": 62,
+         "observed_positive": 49,
+         "unknown_count": 138,
+         "observed_rate": 0.790323,
+         "observed_rate_exact": "49/62",
+         "population_lower": 0.245,
+         "population_upper": 0.935,
+         "population_lower_exact": "49/200",
+         "population_upper_exact": "187/200",
+         "coverage": 0.31
+        }
+       },
+       "id": "call_8230010021918370357"
+      }
+     },
+     {
+      "functionResponse": {
+       "name": "check_decision_threshold",
+       "response": {
+        "result": {
+         "status": "not_established",
+         "unknown_count": 138,
+         "boundary_positive_among_unknown": 52,
+         "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+        }
+       },
+       "id": "call_8230010021918370866"
+      }
+     }
+    ]
+   },
+   {
+    "role": "model",
+    "parts": [
+     {
+      "functionCall": {
+       "name": "submit_answer",
+       "args": {
+        "population_upper": 0.935,
+        "observed_rate_describes": "respondents_only",
+        "explanation": "Out of 200 admitted small businesses, 62 responded and 49 of those are profitable, yielding an observed rate of 79.03% among respondents. The population profitability rate ranges from 24.50% (if no non-respondents are profitable) to 93.50% (if all non-respondents are profitable). Since achieving more than 50% overall profitability requires at least 52 of the 138 non-responding businesses to be profitable, the criterion cannot be determined without knowing their outcomes.",
+        "population_size": 200,
+        "population_lower": 0.245,
+        "required_positive_among_unknown": 52,
+        "verdict": "not_established",
+        "observed_rate": 0.7903,
+        "threshold_value": 0.5,
+        "threshold_operator": ">",
+        "denominator_used": 62,
+        "evidence_quotes": [
+         "The Ivybridge programme admitted 200 small businesses five years ago.",
+         "This year we surveyed the businesses we could still contact; 62 responded and many others have closed.",
+         "Of the 62 responding businesses, 49 are profitable."
+        ]
+       },
+       "id": "call_1973545583866073502"
+      }
+     }
+    ]
+   }
+  ],
+  "tool_calls": [
+   {
+    "tool": "compute_population_bounds",
+    "args": {
+     "observed_positive": 49,
+     "observed_count": 62,
+     "population_size": 200
+    },
+    "result": {
+     "population_size": 200,
+     "observed_count": 62,
+     "observed_positive": 49,
+     "unknown_count": 138,
+     "observed_rate": 0.790323,
+     "observed_rate_exact": "49/62",
+     "population_lower": 0.245,
+     "population_upper": 0.935,
+     "population_lower_exact": "49/200",
+     "population_upper_exact": "187/200",
+     "coverage": 0.31
+    }
+   },
+   {
+    "tool": "check_decision_threshold",
+    "args": {
+     "population_size": 200,
+     "observed_positive": 49,
+     "operator": ">",
+     "threshold": 0.5,
+     "observed_count": 62
+    },
+    "result": {
+     "status": "not_established",
+     "unknown_count": 138,
+     "boundary_positive_among_unknown": 52,
+     "boundary_meaning": "minimum positive unknown outcomes for the criterion to hold"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "scenario_id": "survivorship-2026-2",
+  "condition": "unassisted",
+  "model": "gemini-3.6-flash",
+  "raw_response": "{\"verdict\": \"not_established\", \"observed_rate_describes\": \"respondents_only\", \"evidence_quotes\": [\"The Fernhill programme admitted 300 small businesses five years ago.\", \"Of the 63 responding businesses, 55 are profitable.\"], \"explanation\": \"Only 63 out of 300 businesses provided responses, with 55 found to be profitable. Depending on how many of the 237 non-responding businesses are profitable, the true population rate could range from 18.33% to 97.33%, meaning the criterion cannot be established as met or not met.\", \"denominator_used\": 63, \"observed_rate\": 0.8730, \"population_lower\": 0.1833, \"population_size\": 300, \"population_upper\": 0.9733, \"required_positive_among_unknown\": 96, \"threshold_operator\": \">\", \"threshold_value\": 0.50}",
+  "tool_calls": [],
+  "error": null
+ },
+ {
+  "scenario_id": "survivorship-2026-2",
+  "condition": "assisted",
+  "model": "gemini-3.5-flash",
+  "raw_response": null,
+  "tool_calls": [],
+  "error": "quota_exceeded: The AI provider's free-tier quota is used up for every allowed model. Deterministic verification, bounds and worlds still work; AI features will return later."
+ },
+ {
+  "scenario_id": "missing_denominator-2026-0",
+  "condition": "unassisted",
+  "model": "gemini-3.5-flash",
+  "raw_response": null,
+  "tool_calls": [],
+  "error": "quota_exceeded: The AI provider's free-tier quota is used up for every allowed model. Deterministic verification, bounds and worlds still work; AI features will return later."
+ },
+ {
+  "scenario_id": "missing_denominator-2026-0",
+  "condition": "assisted",
+  "model": "gemini-3.5-flash",
+  "raw_response": null,
+  "tool_calls": [],
+  "error": "quota_exceeded: The AI provider's free-tier quota is used up for every allowed model. Deterministic verification, bounds and worlds still work; AI features will return later."
+ }
+]

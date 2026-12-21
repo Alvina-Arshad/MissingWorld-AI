@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, p2]
   pull_request:
 
 jobs:
@@ -64,3 +64,5 @@ jobs:
           for i in $(seq 1 30); do curl -fsS localhost:8000/api/health && break; sleep 2; done
           curl -fsS localhost:8000/ | grep -q "MissingWorld"
           curl -fsS localhost:8000/api/demos/aldermoor | grep -q "aldermoor"
+          curl -fsS localhost:8000/api/certificates/verifier.py | head -1 | grep -q "python3"
+          curl -fsS localhost:8000/api/certificates/examples | grep -q "missingworld.certificate/1"

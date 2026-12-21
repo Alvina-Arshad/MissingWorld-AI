@@ -1,0 +1,70 @@
+{
+  "benchmark": "multiclaim_vs_enumeration",
+  "seed": 20261220,
+  "specs_attempted": 600,
+  "specs_compared": 600,
+  "solver_unknown": 0,
+  "consistent_specs": 213,
+  "inconsistent_specs": 387,
+  "comparisons": 4006,
+  "agreements": 4006,
+  "disagreements": 0,
+  "by_check": {
+    "decision": {
+      "compared": 213,
+      "agree": 213
+    },
+    "decision_world_verified": {
+      "compared": 243,
+      "agree": 243
+    },
+    "min_cardinality": {
+      "compared": 387,
+      "agree": 387
+    },
+    "mus_unsat_and_minimal": {
+      "compared": 387,
+      "agree": 387
+    },
+    "range_n": {
+      "compared": 494,
+      "agree": 494
+    },
+    "range_p": {
+      "compared": 494,
+      "agree": 494
+    },
+    "repair_alternative": {
+      "compared": 321,
+      "agree": 321
+    },
+    "repair_infeasible": {
+      "compared": 106,
+      "agree": 106
+    },
+    "repair_optimum": {
+      "compared": 224,
+      "agree": 224
+    },
+    "status": {
+      "compared": 600,
+      "agree": 600
+    },
+    "substantive_conflict_unsat": {
+      "compared": 324,
+      "agree": 324
+    },
+    "witness_verified": {
+      "compared": 213,
+      "agree": 213
+    }
+  },
+  "worlds_enumerated": 68452,
+  "ranges_not_computed_nonlinear": 292,
+  "engine_ms": {
+    "median": 37.92,
+    "p95": 81.2,
+    "max": 209.51
+  },
+  "failures": []
+}

@@ -6,7 +6,7 @@ Other AI tools explain the data you have. MissingWorld looks at the evidence you
 
 > What if everything your data tells you is correct, but your conclusion is still unsupported?
 
-![Reality Split: two feasible worlds from one dataset](docs/screenshots/p0/07-reality-split.png)
+![Multi-Claim Reality Engine: claims that cannot all be true, the minimal conflict and the smallest correction](docs/screenshots/p2/03-multi-claim-engine-1440.png)
 
 - **Live demo:** https://missingworld-ai.onrender.com (Render free tier; no API key needed to try it).
   - The first request after 15 idle minutes can take about a minute while the free instance wakes up.
@@ -51,6 +51,20 @@ The AI never does the final arithmetic. Uploaded documents are treated as untrus
 | **AI Challenge Arena** | The same Gemini model answers the same evidence twice: alone, and with MissingWorld's verified tools. Both answers are scored against brute-force ground truth. Saved results (with raw responses) are labelled as saved. A live run is available with consent. |
 | **Claim extraction v2** | Separates primary claims from supporting evidence, merges duplicates, checks scope, denominators, thresholds and quotes deterministically, flags ambiguity, and abstains when nothing is investigable. |
 
+### Reason across claims, attack, decide, prove (P2)
+
+| Module | What it does |
+|---|---|
+| **Multi-Claim Reality Engine** | Several claims about related groups (sizes, counts, rates, comparisons; partitions, subsets, unions only when stated; rounding as an explicit model). Z3 decides whether one population can make them all true, names an inclusion-minimal conflicting set, finds the smallest weighted correction, and decides thresholds across every consistent world. Every world is re-checked without the solver. [docs](docs/MULTI_CLAIM_ENGINE.md) |
+| **Adversarial Evidence Engine** | The closest world, consistent with every observation, in which the decision is wrong, with optimality proven by Z3. Six objectives; "closest" is always measured from an explicit, labelled reference world. [docs](docs/ADVERSARIAL_ENGINE.md) |
+| **Decision Strategy Optimizer** | Approve now, reject now, or collect evidence first, compared by worst-case loss under the user's stated losses, including the worst observations a collection plan could return. Exact dynamic programming; expected loss only with explicit probabilities. [docs](docs/DECISION_OPTIMIZER.md) |
+| **Statistical Sensitivity Laboratory** | Worst case, confirmed ranges, MCAR, MAR, MNAR (odds ratio and difference): bounds and verdicts under each, exact tipping points, subgroup swings, verdict matrix and two-way surface. No assumption is presented as true. [docs](docs/SENSITIVITY_ANALYSIS.md) |
+| **Proof Certificates** | Results as JSON certificates with witness worlds, Farkas infeasibility proofs and minimality witnesses, checked by a standalone standard-library verifier. Solver-only results are labelled as such. [docs](docs/PROOF_CERTIFICATES.md) |
+| **Evidence Dependency Graph** | Every recorded step (documents, quotes, data, claims, assumptions, calculations, verdicts, counterexamples, recommendations, certificates) with lineage and impact tracing; results computed from an earlier version of the investigation are marked stale. |
+| **AI Reliability Laboratory** | 16 generated failure templates with brute-force answers, a frozen split, metamorphic variants, the same model alone vs with tools, saved live runs with raw output, and a blind workflow for independent cases. [docs](docs/AI_EVALUATION_METHODOLOGY.md) |
+| **Scenario Builder** | Build a fictional report from subgroup numbers, check it, and introduce the smallest contradiction the solver confirms. |
+| **Guided demo** | Eight steps from an unsupported claim to a checkable certificate, on live application state. |
+
 ## Screens
 
 | | |
@@ -61,7 +75,11 @@ The AI never does the final arithmetic. Uploaded documents are treated as untrus
 | ![Evidence Optimizer](docs/screenshots/p1/01-evidence-optimizer.png) Evidence Collection Optimizer: exact plan and uncertainty corridor | ![AI Challenge Arena](docs/screenshots/p1/05-ai-challenge-arena-scoreboard.png) AI Challenge Arena: same model, alone vs with verified tools |
 | ![Evidence Repair Studio](docs/screenshots/p1/03-evidence-repair-studio.png) Evidence Repair Studio: every number engine-verified | ![Investigation Replay](docs/screenshots/p1/04-investigation-replay.png) Investigation Replay: hash chain, re-computed steps |
 
-Screenshots: P0 (all 12 original modules, live AI runs, UCI masking, mobile) in [docs/screenshots/p0/](docs/screenshots/p0/), and P1 (Optimizer, Repair Studio, Replay, Arena, UCI Adult and Bank experiments, mobile) in [docs/screenshots/p1/](docs/screenshots/p1/).
+| ![Adversarial Evidence](docs/screenshots/p2/05-adversarial-evidence-1440.png) Adversarial Evidence: the closest counterexample, proven minimal | ![Decision Strategy](docs/screenshots/p2/07-decision-strategy-1440.png) Decision Strategy: act now or collect first |
+| ![Sensitivity Laboratory](docs/screenshots/p2/08-sensitivity-laboratory-1440.png) Sensitivity Laboratory: verdicts under each missing-data assumption | ![AI Reliability Lab](docs/screenshots/p2/10-ai-reliability-lab-1440.png) AI Reliability Lab: same model, alone vs with tools, frozen split |
+| ![Proof Certificates](docs/screenshots/p2/12-proof-certificates-1440.png) Proof Certificates: issued and verified independently | ![Evidence lineage](docs/screenshots/p2/11b-evidence-lineage-1440.png) Evidence Dependency Graph: lineage of every result |
+
+Screenshots: P0 in [docs/screenshots/p0/](docs/screenshots/p0/), P1 in [docs/screenshots/p1/](docs/screenshots/p1/), P2 (19 images with captions) in [docs/screenshots/p2/](docs/screenshots/p2/).
 
 ## What's new here, and what isn't
 
@@ -78,9 +96,11 @@ What MissingWorld adds is an **integrated, verifiable investigation loop**:
 
 ```
 ┌──────────── React + TypeScript (Vite, Tailwind, React Flow, Recharts) ─────────────┐
-│ Overview · Data Workspace · Claim Investigator · Evidence Graph · Verification ·   │
-│ Population · Reality Split · Tipping Lab · Robustness · Evidence Optimizer ·       │
-│ Repair Studio · Reports · Investigation Replay · AI Challenge Arena · Settings     │
+│ Overview · Data Workspace · Claim Investigator · Multi-Claim · Evidence Graph ·    │
+│ Verification · Population · Reality Split · Adversarial · Tipping Lab ·            │
+│ Sensitivity · Robustness · Decision Strategy · Evidence Optimizer · Repair Studio · │
+│ AI Challenge Arena · AI Reliability Lab · Scenario Builder · Reports ·             │
+│ Proof Certificates · Investigation Replay · Settings · Methodology  (23 pages)     │
 └──────────────────────────────┬─────────────────────────────────────────────────────┘
                                │ typed JSON (/api, session header, no secrets)
 ┌──────────────────────────────▼──────────── FastAPI ────────────────────────────────┐
@@ -99,6 +119,13 @@ What MissingWorld adds is an **integrated, verifiable investigation loop**:
 │ repair        evidence-qualified statements, every number re-validated               │
 │ replay        hash-chained timeline, export, re-computation and tamper detection     │
 │ report              Integrity Report, Markdown, CSV (formula-injection safe)         │
+│ engines/multiclaim  shared-world consistency, MUS, minimum repair (Z3)        P2    │
+│ engines/adversarial minimum counterexamples, six objectives (Z3 Optimize)     P2    │
+│ engines/decision    approve / reject / collect, exact worst-case DP           P2    │
+│ engines/sensitivity MCAR · MAR · MNAR, exact tipping points                   P2    │
+│ engines/lineage     evidence dependency graph from recorded session events    P2    │
+│ certificates        issuer + standalone stdlib verifier (Farkas, witnesses)   P2    │
+│ ai/reliability      generated scenarios, metamorphic variants, blind import   P2    │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -180,15 +207,22 @@ Every number below is copied from `benchmarks/results/`. The engine benchmarks c
 | AI extraction v1 (P0), **live**, frozen set (12 docs, 13 claims) | Hand labels | P 0.42, R 1.00, F1 0.59, scope 0.69 |
 | AI Challenge Arena, **live**, 12 scenarios × 3 runs, same model alone vs with tools | Brute-force ground truth | Correct verdicts **78% → 100%**, unsupported conclusions **22% → 0%**, at about 6× the tokens |
 | P0 suites re-run on the final P1 code | Same references | Identical to the P0 results |
+| Multi-Claim Reality Engine, 600 specifications | Brute-force world enumeration | **4,006 / 4,006** checks |
+| Adversarial Evidence Engine, 6 objectives | Exhaustive enumeration | **3,300 / 3,300** |
+| Decision Strategy Optimizer, 600 small problems | Enumeration of every plan and observation | **8,456 / 8,456** checks |
+| Sensitivity Laboratory, 300 problems | Enumeration and direct computation | **10,650 / 10,650** checks |
+| Proof certificates, 700 issued | Standalone verifier | 0 genuine failures; tampering caught **700 / 700** (digest) and **1,376 / 1,378** (digest recomputed; the 2 misses left a still-valid witness) |
+| AI Reliability Lab, engine | Brute-force reference | **2,448 / 2,448** scenarios, **10,557 / 10,557** metamorphic variants |
+| AI Reliability Lab, **live** `gemini-3.5-flash-lite`, 48 frozen scenarios, same model alone vs with tools | Brute-force reference | Correct **60.9% → 88.9%** (Wilson 46.5–73.6% vs 76.5–95.2%), unsupported conclusions **14 → 2**, injected instruction followed 0/3 in both. About 6× the tokens. A second model's run stopped at the free-tier quota after 7 scenarios and is reported as partial. |
 
 Read [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) before quoting these numbers. **Every evaluation set is developer-authored, and none of this is independent validation.** The frozen-set v2 extraction scores (P 0.93, R 1.00) are optimistic, because the v2 rules were designed after reading v1's failures on that set. The held-out set is the fairer check.
 
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest -q          # 185 tests: unit, property-based (Hypothesis), API, AI-boundary, isolation
-cd frontend && npm test                               # 4 Vitest tests
-cd frontend && npm run build && npx playwright test   # 17 browser tests incl. axe-core on all 16 pages
+cd backend && .venv/bin/python -m pytest -q          # unit, property-based (Hypothesis), API, AI-boundary, isolation, concurrency
+cd frontend && npm test                               # Vitest
+cd frontend && npm run build && npx playwright test   # browser tests incl. axe-core on all 23 pages
 ```
 
 Latest results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md). The automated AI tests use a **mocked** provider. They check schema validation, grounding, injection isolation, quota fallback and error handling. Live Gemini runs are reported separately in [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md) and [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md).
@@ -206,9 +240,11 @@ Latest results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md). The automated 
 
 See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). The main ones:
 
-- Supported claim types: binary proportions, counts, threshold comparisons and two-group proportion comparisons, plus means *only* when finite outcome limits are given.
+- Supported claim types: binary proportions, counts, threshold comparisons and two-group proportion comparisons, plus means *only* when finite outcome limits are given. Multi-claim checks cover sizes, counts, rates and rate comparisons of one binary outcome.
+- Every AI evaluation set and reliability template is developer-written; no independent cases have been run (a blind import workflow exists). Only Gemini was executed.
+- The decision optimizer's plan search is exact only up to 20,000 plans; larger problems use a labelled approximate candidate search.
 - Absent populations can't be found without a reference list or a known total.
-- Live AI quality was measured on small developer-authored sets: 27 documents for extraction, 12 scenarios for the Arena. Every claim still needs human confirmation.
+- Live AI quality was measured on small developer-authored sets: 27 documents for extraction, 12 Arena scenarios, 48 frozen reliability scenarios. Every claim still needs human confirmation.
 - The public demo runs on Gemini's free tier (default model `gemini-3.5-flash-lite`). With several judges the quota can run out; the deterministic features and saved Arena results keep working.
 - On heavily masked data, decisions are usually *not established*, because the worst-case bounds are wide. That's the honest answer, and the Optimizer shows what would settle it.
 - The public demo is on Render's free tier: it sleeps when idle, and in-memory sessions are cleared when it restarts.

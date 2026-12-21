@@ -2,22 +2,27 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { fresh, loadConfirmedDemo, nav } from "./helpers";
 
-test("guided demo runs all ten steps on live state", async ({ page }) => {
+test("guided demo runs all eight steps on live state", async ({ page }) => {
   await fresh(page);
   await page.getByRole("button", { name: "Guided demo" }).click();
   const panel = page.getByRole("complementary", { name: "Guided demo" });
-  await expect(panel).toContainText("step 1 of 10");
-  for (let i = 2; i <= 10; i++) {
+  await expect(panel).toContainText("step 1 of 8");
+  const routes = ["/investigator", "/verification", "/reality", "/multiclaim", "/adversarial", "/decision", "/certificates"];
+  for (let i = 2; i <= 8; i++) {
     await panel.getByRole("button", { name: "Next" }).click();
-    await expect(panel).toContainText(`step ${i} of 10`);
+    await expect(panel).toContainText(`step ${i} of 8`);
+    await expect(page).toHaveURL(new RegExp(routes[i - 2] + "$"));
   }
-  await expect(panel).toContainText("Export the findings");
-  await expect(page).toHaveURL(/\/reports$/);
+  await expect(panel).toContainText("Proof anyone can check");
+  await expect(page.getByText(/employee/i).or(page.getByRole("heading", { name: "Proof Certificates" })).first()).toBeVisible();
   await panel.getByRole("button", { name: "Back" }).click();
-  await expect(panel).toContainText("Qualified conclusion");
+  await panel.getByRole("button", { name: "Back" }).click();
+  await panel.getByRole("button", { name: "Back" }).click();
+  await panel.getByRole("button", { name: "Back" }).click();
+  await expect(panel).toContainText("Two realities");
   await expect(panel).toContainText("Not established by supplied evidence");
   await panel.getByRole("button", { name: "Restart guided demo" }).click();
-  await expect(panel).toContainText("step 1 of 10");
+  await expect(panel).toContainText("step 1 of 8");
   await panel.getByRole("button", { name: "Exit guided demo" }).click();
   await expect(panel).toBeHidden();
 });
@@ -56,9 +61,11 @@ test("mobile navigation drawer works without horizontal overflow", async ({ page
 const PAGES: [string, string][] = [["Overview", "/"], ["Data Workspace", "/data"], ["AI Claim Investigator", "/investigator"], ["Evidence Graph", "/graph"],
   ["Statistical Verification", "/verification"], ["Population Explorer", "/population"], ["Reality Split", "/reality"], ["Tipping Point Lab", "/tipping"],
   ["Decision Robustness", "/robustness"], ["Evidence Optimizer", "/optimizer"], ["Evidence Repair Studio", "/repair"], ["Integrity Reports", "/reports"],
-  ["Investigation Replay", "/replay"], ["AI Challenge Arena", "/arena"], ["Settings", "/settings"], ["Help & Methodology", "/methodology"]];
+  ["Investigation Replay", "/replay"], ["AI Challenge Arena", "/arena"], ["Settings", "/settings"], ["Help & Methodology", "/methodology"],
+  ["Multi-Claim Reality Engine", "/multiclaim"], ["Adversarial Evidence", "/adversarial"], ["Decision Strategy", "/decision"], ["Proof Certificates", "/certificates"], ["Sensitivity Laboratory", "/sensitivity"], ["AI Reliability Lab", "/reliability"], ["Scenario Builder", "/builder"]];
 
 test("axe: no serious or critical violations on any page", async ({ page }) => {
+  test.setTimeout(150_000);   // twenty pages, each audited after it has loaded
   await loadConfirmedDemo(page);
   const report: string[] = [];
   for (const [label, path] of PAGES) {

@@ -23,6 +23,18 @@
 
 No billing has been enabled anywhere.
 
+## P2 release: deploying and verifying
+
+The P2 code is deployed the same way as before; nothing about the service, plan or region changes.
+
+1. Merge `p2` into `main` and push (CI must be green).
+2. In the Render dashboard, open the **missingworld-ai** service → **Manual Deploy** → **Deploy latest commit**. (Pushes did not trigger deploys automatically for this service.) No Blueprint sync is needed: `render.yaml` is unchanged for P2.
+3. Wait for *Live*, then check:
+   - `GET /api/version` → `commit` equals the merged `main` commit (Render provides `RENDER_GIT_COMMIT`), and lists every engine version (`multiclaim/1.0`, `adversarial/1.0`, `decision/1.0`, `sensitivity/1.0`, reliability `1.0`, the Arena version, certificate schema `missingworld.certificate/1`, verifier `1.0.0`).
+   - `GET /api/health` is JSON; `/api/reliability/overview` lists the saved runs; the Multi-Claim, Adversarial, Decision Strategy, Sensitivity, Certificates, AI Reliability Lab and Scenario Builder pages load; the guided demo runs its 8 steps; no key in the served assets.
+
+The Docker image now also copies `benchmarks/data` (the frozen reliability split) so the Reliability Lab can show it in production.
+
 ## The image
 
 - **`Dockerfile`** is multi-stage. It builds the frontend with Node 22, then installs it into a Python 3.12 slim runtime, which runs as a non-root user. Uvicorn binds `0.0.0.0` on `$PORT` (default 8000) behind `--proxy-headers`. A container health check calls `GET /api/health`.
@@ -123,7 +135,7 @@ Decide this only after Option A is live. It changes nothing about the Render dep
 - [ ] The Aldermoor workflow runs in the browser: demo → live Gemini extraction (with consent) → review and confirm → verification → population → Reality Split → tipping point → counterexample → Integrity Report downloads (JSON, Markdown, CSV).
 - [ ] The UCI Student, Adult and Bank experiments load, with the hidden truth inside the bounds.
 - [ ] P1 pages work: Optimizer plan, Repair Studio statement, Replay export and verify, Arena saved results, and **one live Arena run through the deployed backend**.
-- [ ] The guided demo runs all ten steps.
+- [ ] The guided demo runs all eight steps (P2 version).
 - [ ] **No secrets in public responses:** search the built JS assets and the network responses for the key (expect 0 hits).
 - [ ] No browser console errors.
 - [ ] Two separate browsers get separate sessions and can't see each other's uploads. **Clear investigation data** removes a session at once.

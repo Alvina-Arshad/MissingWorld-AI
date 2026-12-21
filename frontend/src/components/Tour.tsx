@@ -13,31 +13,26 @@ type Inv = ReturnType<typeof useInv>;
 interface Step { route: string; title: string; body: (s: Inv) => ReactNode; enter?: (s: Inv) => void; onNext?: (s: Inv) => void }
 
 const STEPS: Step[] = [
-  { route: "/investigator", title: "1 · Open the report",
-    body: () => <>The fictional <b>Aldermoor University</b> report (left) states that 98% of respondents are satisfied and concludes the 80% target for <i>all</i> students is exceeded.</> },
-  { route: "/investigator", title: "2 · Extract the claim",
+  { route: "/investigator", title: "1 · An unsupported claim",
+    body: () => <>The fictional <b>Aldermoor University</b> report says 98% of respondents are satisfied, then concludes the 80% target is exceeded for <i>all</i> students. The number may be right; the conclusion is what we test.</> },
+  { route: "/investigator", title: "2 · AI reads the evidence",
     body: (s) => s.config?.ai.configured
-      ? <>A live Gemini extraction is available — press <b>Extract claims with AI</b> to compare it with the saved reference extraction shown now. Every quote is checked against the source.</>
-      : <>No AI key is configured on this server, so the <b>saved reference extraction</b> is shown. It is developer-authored and labelled as such — never presented as live AI output.</> },
-  { route: "/investigator", title: "3 · Review scope & mapping",
-    body: () => <>The claim generalises a <b>respondent</b> statistic to the <b>whole population</b>. Pressing Next confirms the claim specification on your behalf — verification only runs after review.</>,
+      ? <>Press <b>Extract claims with AI</b> for a live Gemini extraction, or continue with the saved reference shown now. Every quote is matched against the source. Next confirms the claim for you: nothing is verified before review.</>
+      : <>No AI key on this server, so the <b>saved reference extraction</b> is shown, labelled as such and never presented as live output. Next confirms the claim for you: nothing is verified before review.</>,
     onNext: (s) => { if (s.claim && s.claim.status !== "confirmed") s.updateClaim({ status: "confirmed", provenance: s.claim.provenance === "ai_extracted" ? "user_confirmed" : s.claim.provenance }); } },
-  { route: "/verification", title: "4 · Verify the 98%",
-    body: (s) => <>Pandas and DuckDB independently reproduce <b>{s.analysis?.verification.numerator}/{s.analysis?.verification.denominator}</b> = {pct(s.analysis?.verification.observed_value)}. Two duplicate submissions and one test entry are shown, not silently removed.</> },
-  { route: "/population", title: "5 · Reveal coverage",
-    body: (s) => <>Those respondents are only <b>{pct(s.analysis?.missingness.coverage)}</b> of the {s.analysis?.missingness.reference_total?.toLocaleString()} enrolled students. {s.analysis?.missingness.unknown_total?.toLocaleString()} outcomes are unknown.</>,
-    enter: (s) => s.mark("unknowns") },
-  { route: "/reality", title: "6 · Two worlds, one dataset",
-    body: (s) => <>Both worlds keep every observed answer and the 1,000-student total. In one, satisfaction is {pct(s.analysis?.bounds.upper)}; in the other, {pct(s.analysis?.bounds.lower)}.</>,
+  { route: "/verification", title: "3 · The 98% checks out",
+    body: (s) => <>Pandas and DuckDB independently reproduce <b>{s.analysis?.verification.numerator}/{s.analysis?.verification.denominator}</b> = {pct(s.analysis?.verification.observed_value)}. But those respondents are only {pct(s.analysis?.missingness.coverage)} of the {s.analysis?.missingness.reference_total?.toLocaleString()} students.</> },
+  { route: "/reality", title: "4 · Two realities, one dataset",
+    body: (s) => <>Both worlds keep every observed answer and the student total. In one, satisfaction is {pct(s.analysis?.bounds.upper)}; in the other, {pct(s.analysis?.bounds.lower)}. Verdict: <b>{s.analysis?.verdict}</b>.</>,
     enter: (s) => s.mark("worlds") },
-  { route: "/reality?mode=boundary", title: "7 · Contrasting feasible worlds",
-    body: () => <>Closest to the decision boundary: one hypothetical answer separates a world that meets the target from one that fails it. Both are independently verified.</> },
-  { route: "/tipping", title: "8 · The tipping point",
-    body: (s) => <>The 80% target holds only if at least <b>{s.analysis?.counterexample.required_positive_missing}</b> of {s.analysis?.bounds.m} unknown outcomes are positive — <b>{pct(s.analysis?.counterexample.required_rate_among_missing)}</b> of non-respondents.</> },
-  { route: "/", title: "9 · Qualified conclusion",
-    body: (s) => <>Verdict: <b>{s.analysis?.verdict}</b>. The 98% is correct; the population conclusion is not established by the supplied evidence.</> },
-  { route: "/reports", title: "10 · Export the findings",
-    body: () => <>Download the reproducible Integrity Report as JSON, Markdown, CSV or print it. It records hashes, methods, assumptions and every calculation.</>,
+  { route: "/multiclaim", title: "5 · Claims that cannot all be true",
+    body: () => <>A second fictional report: 600 engineers at 90%, 400 operations staff at 50%, and 85% overall. Z3 derives that the groups imply 74%, finds the conflicting claims and the smallest hypothetical repair.</> },
+  { route: "/adversarial", title: "6 · The closest counterexample",
+    body: () => <>Back to Aldermoor: the adversarial engine searches for the fewest changed answers among the unknowns that would flip the verdict, and proves no smaller change exists.</> },
+  { route: "/decision", title: "7 · What should be done",
+    body: () => <>The decision optimizer compares acting now with collecting more evidence first, using the worst-case loss over every world the evidence allows. It never assumes how the missing answers came out.</> },
+  { route: "/certificates", title: "8 · Proof anyone can check",
+    body: () => <>Issue a certificate and verify it with the standalone script, which imports only the Python standard library. Edit a number and verification fails. The Integrity Report is under Verify &amp; export.</>,
     enter: (s) => s.mark("export") },
 ];
 

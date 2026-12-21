@@ -15,7 +15,7 @@ export class ApiError extends Error {
   constructor(public kind: string, message: string, public status: number) { super(message); }
 }
 
-async function req<T>(method: string, path: string, body?: unknown, raw = false): Promise<T> {
+async function req<T>(method: string, path: string, body?: unknown, raw: boolean | "blob" = false): Promise<T> {
   const headers: Record<string, string> = { "X-MW-Session": sessionId() };
   let payload: BodyInit | undefined;
   if (body instanceof FormData) payload = body;
@@ -31,7 +31,7 @@ async function req<T>(method: string, path: string, body?: unknown, raw = false)
     try { const j = await r.json(); kind = j.error ?? kind; message = j.message ?? j.detail ?? message; } catch { /* non-JSON */ }
     throw new ApiError(kind, message, r.status);
   }
-  return (raw ? r.text() : r.json()) as Promise<T>;
+  return (raw === "blob" ? r.blob() : raw ? r.text() : r.json()) as Promise<T>;
 }
 
 export const api = {
@@ -40,11 +40,12 @@ export const api = {
   patch: <T,>(p: string, b?: unknown) => req<T>("PATCH", p, b),
   del: <T,>(p: string) => req<T>("DELETE", p),
   text: (p: string, b?: unknown) => req<string>("POST", p, b, true),
+  blob: (p: string, b?: unknown) => req<Blob>("POST", p, b, "blob"),
   analysis: <T,>(r: AnalysisRequest) => req<T>("POST", "/api/analysis", r),
 };
 
-export function download(filename: string, content: string, type = "text/plain") {
-  const blob = new Blob([content], { type });
+export function download(filename: string, content: string | Blob, type = "text/plain") {
+  const blob = content instanceof Blob ? content : new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
