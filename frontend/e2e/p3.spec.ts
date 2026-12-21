@@ -25,6 +25,11 @@ test("autonomous investigation: Halvern guided run, contradiction, hypothetical 
   await expect(main).toContainText("all traced");
   await page.getByRole("button", { name: "Verify" }).nth(1).click();
   await expect(main).toContainText("Every claimed result verified", { timeout: 20_000 });
+  // every certificate must still verify after the browser has parsed it (JSON number round trip)
+  const verify = page.getByRole("button", { name: "Verify" });
+  for (let i = 0; i < await verify.count(); i++) await verify.nth(i).click();
+  await expect(main.getByText(/Nothing failed|Every claimed result verified/)).toHaveCount(4, { timeout: 30_000 });
+  await expect(main.getByText(/^Failed:/)).toHaveCount(0);
 });
 
 test("autonomous investigation: asks only the material question and reports the rest as conditional", async ({ page }) => {

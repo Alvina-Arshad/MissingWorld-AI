@@ -148,3 +148,35 @@ def test_local_official_key_if_configured():
         pytest.skip("no signing key configured in this environment")
     c = _issue()
     assert V.verify(c)["authenticity"]["status"] == ("official" if signing.info()["official"] else "signed_unknown_key")
+
+
+def test_certificates_survive_a_javascript_round_trip():
+    """Found in production preparation: a decision certificate holding 250000.0 stopped matching its digest after
+    the browser re-serialised it as 250000. Every certificate kind must serialise identically in Python and JS."""
+    import re
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    def js_like(o):            # what JSON.parse + JSON.stringify do to numbers
+        if isinstance(o, float):
+            return int(o) if o.is_integer() else o
+        if isinstance(o, dict):
+            return {k: js_like(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [js_like(v) for v in o]
+        return o
+
+    with TestClient(app) as c:
+        h = {"X-MW-Session": "js-roundtrip-0001"}
+        r = c.post("/api/investigations", json={"preset_id": "halvern", "mode": "reference", "auto_confirm": True}, headers=h).json()
+        c.post(f"/api/investigations/{r['id']}/run", headers=h)
+        c.post(f"/api/investigations/{r['id']}/repair", json={"option": {"type": "set_aside", "claim_id": "s15"}}, headers=h)
+        c.post(f"/api/investigations/{r['id']}/run", headers=h)
+        certs = c.get(f"/api/investigations/{r['id']}/certificates", headers=h).json()
+        certs = certs.get("certificates", certs) if isinstance(certs, dict) else certs
+        assert {x["name"] for x in certs} >= {"decision", "adversarial"}
+        for x in certs:
+            cert = js_like(x["certificate"])
+            assert V.digest(cert) == cert["integrity"]["digest"], x["name"]
+            assert V.verify(cert)["exit_code"] in (0, 3), x["name"]
+            assert not re.search(r"\d\.0[,}\]]", json.dumps(x["certificate"])), x["name"]

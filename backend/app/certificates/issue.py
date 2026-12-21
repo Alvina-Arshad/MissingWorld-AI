@@ -47,8 +47,31 @@ def _finish(kind: str, problem: dict, result: dict, *, engine: str, summary: str
                          "exit_codes": {"0": "all claimed results verified", "1": "a check failed", "2": "malformed or unsupported",
                                         "3": "nothing failed; some results only solver-reported"}},
     }
+    cert = _json_portable(cert)
     cert["integrity"] = {"algorithm": "sha256", "canonicalization": CANON, "digest": V.digest(cert), "note": HASH_NOTE}
     return signing.sign(cert)
+
+
+def _json_portable(o):
+    """Make the canonical JSON identical in Python and JavaScript.
+
+    JSON.stringify writes 250000.0 as "250000" and 1e-07 as "1e-7", while Python writes "250000.0"
+    and "1e-07"; a certificate that passed through a browser would then no longer match its digest.
+    Integral floats become ints; other floats keep their value where both languages print the same
+    shortest form (1e-6 <= |x| < 1e15), and are otherwise written as exact decimal strings."""
+    if isinstance(o, bool) or o is None:
+        return o
+    if isinstance(o, float):
+        if o != o or o in (float("inf"), float("-inf")):
+            raise ValueError("non-finite number in certificate")
+        if o.is_integer() and abs(o) < 2 ** 53:
+            return int(o)
+        return o if 1e-6 <= abs(o) < 1e15 else repr(o)
+    if isinstance(o, dict):
+        return {k: _json_portable(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_json_portable(v) for v in o]
+    return o
 
 
 def reseal(cert: dict) -> dict:
