@@ -155,7 +155,7 @@ def create(sid: str, *, document_id: str, mode: str, preset_id: Optional[str] = 
         raise InvestigationError("Document not found.", 404)
     if dataset_id and STORE.get_dataset(sid, dataset_id) is None:
         raise InvestigationError("Dataset not found.", 404)
-    if mode == "reference" and (preset_id is None or presets.reference_extraction(preset_id) is None):
+    if mode == "reference" and extraction is None and (preset_id is None or presets.reference_extraction(preset_id) is None):
         raise InvestigationError("A saved reference extraction exists only for the built-in presets.", 422)
     if mode == "user" and extraction is None:
         raise InvestigationError("Manual mode needs the claims you entered.", 422)
@@ -301,7 +301,12 @@ def _stage_extract(inv: Investigation) -> dict:
         meta["provider"] = get_provider().name
         inv.ai_calls.append({"purpose": "extraction", **meta})
     elif inv.mode == "reference":
-        ext = presets.reference_extraction(inv.preset_id)
+        if inv.user_extraction is not None:      # benchmark fixtures (not reachable through the API)
+            ext = inv.user_extraction.model_copy(deep=True)
+            for s in ext.statements:
+                s.origin = "reference"
+        else:
+            ext = presets.reference_extraction(inv.preset_id)
         meta = {"source": "reference", "extractor": "saved reference extraction (developer-written, not AI)", "model": None}
     else:
         ext = inv.user_extraction.model_copy(deep=True)

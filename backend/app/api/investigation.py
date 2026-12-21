@@ -62,6 +62,8 @@ class CreateRequest(BaseModel):
 @router.post("/investigations")
 def investigation_create(body: CreateRequest, x_mw_session: Optional[str] = Header(None)):
     sid = sid_of(x_mw_session)
+    if body.extraction is not None and body.mode != "user":
+        raise HTTPException(422, "Claims you supply are always labelled as entered by you (mode 'user').")
     doc_id, ds_id = body.document_id, body.dataset_id
     if body.preset_id:
         p = presets.get(body.preset_id)
