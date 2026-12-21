@@ -21,7 +21,8 @@ _NUM = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?<![\w.,])\d+(?:\.\d
 
 
 def fint(n: Optional[int]) -> str:
-    return "—" if n is None else f"{n:,}"
+    # int() first: format(Fraction, ",") is only supported from Python 3.13 (production runs 3.12)
+    return "—" if n is None else f"{int(n):,}"
 
 
 def fpct(x: Optional[float], d: int = 1) -> str:

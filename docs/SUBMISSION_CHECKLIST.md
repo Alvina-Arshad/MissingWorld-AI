@@ -1,5 +1,36 @@
 # Submission checklist
 
+## P3 (final release) status, 2026-12-22
+
+- [x] **Autonomous Investigation, the 24th page.**
+  - Multi-claim AI extraction and the typed constraint compiler.
+  - Material-only clarification and conditional results.
+  - The bounded Evidence Discovery Agent: 29 tools, an optional AI planner, 8 cross-engine checks, a traced report and signed certificates.
+  - The Halvern guided case and 5 focused presets with ground truth.
+  - Overview entry points: **Start guided investigation** and **Investigate my own evidence**.
+- [x] **Security.** CSP, Permissions-Policy, rate limits, the in-flight cap, malformed-header rejection, Ed25519 signing (secret from the environment only) and run-error guards.
+- [x] **Tests.**
+  - 489 backend tests: 488 passed, 1 runs only with a signing key and passes then.
+  - 4 unit tests.
+  - 29 browser tests, including axe-core and CSP checks on all 24 pages.
+  - UI audit at 7 sizes.
+- [x] **Benchmarks.**
+  - Compiler 1,620 / 1,620; consistency 1,398 pass / 0 fail; D 36 / 36.
+  - Live C 29/36 vs A 28/36. Every earlier run file is kept (BENCHMARK_REPORT §20–23).
+- [x] **Docs.** AUTONOMOUS_INVESTIGATION and CONSTRAINT_COMPILER are new. README, ARCHITECTURE, BENCHMARK_REPORT, TEST_REPORT, SECURITY, PERFORMANCE_REPORT, KNOWN_LIMITATIONS, DEPLOYMENT, both Devpost drafts, the DEMO_SCRIPT and the TECHNICAL_REPORT (md and pdf) are updated.
+- [x] **Assets.** `docs/screenshots/final/` (10 screenshots with captions and order) and `docs/architecture-final.svg` / `.png`.
+- [ ] **Release.**
+  - Merge to `main`, with CI green.
+  - Owner: add `MW_SIGNING_KEY` on Render and run a Manual Deploy (DEPLOYMENT.md, P3 section).
+  - Verify production and redeploy Deployxa.
+  - Tag `v1.0.0-competition`.
+
+**Owner actions for submission:**
+
+- [ ] **Confirm the deadlines.** Devpost pages returned 403 to automated checks, so the deadlines could not be confirmed. One secondary source dates SLAY HACKS' deadline to December 7. Check both pages yourself.
+- [ ] Record the video, then submit both entries yourself (see "Needs the owner" below).
+
+
 ## Done (verified in this repository, 2026-12-21)
 
 - [x] **P0 and P1.** All 12 P0 modules and the 4 P1 modules, unchanged.

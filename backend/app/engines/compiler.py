@@ -91,6 +91,11 @@ def _num(value: str) -> Optional[Fraction]:
     return ns[0] if len(ns) == 1 else None
 
 
+def _fmt(x: Fraction) -> str:
+    """Thousands separators for a Fraction on every supported Python (format(Fraction, ',') needs 3.13)."""
+    return f"{int(x):,}" if x.denominator == 1 else str(x)
+
+
 _WHOLE = re.compile(r"\b(all|every|entire|whole|total|overall population)\b", re.I)
 
 
@@ -196,7 +201,7 @@ def dimensions(ext: Extraction) -> list[Dimension]:
         seen.add(s.id)
         lab = labels.get(s.group, s.group)
         dims.append(Dimension(f"scope:{s.id}", "scope",
-                              f"Only {min(known):,} of {max(sizes):,} outcomes in {lab} are known. Does '{s.value}' describe all of {lab}, "
+                              f"Only {_fmt(min(known))} of {_fmt(max(sizes))} outcomes in {lab} are known. Does '{s.value}' describe all of {lab}, "
                               f"or only those whose outcome is known?",
                               [{"id": "as_extracted", "label": describe_quantity(s.quantity, lab, ext.outcome_label)},
                                {"id": "alternative", "label": describe_quantity(ALT_QUANTITY[s.quantity], lab, ext.outcome_label)}],

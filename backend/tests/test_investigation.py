@@ -628,3 +628,18 @@ def test_ai_flagged_respondent_reading_keeps_its_default():
     from app.engines import compiler as C
     r = C.clarify(_elstree(quantity="observed_positive_rate", flagged=True), None, {})
     assert next(x for x in r["dimensions"] if x["key"] == "scope:s3")["default"] == "as_extracted"
+
+
+def test_number_formatting_never_relies_on_fraction_format_support():
+    """format(Fraction, ',') raises before Python 3.13; production runs 3.12."""
+    from fractions import Fraction
+    from app.engines.compiler import _fmt
+    from app.investigation.report import fint
+    assert _fmt(Fraction(4000)) == "4,000" and fint(Fraction(1488)) == "1,488" and fint(None) == "—"
+    import inspect
+    from app.engines import compiler, consistency
+    from app.investigation import report
+    for mod in (compiler, consistency, report):
+        src = inspect.getsource(mod)
+        # every thousands-separator format in these modules is applied to an int() or to a known-int field
+        assert "min(known):," not in src and "max(sizes):," not in src
