@@ -97,9 +97,10 @@
 - **Free hosting.** The public demo (https://missingworld-ai.onrender.com) is a free Render instance.
   - It sleeps after 15 idle minutes; the next request takes about a minute.
   - Sessions live in memory, so a restart or redeploy clears investigations in progress.
-  - The Deployxa project still serves only the static frontend (its builds ignore the Dockerfile). See DEPLOYMENT.md.
+  - Deployxa hosts only the static frontend (its builds ignore the Dockerfile), and that frontend calls the Render API. Deployxa's static hosting sends no Content-Security-Policy header; the Render site and API do. See DEPLOYMENT.md.
+  - On the free host, a full investigation takes about 25 s (about 2.4 s locally).
 - **No accounts, persistence or sharing.** This is deliberate: there's no fake authentication.
-- **Not formally audited.** Accessibility is tested with axe-core and keyboard checks on all 23 pages, but isn't formally audited. Screen readers haven't been tested.
+- **Not formally audited.** Accessibility is tested with axe-core and keyboard checks on all 24 pages, but isn't formally audited. Screen readers haven't been tested.
 - **Small screens.** On phones, long preset titles in drop-down menus are truncated by the browser, and wide tables scroll sideways inside their card.
 - **Security self-assessment only.** CSP, rate limits and an in-flight cap are in place (P3), but they are in-process and were reviewed only by the developer. Rate limits are per session and per proxy address on Render (the client address is not trusted). See SECURITY.md.
 - **Not a certification.** The Integrity Report and replay bundles are reproducibility artifacts, not statistical, legal or scientific certifications.

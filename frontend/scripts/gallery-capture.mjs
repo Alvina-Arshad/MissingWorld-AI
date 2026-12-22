@@ -4,7 +4,7 @@ const [BASE = "http://127.0.0.1:8011", OUT = "../docs/devpost/gallery/raw"] = pr
 const b = await chromium.launch();
 const ctxOpts = { viewport: { width: 1500, height: 1000 }, deviceScaleFactor: 1.2 };
 const settle = (p, ms = 500) => p.waitForTimeout(ms);
-async function shot(p, name) { await settle(p); await p.screenshot({ path: `${OUT}/${name}.png` }); console.log(name); }
+async function shot(p, name) { for (const x of await p.getByRole("button", { name: "Dismiss notification" }).all()) await x.click().catch(() => {}); await settle(p); await p.screenshot({ path: `${OUT}/${name}.png` }); console.log(name); }
 async function scrollTo(p, locator, offset = 90) { const el = p.locator(locator).first(); await el.waitFor({ timeout: 30000 }); await el.evaluate((e, o) => { const m = document.querySelector("main"); const y = e.getBoundingClientRect().top + window.scrollY - o; window.scrollTo(0, y); const sc = e.closest("main")?.parentElement; if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop += e.getBoundingClientRect().top - o; }, offset); }
 async function fresh(p) { await p.goto(BASE + "/"); await p.evaluate(() => localStorage.clear()); await p.goto(BASE + "/"); await p.waitForLoadState("networkidle"); }
 async function demo(p) { await fresh(p); await p.getByRole("button", { name: /Open the Aldermoor investigation/ }).click(); await p.getByRole("button", { name: /Confirm specification/ }).click(); await p.getByRole("status").filter({ hasText: "Decision verdict" }).first().waitFor({ timeout: 30000 }); }
@@ -43,6 +43,7 @@ c = await b.newContext(ctxOpts); p = await c.newPage();
 await fresh(p); await nav(p, "Multi-Claim Reality Engine");
 await p.getByRole("button", { name: "Check consistency" }).click();
 await p.locator("main").getByText("11 percentage points").first().waitFor({ timeout: 30000 });
+await p.getByRole("button", { name: "Check consistency" }).waitFor({ timeout: 30000 });
 await shot(p, "09-multiclaim");
 await demo(p); await nav(p, "Adversarial Evidence");
 await p.getByRole("status", { name: "Adversarial result" }).filter({ hasText: "178" }).waitFor({ timeout: 30000 });

@@ -105,7 +105,23 @@ AI latency is set by the provider, not by MissingWorld.
 - **`/run` holds one slot for the whole investigation.** The browser instead calls `/advance` once per step (each well under a second), so interactive users queue per step and are far less affected than this whole-run test suggests.
 - **The 503s are deliberate.** They are the in-flight cap (`MW_MAX_INFLIGHT` 12, `MW_QUEUE_SECONDS` 20) doing its job: shedding load rather than letting requests pile up without limit.
 
-**Production (Render free tier, 0.1 CPU):** measured separately and gently after deployment (`--gentle`: 5 sequential runs and 4 parallel). See "Production" below once recorded. No load test was run against production.
+### Production (Render free tier), measured 2026-12-22
+
+`--gentle` run against `https://missingworld-ai.onrender.com` on commit `8f1e592`, raw output in `benchmarks/results/p3_performance_production.json`. The run is the same as the local one: Halvern, reference extraction, no AI, minimum correction accepted. The service was already awake, so no cold start is included.
+
+| Load | Runs | Median | p95 | Completed | Throughput |
+|---|---|---|---|---|---|
+| warm-up | 1 | 25.3 s | — | 1 / 1, 0 failed checks | — |
+| sequential | 5 | 25.1 s | 25.5 s | 5 / 5, 0 failed checks | about 2.4 / min |
+| 4 parallel clients | 4 | 96.7 s | 98.2 s | 4 / 4, 0 failed checks, identical verdicts | 2.4 / min |
+| `GET /api/health` | 3 | 246 ms | 251 ms | — | — |
+
+**Reading:**
+
+- **A full investigation takes about 25 s on production,** against 2.4 s locally. That is roughly 10 times slower, which is what the free instance's CPU share predicts. Throughput is still flat, because Z3 work is serialised.
+- **Under load, results stay correct.** Four simultaneous investigations queued and all completed, with the same verdict and 0 failed checks.
+- **This is a whole-run test.** In the browser, each agent step is its own request, so the page shows progress step by step instead of waiting 25 s in silence.
+- **Not measured on production:** a load test, or anything that would exhaust the free AI quota.
 
 ## Reproduce
 

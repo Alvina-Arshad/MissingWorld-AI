@@ -19,6 +19,31 @@ Nothing about the service, plan or region changes. One new **secret** is needed.
    - `benchmarks/perf_p3.py <url> production --gentle`: 5 sequential runs and 4 parallel, no load test.
 5. **Deployxa.** Redeploy the static frontend once and check that its pages call the Render API.
 
+## P3 production check (2026-12-22)
+
+Deployed `8f1e592` on Render; the deploy was triggered by adding `MW_SIGNING_KEY` and took 1 min 11 s. Raw outputs from this check are summarised here. The performance numbers are in `benchmarks/results/p3_performance_production.json`.
+
+- **Version and signing:** `/api/version` reports commit `8f1e592`, compiler `mc-compile/1.0`, extractor `mc-extract/1.0`, agent `evidence-agent/1.0`, verifier `1.1.0` and `certificate_signer` `a583bf29c27deb21`. `/api/certificates/signing-key` reports configured, valid and official.
+- **Headers:** CSP (`default-src 'self'` …), `permissions-policy`, `referrer-policy: no-referrer`, `x-content-type-options: nosniff` and `x-frame-options: SAMEORIGIN`.
+- **Halvern workflow through the API** (reference extraction, set aside s15): completed. The report contains 23–98%, 1,488 / 1,800, 148 and 78,100; 8 of 8 cross-engine checks pass; number tracing passes. `report.md` downloads as `text/markdown` with an attachment header, and `report` returns JSON.
+- **Certificates:** all 4 verify through `/api/certificates/verify` with authenticity *official*. The standalone verifier (`docs/certificates/verify_certificate.py`) agrees: exit 0 for the corrected-model and adversarial certificates, and exit 3 (nothing failed, some parts solver-reported) for the reported-model and decision certificates. A copy with one number changed fails with exit 1 and *invalid_signature*.
+- **Session isolation:** a second session gets 404 on another session's investigation, report and certificates.
+- **Live Gemini:** one Halvern investigation in AI mode with consent. `gemini-3.5-flash-lite` extracted 24 statements in 4.8 s (1,196 prompt and 2,225 output tokens). The agent found the same contradiction and the call is recorded in the report.
+- **AI quota exhaustion:** not triggered on production, to keep the free quota for judges. The behaviour (model fallback, then `quota_exceeded` while deterministic features keep working) is covered by the backend tests.
+- **Browser tests against production:** 27 of 29 pass, including the Halvern test that clicks every certificate's Verify button and axe-core on all 24 pages. The 2 failures assert that AI buttons are disabled on a server without a key; in production they are correctly enabled.
+- **Performance (`--gentle`):** median 25.1 s per full investigation, sequential (5 runs); 4 parallel runs all completed in about 97 s each with identical verdicts and 0 failed checks.
+
+## Deployxa: static frontend calling the Render API (verified 2026-12-22)
+
+Deployment `v7` of the existing Deployxa project. The CLI was logged in with the token from `.env` (`deployxa login --token`, never printed).
+
+- **Upload:** a `.tar.gz` built with the CLI's own exclusion rules (`.env`, `.env.*`, `.git`, `node_modules`, `.deployxa` and everything in `.gitignore`). Before upload it was checked: 382 files, no `.env`, and none of the three secrets or any `AIza…` pattern in any file. The CLI crashed while tracking the build (`Cannot read properties of undefined (reading 'id')`), but `deployxa deployments` showed v7 go through BUILDING and DEPLOYING to SUCCESS in about 4 minutes.
+- **Bundle:** the served JS contains the Render API origin (the hostname mapping in `frontend/src/lib/api.ts`) and no secrets.
+- **CORS:** a preflight from `https://missingworld-ai.deployxa.online` gets 200 with that exact origin allowed. A preflight from a foreign origin gets 400 with no `Access-Control-Allow-Origin`.
+- **Deep links** such as `/reality`, `/investigate` and `/certificates` return the app.
+- **Browser tests against the Deployxa URL:** 26 of 29 pass, including the full Halvern investigation with certificate verification, all P2 and P3 tests, and axe-core on all 24 pages. Failures: the 2 tests that expect a server without an AI key, and the CSP test. **Deployxa's static hosting sends no Content-Security-Policy header** (it is served through Cloudflare). The API on Render keeps all its headers.
+- **Sponsor prize eligibility isn't claimed.** The prize rules couldn't be read, and hosting a frontend doesn't by itself establish eligibility.
+
 
 ## P2 production check (2026-12-21)
 
@@ -138,7 +163,7 @@ Sponsor-prize eligibility isn't claimed. The prize rules couldn't be read (the D
 
 ## Option C: Deployxa frontend + Render backend (split hosting)
 
-**Technically viable, and verified locally. Not yet verified on Deployxa.**
+**Verified on Deployxa on 2026-12-22** (see the section near the top). The notes below are from the local check on 2026-12-20.
 
 How it works:
 

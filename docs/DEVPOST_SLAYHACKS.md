@@ -4,7 +4,9 @@
 
 **Links**
 - Live demo: https://missingworld-ai.onrender.com. It's a free instance, so the first request after idle time can take about a minute. Click **Start guided investigation**.
-- Source: https://github.com/Alvina-Arshad/MissingWorld-AI (MIT)
+- Same app on Deployxa: https://missingworld-ai.deployxa.online (static frontend served by Deployxa, calling the Render API)
+- Source: https://github.com/Alvina-Arshad/MissingWorld-AI (MIT), release tag `v1.0.0-competition`
+- Judges' brief (12-page PDF): `docs/devpost/MissingWorld_AI_Alvina_SLAY_HACKS_2026.pdf`, which includes five-minute verification instructions
 - Video: *(add after recording, following `docs/DEMO_SCRIPT.md`)*
 
 ## Inspiration
@@ -59,10 +61,10 @@ Underneath are 23 more pages from earlier phases, each usable on its own:
 | Deterministic pipeline on 36 frozen report scenarios | 36 / 36 |
 | Earlier engines (multi-claim, adversarial, decision, sensitivity) | 26,412 / 26,412 |
 
-- **Tests:**
-  - 489 backend tests, including property-based, concurrency, security and RFC 8032 signature vectors;
-  - 29 browser tests;
-  - 4 unit tests.
+- **Tests (2026-12-22):**
+  - 491 backend tests pass, including property-based, concurrency, security and RFC 8032 signature vectors;
+  - 29 of 29 browser tests pass locally, including axe-core accessibility and CSP checks on all 24 pages;
+  - 4 of 4 unit tests pass.
 
 ## Measured, not claimed: the live AI benchmark
 
@@ -85,7 +87,21 @@ We ran 36 frozen scenarios against brute-force ground truth with the same Gemini
 - it never failed on quota;
 - every number is traced, and every result is certified.
 
+**Historical, earlier version (2026-12-20, 48 single-claim scenarios):** the same Gemini model was correct in 28 of 46 answered runs alone and 40 of 45 with MissingWorld's tools. Unsupported conclusions fell from 14 to 2.
+
 **Its 7 errors are explained in the benchmark report.** 5 come from a schema limitation that we document rather than tuned around. Two fixes were made after seeing live results, and we say which.
+
+## Verified in production (2026-12-22)
+
+On the live site, running commit `8f1e592`:
+
+- **Workflow:** the full Halvern investigation completed through the public API, with the same numbers as the reference run (23–98%, 1,488 / 1,800, 148, 78,100). The Markdown and JSON exports downloaded.
+- **Certificates:** all 4 are signed by the official key (`a583bf29c27deb21`) and verified by the server and by the standalone verifier. A tampered copy fails.
+- **Live AI:** one Gemini extraction of the Halvern report gave 24 statements in about 5 s (3,421 tokens), and the agent found the same contradiction.
+- **Security and isolation:** security headers (CSP, Permissions-Policy, nosniff, frame and referrer policies) are present, and a second session gets 404 for another session's investigation.
+- **Browser tests:** 27 of 29 pass against production. The other 2 expect a server with no AI key, so they fail there by design.
+- **Speed:** about 25 s per full investigation on the free host, and 4 simultaneous runs all completed with identical results.
+- **Deployxa:** the Deployxa frontend passed 26 of 29 browser tests with every API call going to Render. The 3 failures are the same 2 by-design tests plus a CSP-header test, because Deployxa's static hosting doesn't send that header.
 
 ## Responsible AI
 

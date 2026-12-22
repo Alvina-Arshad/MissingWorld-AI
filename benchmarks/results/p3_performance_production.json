@@ -1,0 +1,63 @@
+{
+ "base": "https://missingworld-ai.onrender.com",
+ "label": "production",
+ "gentle": true,
+ "started_at": "2026-12-22T11:31:07Z",
+ "warmup": {
+  "ms": 25344.34295799656,
+  "state": "completed",
+  "verdict": "contradiction_not_established",
+  "checks_failed": 0,
+  "steps": 27
+ },
+ "sequential": {
+  "n": 5,
+  "p50_ms": 25115.5,
+  "p95_ms": 25512.5,
+  "max_ms": 25512.5,
+  "mean_ms": 24980.9,
+  "states": [
+   "completed"
+  ],
+  "verdicts": [
+   "contradiction_not_established"
+  ],
+  "checks_failed": 0,
+  "steps": 27
+ },
+ "parallel": [
+  {
+   "workers": 4,
+   "runs": 4,
+   "wall_ms": 98237.0,
+   "n": 4,
+   "p50_ms": 96710.6,
+   "p95_ms": 98235.1,
+   "max_ms": 98235.1,
+   "mean_ms": 95924.3,
+   "all_completed": true,
+   "states": {
+    "completed": 4
+   },
+   "identical_verdicts": true,
+   "checks_failed": 0,
+   "throughput_per_min": 2.4
+  }
+ ],
+ "endpoints": {
+  "GET /api/health": {
+   "n": 3,
+   "p50_ms": 246.3,
+   "p95_ms": 251.1,
+   "max_ms": 251.1,
+   "mean_ms": 239.7
+  },
+  "GET /api/investigations/presets": {
+   "n": 3,
+   "p50_ms": 242.2,
+   "p95_ms": 243.8,
+   "max_ms": 243.8,
+   "mean_ms": 239.7
+  }
+ }
+}

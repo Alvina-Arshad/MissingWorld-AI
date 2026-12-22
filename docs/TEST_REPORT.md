@@ -4,23 +4,32 @@ These are the latest local results, from **2026-12-22** on macOS arm64 with Pyth
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend unit, property, API, concurrency, security and signature tests | `cd backend && .venv/bin/python -m pytest -q` | **488 passed, 1 skipped** in 105 s (P0: 93, P1: 185, P2: 379 total, P3: +110), with `MW_Z3_STRICT=1`. The skipped test runs only when a signing key is configured; with the local key it passes (`tests/test_signing.py`: 13 / 13). |
+| Backend unit, property, API, concurrency, security and signature tests | `cd backend && .venv/bin/python -m pytest -q` | **491 passed** in 76 s (re-run 2026-12-22 after the certificate fix in `8f1e592`; P0: 93, P1: 185, P2: 379 total, P3: +112), with `MW_Z3_STRICT=1`. One signing test runs only when a signing key is configured. The local `.env` has one, so it ran; without a key it is skipped. |
 | Frontend unit tests | `cd frontend && npm test` | **4 passed** |
 | Type check and production build | `cd frontend && npx tsc --noEmit && npm run build` | **clean** |
 | Browser end-to-end, accessibility and CSP | `cd frontend && npx playwright test` | **29 passed** in 2.0 min (P2: 25; P3: +3 autonomous investigation, +1 CSP on all 24 pages). axe-core: no serious or critical violations on any of the 24 pages. |
 | UI layout audit | `node frontend/scripts/ui-audit.mjs <url>` | 24 pages × 7 sizes (1920×1080 down to 320×640): no page-level horizontal overflow. Controls outside the viewport occur only inside tables that scroll sideways on purpose (Data Workspace at ≤ 768 px, Scenario Builder at 320 px). |
 | Deterministic benchmarks | all P0–P2 runners, plus `run_p3_benchmarks.py` | all agree with their references (see BENCHMARK_REPORT.md) |
 
+## Against production (2026-12-22, commit `8f1e592`)
+
+| Target | Result |
+|---|---|
+| `https://missingworld-ai.onrender.com` | **27 of 29 passed** (6.5 min). The 2 failures are `p1.spec.ts` tests that assert AI buttons are disabled on a server without a key; in production they are correctly enabled. |
+| `https://missingworld-ai.deployxa.online` (frontend calling the Render API) | **26 of 29 passed** (6.0 min). The same 2, plus the CSP test: Deployxa's static hosting sends no CSP header. |
+
+The production run includes the Halvern test, which clicks every certificate's **Verify** button and expects no failure, and axe-core on all 24 pages.
+
 ## P3 additions (2026-12-22)
 
-### Backend (+110, total 489)
+### Backend (+112, total 491)
 
 | File | Tests | Covers |
 |---|---|---|
-| `test_investigation.py` | 68 | compiler grounding, typing and rejection; partitions, periods and rounding; material vs immaterial questions; the denominator safeguard and conservative scope defaults; presets and ground truth; orchestrator states, pauses, repair, cancel, retry and re-run; fake provider; AI planner validation (unknown tools dropped); API session isolation; parallel runs |
+| `test_investigation.py` | 69 | compiler grounding, typing and rejection; partitions, periods and rounding; material vs immaterial questions; the denominator safeguard and conservative scope defaults; presets and ground truth; orchestrator states, pauses, repair, cancel, retry and re-run; fake provider; AI planner validation (unknown tools dropped); API session isolation; parallel runs |
 | `test_consistency_checks.py` | 19 | sensitivity label mapping, no-missing-outcome case, unknown statuses never pass, tipping-point minimality, checks skipped (never passed) without results |
 | `test_security_p3.py` | 10 | CSP on the API and SPA, the Swagger exception, malformed Content-Length, rate limit 429 with Retry-After, per-session separation, in-flight cap 503, queueing for a slot, release after errors, forwarded-for trust, invalid session headers |
-| `test_signing.py` | 13 | RFC 8032 test vectors, agreement with `cryptography` on random keys, malformed inputs, unsigned and unlisted-key outcomes, official key via `--trusted-key`, resealed tampering breaks the signature, swapped keys, bad blocks, CLI, endpoint never exposes the seed, bad configuration issues unsigned |
+| `test_signing.py` | 14 | RFC 8032 test vectors, agreement with `cryptography` on random keys, malformed inputs, unsigned and unlisted-key outcomes, official key via `--trusted-key`, resealed tampering breaks the signature, swapped keys, bad blocks, CLI, endpoint never exposes the seed, bad configuration issues unsigned; certificates survive a JavaScript JSON round trip (integral floats, the `8f1e592` fix) |
 
 ### Browser (+4, total 29)
 

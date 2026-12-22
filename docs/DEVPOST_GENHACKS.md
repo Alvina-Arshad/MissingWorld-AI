@@ -4,8 +4,10 @@
 
 **Links**
 - Live demo: https://missingworld-ai.onrender.com. It's a free instance, so the first request after idle time can take about a minute. Click **Start guided investigation**.
-- Source: https://github.com/Alvina-Arshad/MissingWorld-AI (MIT)
-- Video: *(add after recording)*
+- Same app on Deployxa: https://missingworld-ai.deployxa.online (static frontend served by Deployxa, calling the Render API)
+- Source: https://github.com/Alvina-Arshad/MissingWorld-AI (MIT), release tag `v1.0.0-competition`
+- Judges' brief (12-page PDF): `docs/devpost/MissingWorld_AI_Alvina_SLAY_HACKS_2026.pdf`, which includes five-minute verification instructions
+- Video: *(add after recording, following `docs/DEMO_SCRIPT.md`)*
 
 ## The problem
 
@@ -69,13 +71,21 @@ We ran 36 frozen scenarios against brute-force ground truth, with the same model
 - **5 rounding scenarios.** Gemini modelled "27 inspected parts" as a sample of a larger population. Our schema can't put a decision on a sample, so this is documented, not tuned away.
 - **2 ambiguous-denominator scenarios.** These were fixed afterwards with a conservative default. That fix is unit-tested but not re-measured live, to save quota for judges.
 
-**Earlier evidence (P2 Reliability Lab, 48 frozen scenarios, the same model alone vs with tools):** 60.9% → 88.9%, and unsupported conclusions 14 → 2.
+**Historical, earlier version (Reliability Lab, 2026-12-20, 48 frozen single-claim scenarios, the same model alone vs with tools):** 28 of 46 answered runs correct (60.9%) → 40 of 45 (88.9%). Unsupported conclusions fell from 14 to 2.
 
 **On the deterministic side:**
 
 - compiler 1,620 / 1,620 against brute force;
 - 0 cross-engine disagreements in 200 full autonomous runs;
 - 36 / 36 with validated inputs.
+
+## Verified on the live agent (2026-12-22, commit `8f1e592`)
+
+- **Workflow:** the full investigation runs through the public API with the reference numbers: 8 of 8 cross-engine checks, 4 signed certificates verified by the standalone verifier. A tampered certificate fails.
+- **Live AI:** one live Gemini extraction gave 24 statements in about 5 s (3,421 tokens). The agent reached the same contradiction, and the report records the call with its model and token use.
+- **Isolation:** another session gets 404 for this session's investigation.
+- **Browser tests:** 27 of 29 pass on production. The other 2 expect a server without an AI key.
+- **Speed:** about 25 s per full investigation on the free host. 4 parallel runs all completed with identical results.
 
 ## Responsible and secure by design
 
@@ -96,4 +106,4 @@ We ran 36 frozen scenarios against brute-force ground truth, with the same model
 
 ## Built with
 
-gemini · python · fastapi · pydantic · z3 · pandas · duckdb · cryptography · react · typescript · vite · tailwindcss · react-flow · recharts · playwright · axe-core · docker · render
+gemini · python · fastapi · pydantic · z3 · pandas · duckdb · cryptography · react · typescript · vite · tailwindcss · react-flow · recharts · playwright · axe-core · docker · render · deployxa
