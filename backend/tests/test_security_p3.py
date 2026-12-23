@@ -94,3 +94,11 @@ def test_requests_queue_for_a_slot_instead_of_failing(monkeypatch):
     t = time.monotonic()
     r = client.post("/api/compiler/compile", json={}, headers={"X-MW-Session": "queue-test-00001"})
     assert r.status_code != 503 and time.monotonic() - t >= 0.25
+
+
+@pytest.mark.skipif(not __import__("app.main", fromlist=["STATIC"]).STATIC.exists(), reason="frontend not built")
+def test_index_html_is_revalidated_so_redeploys_are_picked_up():
+    for path in ("/", "/investigate", "/index.html"):
+        r = client.get(path)
+        assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+        assert r.headers.get("cache-control") == "no-cache", path

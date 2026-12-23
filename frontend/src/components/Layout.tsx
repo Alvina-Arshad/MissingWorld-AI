@@ -4,6 +4,7 @@ import { Bot,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import PageBoundary from "./PageBoundary";
 import { useInv } from "../state/Investigation";
 import { Logo } from "./Logo";
 import { Modal, Toaster } from "./ui";
@@ -181,7 +182,7 @@ export default function Layout() {
           <NavLink to="/methodology" className="btn-ghost btn-sm" aria-label="Help and methodology"><HelpCircle size={16} /></NavLink>
         </header>
         <main id="main" tabIndex={-1} className="flex-1 min-w-0 p-4 md:p-6 outline-none pb-40 sm:pb-24">
-          <Outlet />
+          <PageBoundary key={loc.pathname}><Outlet /></PageBoundary>
         </main>
       </div>
       <Modal open={switchTo !== null} onClose={() => setSwitchTo(null)} title="Replace current investigation?"

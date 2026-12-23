@@ -1215,6 +1215,7 @@ if STATIC.exists():
         if path.startswith("api/"):
             raise HTTPException(404, "Not found")
         f = (STATIC / path).resolve()
-        if path and f.is_file() and STATIC.resolve() in f.parents:
+        if path and f.is_file() and STATIC.resolve() in f.parents and f.name != "index.html":
             return FileResponse(f)
-        return FileResponse(STATIC / "index.html")
+        # index.html names the current hashed bundles; revalidate it so a redeploy is picked up at once.
+        return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})

@@ -134,3 +134,18 @@ test("CSP: no Content-Security-Policy violations on any page, charts render", as
   await expect(page.locator("main svg.recharts-surface").first()).toBeVisible({ timeout: 20_000 });
   expect(violations, violations.join("\n")).toEqual([]);
 });
+
+test("a page whose code fails to load shows a recovery message, never a blank screen", async ({ page }) => {
+  // Simulates a tab opened before a redeploy: the old page file no longer exists on the server.
+  await fresh(page);
+  let loads = 0;
+  page.on("load", () => { loads++; });
+  await page.route(/\/assets\/Investigate-[^/]*\.js$/, (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Autonomous Investigation" }).click();
+  await expect(page.getByText("This page could not be loaded")).toBeVisible({ timeout: 20_000 });
+  expect(loads).toBeGreaterThanOrEqual(1); // reloaded once to fetch the current version, then stopped
+  await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+  await page.unroute(/\/assets\/Investigate-[^/]*\.js$/);
+  await page.getByRole("button", { name: "Reload" }).click();
+  await expect(page.getByRole("heading", { name: "Autonomous Investigation", level: 1 })).toBeVisible({ timeout: 20_000 });
+});
