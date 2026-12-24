@@ -8,7 +8,12 @@ async function shot(p, name) { for (const x of await p.getByRole("button", { nam
 async function scrollTo(p, locator, offset = 90) { const el = p.locator(locator).first(); await el.waitFor({ timeout: 30000 }); await el.evaluate((e, o) => { const m = document.querySelector("main"); const y = e.getBoundingClientRect().top + window.scrollY - o; window.scrollTo(0, y); const sc = e.closest("main")?.parentElement; if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop += e.getBoundingClientRect().top - o; }, offset); }
 async function fresh(p) { await p.goto(BASE + "/"); await p.evaluate(() => localStorage.clear()); await p.goto(BASE + "/"); await p.waitForLoadState("networkidle"); }
 async function demo(p) { await fresh(p); await p.getByRole("button", { name: /Open the Aldermoor investigation/ }).click(); await p.getByRole("button", { name: /Confirm specification/ }).click(); await p.getByRole("status").filter({ hasText: "Decision verdict" }).first().waitFor({ timeout: 30000 }); }
-const nav = (p, label) => p.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: label }).click();
+async function nav(p, label) {   // opens closed sidebar groups first, as a user would
+  const primary = p.getByRole("navigation", { name: "Primary" }); const link = primary.getByRole("link", { name: label, exact: true });
+  const closed = primary.getByRole("button", { expanded: false });
+  for (let i = 0; i < 8 && !(await link.isVisible()) && (await closed.count()) > 0; i++) await closed.first().click();
+  await link.click();
+}
 
 // Halvern flow
 let c = await b.newContext(ctxOpts); let p = await c.newPage();
@@ -24,7 +29,7 @@ await p.getByTestId("set-aside-s15").click();
 await p.waitForFunction(() => document.querySelector('[data-testid="verdict"]')?.textContent?.includes("not established"), null, { timeout: 60000 });
 await p.evaluate(() => window.scrollTo(0, 0));
 await shot(p, "02-verdict");
-const v = p.getByRole("button", { name: "Verify" });
+const v = p.locator("main").getByRole("button", { name: "Verify", exact: true });
 for (let i = 0; i < await v.count(); i++) { await v.nth(i).click(); await settle(p, 900); }
 await scrollTo(p, "text=Cross-engine checks", 80);
 await shot(p, "06-checks-certificates");

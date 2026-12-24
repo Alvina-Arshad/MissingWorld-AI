@@ -51,7 +51,7 @@ Every label and number below was checked on the production site on 2026-12-22 (c
 
 - **The server is slow to wake:** keep the first clip on the Overview while it wakes, then cut.
 - **The agent is still running:** the steps appear one at a time. Wait, and they will finish.
-- **Optional live AI scene (adds about 20 s):** tick the consent box under **Investigate my own evidence**, then click **Run with live AI extraction** on the Halvern card. On production, Gemini (gemini-3.5-flash-lite) extracted 24 statements in about 5 s and the agent found the same contradiction. The free-tier Gemini quota can run out, so record this scene separately and drop it if it fails. Don't fake it.
+- **Optional live AI scene (adds about 20 s):** on the Halvern card, tick **Send this synthetic report's text to gemini (…) for live claim extraction**, then click **Run with live AI extraction**. On production, Gemini (gemini-3.5-flash-lite) extracted 24 statements in about 5 s and the agent found the same contradiction. The free-tier Gemini quota can run out, so record this scene separately and drop it if it fails. Don't fake it.
 
 ## Numbers used (from the live app; verify them on screen while recording)
 
