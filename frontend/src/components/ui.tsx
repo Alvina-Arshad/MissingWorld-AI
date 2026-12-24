@@ -1,6 +1,6 @@
-import { AlertTriangle, CheckCircle2, CircleHelp, Info, Loader2, ShieldAlert, X, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleHelp, Info, Loader2, RotateCcw, ShieldAlert, X, XCircle } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useInv } from "../state/Investigation";
 import { VERDICTS } from "../lib/types";
 
@@ -115,21 +115,60 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
   return <span className="inline-flex items-center gap-2 text-ink2" role="status"><Loader2 size={15} className="animate-spin" aria-hidden />{label}</span>;
 }
 
-/** Shown on analysis pages when the deterministic analysis is not yet available. */
+/** What each dataset-analysis page does and needs: used for its empty state. */
+const TOOL_HELP: Record<string, { does: string; needs: string }> = {
+  "/population": { does: "Shows which members of the reference population are missing from the observed data, and how they differ from those who answered.", needs: "a reference population and the observed responses, linked by a shared ID" },
+  "/reality": { does: "Builds the most optimistic and most pessimistic outcomes that are both consistent with exactly the same observed evidence.", needs: "a confirmed claim with known population size and observed outcomes" },
+  "/adversarial": { does: "Searches for the strongest alternative explanation of the missing outcomes that still satisfies every hard constraint.", needs: "a confirmed claim and its observed data" },
+  "/tipping": { does: "Finds how many unknown outcomes would have to go each way before the reported conclusion flips.", needs: "a confirmed claim with a decision threshold" },
+  "/sensitivity": { does: "Varies each assumption about the missing data and shows which ones the conclusion actually depends on.", needs: "a confirmed claim and its assumptions" },
+  "/robustness": { does: "Checks whether the decision survives across every feasible world, not just the reported one.", needs: "a confirmed claim with a decision threshold" },
+  "/decision": { does: "Compares actions under uncertainty using the costs and losses you specify, across all feasible outcomes.", needs: "a confirmed claim with a decision threshold" },
+  "/optimizer": { does: "Ranks which additional evidence would narrow the uncertainty most for the least collection effort.", needs: "a confirmed claim and its observed data" },
+  "/repair": { does: "Proposes the smallest changes to the evidence that would make a contradictory report consistent, kept separate from the original.", needs: "a confirmed claim and its observed data" },
+  "/verification": { does: "Recomputes the reported statistic from the raw rows and reports exact bounds for the full population.", needs: "a confirmed claim mapped to an observed dataset" },
+  "/reports": { does: "Produces an integrity report of the confirmed claim with every number traced to its source.", needs: "a confirmed claim and a completed analysis" },
+  "/graph": { does: "Draws how each conclusion depends on claims, data and assumptions.", needs: "a confirmed claim and a completed analysis" },
+};
+
+/** Shown on dataset-analysis pages when there is no analysis yet: compact, page-specific, only valid actions. */
 export function NeedsAnalysis() {
-  const { claim, analysisError, analyzing, loadDemo, toast } = useInv();
-  if (analyzing) return <Card><div className="py-8 flex justify-center"><Spinner label="Running deterministic analysis…" /></div></Card>;
-  if (analysisError) return <Card><Empty title="Analysis could not run"><span className="text-neg">{analysisError}</span></Empty></Card>;
+  const { claim, analysisError, analyzing, loadDemo, toast, autoInv, demoId, switching } = useInv();
+  const loc = useLocation();
+  const help = TOOL_HELP[Object.keys(TOOL_HELP).find((k) => loc.pathname.startsWith(k)) ?? ""];
+  const [busy, setBusy] = useState(false);
+  const demo = (id: string) => { setBusy(true); loadDemo(id).then(() => toast("Aldermoor demo investigation loaded (synthetic data)")).catch((e) => toast(e.message, "error")).finally(() => setBusy(false)); };
+  if (analyzing || switching) return <Card><div className="py-8 flex justify-center"><Spinner label="Running deterministic analysis…" /></div></Card>;
+  const intro = help && <p className="text-ink2 text-[0.875rem]">{help.does} <span className="text-ink">It needs {help.needs}.</span></p>;
+  if (analysisError) return (
+    <Card><div className="space-y-3" data-testid="needs-analysis">
+      <div className="font-semibold text-ink">The analysis could not run</div>
+      <p className="text-[0.875rem] text-neg">{analysisError}</p>
+      <p className="text-[0.8125rem] text-ink2">If the server restarted, uploaded files and session data are cleared. Reload the investigation, or upload your data again.</p>
+      <div className="flex flex-wrap gap-2">
+        {demoId && <button className="btn-primary" disabled={busy} onClick={() => demo(demoId)}>{busy ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}Reload this investigation</button>}
+        <Link to="/data" className="btn-secondary">Open Data Workspace</Link>
+      </div>
+    </div></Card>);
   return (
     <Card>
-      <Empty title={claim ? "Confirm the claim specification first" : "No investigation loaded"}
-        action={claim ? <Link to="/investigator" className="btn-primary">Review claim</Link> : (
-          <>
-            <button className="btn-primary" onClick={() => loadDemo("aldermoor").then(() => toast("Demo investigation loaded")).catch((e) => toast(e.message, "error"))}>Load demo investigation</button>
-            <Link to="/data" className="btn-secondary">Open Data Workspace</Link>
-          </>)}>
-        {claim ? "Verification only runs after a reviewer confirms the claim, its population scope and the data mapping." : "Load the demonstration or your own data to begin."}
-      </Empty>
+      <div className="space-y-3 max-w-[720px]" data-testid="needs-analysis">
+        {intro}
+        {claim ? (<>
+          <div className="font-semibold text-ink">Confirm the claim specification first</div>
+          <p className="text-[0.8125rem] text-ink2">Analysis only runs after you confirm the claim, its population scope and the data mapping.</p>
+          <div><Link to="/investigator" className="btn-primary">Review claim</Link></div>
+        </>) : (<>
+          <div className="font-semibold text-ink">No dataset investigation loaded</div>
+          <p className="text-[0.8125rem] text-ink2">This page works on one claim checked against row-level data. Load the synthetic Aldermoor demo, or link your own report and data.</p>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-primary" disabled={busy} onClick={() => demo("aldermoor")}>{busy && <Loader2 size={15} className="animate-spin" />}Load demo investigation</button>
+            <Link to="/data" className="btn-secondary">Import my own evidence</Link>
+          </div>
+          {autoInv && <p className="text-[0.75rem] text-muted border-t border-line pt-2">
+            Your autonomous investigation, <Link to="/investigate" className="text-brand hover:underline">{autoInv.title}</Link>, is analysed by the multi-claim engine: its worlds, decision and certificates are in its own report, not on this page.</p>}
+        </>)}
+      </div>
     </Card>
   );
 }

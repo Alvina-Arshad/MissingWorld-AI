@@ -44,6 +44,37 @@ const STATE_TEXT: Record<string, string> = {
   completed: "Completed", partial: "Completed with issues", unsupported: "Unsupported", insufficient_evidence: "Insufficient evidence", invalid_input: "Invalid input",
   solver_timeout: "Solver timed out", solver_unknown: "Solver undecided", quota_exhausted: "AI quota used up", provider_failure: "AI provider failed", cancelled: "Cancelled", internal_error: "Stopped by an internal error",
 };
+/** The seven phases a judge sees; each server state belongs to one. */
+const PHASES = ["Evidence", "Claims", "Confirm", "Analysis", "Contradictions & uncertainty", "Decision", "Verify & export"];
+const PHASE_OF: Record<string, number> = {
+  initialized: 0, ingested: 0, claims_extracted: 1, relationships_identified: 1, ambiguities_identified: 1, constraints_proposed: 1,
+  awaiting_confirmation: 2, compiled: 2, plan_created: 3, executing_tools: 3, awaiting_repair_confirmation: 4, contradictions_analyzed: 4,
+  worlds_generated: 4, decision_analyzed: 5, evidence_recommended: 5, independently_checked: 6, certificate_generated: 6, completed: 6,
+};
+function PhaseStrip({ inv }: { inv: Inv }) {
+  const seen = [inv.state, ...inv.steps.map((s) => s.state_after ?? "")].map((x) => PHASE_OF[x] ?? -1);
+  const reached = Math.max(0, ...seen);
+  const done = inv.state === "completed";
+  const stopped = inv.terminal && !done;
+  return (
+    <ol className="mt-3 flex flex-wrap gap-x-1 gap-y-1.5 text-[0.75rem]" aria-label="Investigation progress" data-testid="phase-strip">
+      {PHASES.map((p, i) => {
+        const st = done || i < reached ? "done" : i === reached ? (stopped ? "stopped" : "current") : "todo";
+        const cls = st === "done" ? "bg-[#E7F2EE] text-pos border-[#C3DDD3]" : st === "current" ? "bg-brand-soft text-brand border-[#C9D9E8] font-semibold"
+          : st === "stopped" ? "bg-critbg text-neg border-[#F1CACA]" : "bg-surface text-muted border-line";
+        return (
+          <li key={p} className="flex items-center gap-1" aria-current={st === "current" ? "step" : undefined}>
+            <span className={`inline-flex items-center gap-1 h-6 px-2 rounded-full border ${cls}`}>
+              <span className="num">{i + 1}</span><span>{p}</span>
+              <span className="sr-only">{st === "done" ? "(done)" : st === "current" ? "(in progress)" : st === "stopped" ? "(stopped here)" : "(not started)"}</span>
+            </span>
+            {i < PHASES.length - 1 && <ChevronRight size={12} className="text-muted" aria-hidden />}
+          </li>);
+      })}
+    </ol>
+  );
+}
+
 const QTY: Record<string, string> = {
   population_size: "size", observed_count: "known outcomes", observed_positive_count: "positives among known", observed_positive_rate: "rate among known",
   population_positive_count: "positives among all", population_positive_rate: "rate among all",
@@ -54,7 +85,7 @@ const fmtInt = (x?: number | null) => (x == null ? "—" : Math.round(x).toLocal
 /* ------------------------------------------------------------------------------------------ */
 export default function Investigate() {
   const app = useInv();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [presets, setPresets] = useState<Preset[]>([]);
   const [docs, setDocs] = useState<DocT[]>([]);
   const [inv, setInv] = useState<Inv | null>(null);
@@ -63,8 +94,18 @@ export default function Investigate() {
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [expired, setExpired] = useState<{ title: string; preset: string | null } | null>(null);
+  const [restoring, setRestoring] = useState(!!app.autoInv && !params.get("preset"));
   const runRef = useRef(false);
   const pauseRef = useRef(false);
+  const titleRef = useRef<string>(app.autoInv?.title ?? "");
+  const { setAutoInv } = app;
+
+  // Leaving the page stops the step loop after its current request; coming back restores and resumes it.
+  useEffect(() => () => { pauseRef.current = true; }, []);
+  useEffect(() => {
+    if (inv) setAutoInv({ id: inv.id, title: titleRef.current || "Investigation", state: inv.state, terminal: inv.terminal });
+  }, [inv?.id, inv?.state, inv?.terminal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     api.get<Preset[]>("/api/investigations/presets").then(setPresets).catch(() => setPresets([]));
@@ -81,8 +122,16 @@ export default function Investigate() {
     let cur = start;
     try {
       while (!cur.terminal && !String(cur.state).startsWith("awaiting") && cur.pending.length > 0 && !pauseRef.current) {
-        const r = await api.post<{ step: Step; investigation: Inv }>(`/api/investigations/${cur.id}/advance`);
-        cur = r.investigation; setInv(cur);
+        try {
+          const r = await api.post<{ step: Step; investigation: Inv }>(`/api/investigations/${cur.id}/advance`);
+          cur = r.investigation;
+        } catch (e) {
+          // A step started before you left this page may still be finishing on the server: wait for it, then carry on.
+          if (!(e instanceof ApiError && /already running a step/i.test(e.message))) throw e;
+          await new Promise((res) => setTimeout(res, 800));
+          cur = await api.get<Inv>(`/api/investigations/${cur.id}`);
+        }
+        setInv(cur);
       }
       if (cur.report_ready) await loadReport(cur.id);
     } catch (e) {
@@ -90,18 +139,37 @@ export default function Investigate() {
     } finally { runRef.current = false; setRunning(false); }
   }, [loadReport]);
 
-  const start = useCallback(async (body: Record<string, unknown>) => {
-    setBusy("start"); setErr(null); setReport(null); pauseRef.current = false; setPaused(false);
+  const start = useCallback(async (body: Record<string, unknown>, title: string) => {
+    setBusy("start"); setErr(null); setReport(null); setExpired(null); pauseRef.current = false; setPaused(false);
     try {
       const i = await api.post<Inv>("/api/investigations", body);
+      titleRef.current = title;
       setInv(i); loop(i);
     } catch (e) { setErr(e instanceof ApiError ? e.message : String(e)); } finally { setBusy(null); }
   }, [loop]);
 
-  useEffect(() => {   // deep link: /investigate?preset=halvern
+  useEffect(() => {   // deep link: /investigate?preset=halvern (an explicit request to start that case)
     const p = params.get("preset");
-    if (p && !inv && presets.some((x) => x.id === p)) start({ preset_id: p, mode: "reference" });
+    const pr = presets.find((x) => x.id === p);
+    if (p && pr && !busy) { setParams({}, { replace: true }); start({ preset_id: p, mode: "reference" }, pr.title); }
   }, [params, presets]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {   // restore the investigation you had open (survives navigation and page refresh)
+    const ref = app.autoInv;
+    if (!ref || params.get("preset")) { setRestoring(false); return; }
+    let live = true;
+    api.get<Inv>(`/api/investigations/${ref.id}`).then((i) => {
+      if (!live) return;
+      titleRef.current = ref.title; setInv(i);
+      if (i.report_ready) loadReport(i.id);
+      if (!i.terminal && !String(i.state).startsWith("awaiting") && i.pending.length > 0) { pauseRef.current = false; loop(i); }
+    }).catch((e) => {
+      if (!live) return;
+      if (e instanceof ApiError && e.status === 404) { setAutoInv(null); setExpired({ title: ref.title, preset: null }); }
+      else setErr(e instanceof ApiError ? e.message : String(e));
+    }).finally(() => live && setRestoring(false));
+    return () => { live = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = async (path: string, body?: unknown, label = path) => {
     if (!inv) return;
@@ -124,9 +192,12 @@ export default function Investigate() {
     <div className="max-w-[1320px] mx-auto">
       <PageHeader title="Autonomous Investigation"
         subtitle="Give the agent a report. It extracts every numeric claim, compiles them into exact constraints, runs the mathematical engines, checks the engines against each other and issues verifiable certificates. It stops to ask you only when an answer depends on it."
-        actions={inv ? <button className="btn-secondary" onClick={() => { pauseRef.current = true; setInv(null); setReport(null); }}><RotateCcw size={15} />New investigation</button> : undefined} />
+        actions={inv ? <button className="btn-secondary" onClick={() => { pauseRef.current = true; setInv(null); setReport(null); setAutoInv(null); titleRef.current = ""; }}><RotateCcw size={15} />New investigation</button> : undefined} />
       {err && <div className="mb-4"><Note tone="crit">{err}</Note></div>}
-      {!inv ? <StartPanel presets={presets} docs={docs} busy={busy === "start"} onStart={start} onUploaded={(d) => setDocs((x) => [...x, d])} toast={app.toast} />
+      {expired && <div className="mb-4" data-testid="inv-expired"><Note tone="warn">
+        Your previous investigation, <b>{expired.title}</b>, is no longer on the server. Investigations are kept for two hours and are cleared when the server restarts. Start it again below; nothing else was lost.</Note></div>}
+      {restoring ? <div className="card p-6 flex items-center gap-2 text-ink2 text-[0.875rem]" role="status"><Loader2 size={16} className="animate-spin" />Restoring your investigation…</div>
+        : !inv ? <StartPanel presets={presets} docs={docs} busy={busy === "start"} onStart={start} onUploaded={(d) => setDocs((x) => [...x, d])} toast={app.toast} />
         : <RunView inv={inv} report={report} running={running} paused={paused} busy={busy} onPause={togglePause} act={act} />}
     </div>
   );
@@ -134,16 +205,21 @@ export default function Investigate() {
 
 /* ------------------------------------------------------------------------------------------ */
 function StartPanel({ presets, docs, busy, onStart, onUploaded, toast }: {
-  presets: Preset[]; docs: DocT[]; busy: boolean; onStart: (b: Record<string, unknown>) => void; onUploaded: (d: DocT) => void; toast: (m: string, k?: "error") => void;
+  presets: Preset[]; docs: DocT[]; busy: boolean; onStart: (b: Record<string, unknown>, title: string) => void; onUploaded: (d: DocT) => void; toast: (m: string, k?: "error") => void;
 }) {
   const [docId, setDocId] = useState("");
   const [consent, setConsent] = useState(false);
+  const [consentH, setConsentH] = useState(false);
   const [planner, setPlanner] = useState(false);
   const [disc, setDisc] = useState<any>(null);
   const [cfg, setCfg] = useState<any>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => { api.get<any>("/api/config").then(setCfg).catch(() => setCfg(null)); }, []);
   useEffect(() => { if (docId) api.post("/api/investigations/disclosure", { document_id: docId }).then(setDisc).catch(() => setDisc(null)); }, [docId]);
+  useEffect(() => {   // /investigate#own or #focused from the Overview
+    const h = window.location.hash.slice(1);
+    if (h && presets.length) document.getElementById(`${h}-t`)?.closest("section")?.scrollIntoView({ block: "start" });
+  }, [presets.length]);
   const featured = presets.find((p) => p.id === "halvern");
   const others = presets.filter((p) => p.id !== "halvern");
   const aiOn = !!cfg?.ai?.configured;
@@ -161,15 +237,23 @@ function StartPanel({ presets, docs, busy, onStart, onUploaded, toast }: {
             <h3 className="font-semibold text-ink">Halvern Institute of Technology: Student Experience Report</h3>
             <p className="text-[0.8125rem] text-ink2 mt-1">{featured.summary}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button className="btn-primary" disabled={busy} onClick={() => onStart({ preset_id: "halvern", mode: "reference" })} data-testid="start-halvern">
+              <button className="btn-primary" disabled={busy} onClick={() => onStart({ preset_id: "halvern", mode: "reference" }, featured.title)} data-testid="start-halvern">
                 {busy ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />}Start guided investigation</button>
-              {aiOn && <button className="btn-secondary" disabled={busy || !consent} onClick={() => onStart({ preset_id: "halvern", mode: "ai", consent: true, ai_planner: planner })}
-                title={consent ? "" : "Tick the consent box on the right first"}><Bot size={15} />Run with live AI extraction</button>}
+              {aiOn && <button className="btn-secondary" disabled={busy || !consentH} onClick={() => onStart({ preset_id: "halvern", mode: "ai", consent: true, ai_planner: planner }, featured.title + " (live AI)")}
+                aria-describedby="live-ai-why"><Bot size={15} />Run with live AI extraction</button>}
             </div>
+            {aiOn && <label className="mt-2 flex gap-2 items-start text-[0.8125rem] text-ink">
+              <input type="checkbox" className="mt-0.5" checked={consentH} onChange={(e) => setConsentH(e.target.checked)} data-testid="consent-halvern" />
+              <span>Send this synthetic report's text to {cfg.ai.provider} ({cfg.ai.model}) for live claim extraction.</span></label>}
+            <p id="live-ai-why" className="text-[0.75rem] text-muted mt-1">
+              {!cfg ? "Checking whether live AI is configured…"
+                : !aiOn ? "Live AI extraction is off: no AI key is configured on this server. The guided run uses the saved reference extraction."
+                : consentH ? "Live AI is ready. A new extraction is made now; it is not the saved reference result."
+                : "Live AI extraction is available but nothing is sent until you tick the box above. The guided run needs no consent: it uses the saved reference extraction."}</p>
             <p className="text-[0.75rem] text-muted mt-2">Synthetic document: Halvern Institute is fictional.</p>
           </Card>
         )}
-        <Card title="Focused cases" subtitle="Each shows one kind of problem. All synthetic, each with ground truth.">
+        <Card id="focused" title="Focused cases" subtitle="Each shows one kind of problem. All synthetic, each with ground truth.">
           <ul className="divide-y divide-line">
             {others.map((p) => (
               <li key={p.id} className="py-2.5 flex items-start justify-between gap-3">
@@ -177,17 +261,17 @@ function StartPanel({ presets, docs, busy, onStart, onUploaded, toast }: {
                   <div className="text-[0.875rem] font-medium text-ink">{p.title}</div>
                   <div className="text-[0.75rem] text-ink2">{p.summary}</div>
                 </div>
-                <button className="btn-secondary btn-sm shrink-0" disabled={busy} onClick={() => onStart({ preset_id: p.id, mode: "reference" })}>Investigate<ChevronRight size={14} /></button>
+                <button className="btn-secondary btn-sm shrink-0" disabled={busy} onClick={() => onStart({ preset_id: p.id, mode: "reference" }, p.title)}>Investigate<ChevronRight size={14} /></button>
               </li>
             ))}
           </ul>
         </Card>
       </div>
-      <Card title="Investigate my own evidence" subtitle="PDF, text, CSV, Excel or JSON. Uploads stay in your session and are deleted after two hours.">
+      <Card id="own" title="Investigate my own evidence" subtitle="PDF, text, CSV, Excel or JSON. Uploads stay in your session and are deleted after two hours.">
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2 items-end">
             <label className="flex-1 min-w-[200px]"><span className="label">Report</span>
-              <select className="input mt-1" value={docId} onChange={(e) => setDocId(e.target.value)} aria-label="Report to investigate">
+              <select className="select mt-1" value={docId} onChange={(e) => setDocId(e.target.value)} aria-label="Report to investigate">
                 <option value="">{docs.length ? "Choose an uploaded report" : "No report uploaded yet"}</option>
                 {docs.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
               </select></label>
@@ -208,8 +292,9 @@ function StartPanel({ presets, docs, busy, onStart, onUploaded, toast }: {
                 I consent to sending the selected document text to the external AI provider for claim extraction.</label>
               <label className="flex gap-2 items-start text-[0.8125rem] text-ink"><input type="checkbox" className="mt-0.5" checked={planner} onChange={(e) => setPlanner(e.target.checked)} />
                 <span>Let the AI plan which analyses to run <InfoTip>One extra request with a structured summary (counts and flags, no document text). The plan is validated: unknown tools are dropped, mandatory checks are added, prerequisites are enforced.</InfoTip></span></label>
-              <button className="btn-primary" disabled={busy || !docId || !consent} onClick={() => onStart({ document_id: docId, mode: "ai", consent, ai_planner: planner })}>
+              <button className="btn-primary" disabled={busy || !docId || !consent} onClick={() => onStart({ document_id: docId, mode: "ai", consent, ai_planner: planner }, docs.find((d) => d.id === docId)?.label ?? "Your report")}>
                 <Bot size={15} />Start autonomous investigation</button>
+              {(!docId || !consent) && <p className="text-[0.75rem] text-ink2" data-testid="own-why">{!docId ? "Upload or choose a report first." : "Tick the consent box above to send it for extraction."}</p>}
               <p className="text-[0.75rem] text-muted">Extraction usually takes 10–40 seconds. The agent will show you the claims and constraints before any analysis runs.</p>
             </>
           )}
@@ -241,6 +326,7 @@ function RunView({ inv, report, running, paused, busy, onPause, act }: {
             {inv.compiled && (inv.terminal ? inv.state !== "cancelled" : false) && <button className="btn-ghost btn-sm" onClick={() => act("rerun", undefined, "rerun")}><RotateCcw size={14} />Re-run</button>}
           </div>
         </div>
+        <PhaseStrip inv={inv} />
         {inv.error && (
           <div className="mt-3"><Note tone={inv.error.recoverable ? "warn" : "crit"}>{inv.error.message}
             {inv.recoverable && <span className="ml-2 inline-flex gap-2">

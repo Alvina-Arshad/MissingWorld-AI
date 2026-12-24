@@ -49,7 +49,9 @@ test("mobile navigation drawer works without horizontal overflow", async ({ page
   await page.setViewportSize({ width: 390, height: 844 });
   await loadConfirmedDemo(page);
   await page.getByRole("button", { name: "Open navigation" }).click();
-  await page.getByRole("dialog", { name: "Navigation" }).getByRole("link", { name: "Reality Split" }).click();
+  const drawer = page.getByRole("dialog", { name: "Navigation" });
+  await drawer.getByRole("button", { name: "Analyze" }).click();
+  await drawer.getByRole("link", { name: "Reality Split" }).click();
   await expect(page.getByRole("heading", { name: "Two worlds. One dataset." })).toBeVisible();
   for (const w of [390, 320, 768]) {
     await page.setViewportSize({ width: w, height: 800 });

@@ -1,7 +1,6 @@
-import { ArrowRight, CheckCircle2, Circle, Database, PlayCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, Circle, Database, Layers, PlayCircle, RotateCcw } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { BoundsBar } from "../components/BoundsBar";
-import { useTour } from "../components/Tour";
 import { Badge, Card, Empty, PageHeader, ProvBadge, Spinner, VerdictBanner } from "../components/ui";
 import { int, opText, pct } from "../lib/format";
 import { useInv, type Milestone } from "../state/Investigation";
@@ -14,7 +13,6 @@ const STEPS: [Milestone, string, string][] = [
 
 export default function Overview() {
   const inv = useInv();
-  const tour = useTour();
   const nav = useNavigate();
   const { claim, analysis: a, analyzing, milestones } = inv;
   const done = new Set(milestones);
@@ -27,14 +25,29 @@ export default function Overview() {
 
   return (
     <div className="max-w-[1320px] mx-auto">
+      <div className="text-[0.75rem] font-semibold tracking-wider uppercase text-brand mb-1">MissingWorld AI</div>
       <PageHeader title="See what your data doesn't show."
         subtitle={<>MissingWorld verifies reported statistics, measures how much of the target population the evidence actually covers, and constructs alternative worlds that agree with every observation — so you can see whether a conclusion survives what is missing.</>}
         actions={<>
           <button className="btn-primary" onClick={() => nav("/investigate?preset=halvern")} data-testid="start-guided"><PlayCircle size={15} />Start guided investigation</button>
-          <button className="btn-secondary" onClick={() => nav("/investigate")}><Database size={15} />Investigate my own evidence</button>
-          <button className="btn-secondary" onClick={tour.start}>Interactive tour</button>
-          <button className="btn-secondary" onClick={() => load("uci-mnar")}>Load Public Dataset</button>
+          <button className="btn-secondary" onClick={() => nav("/investigate#own")}><Database size={15} />Investigate my own evidence</button>
+          <button className="btn-secondary" onClick={() => nav("/investigate#focused")}><Layers size={15} />Explore focused scenarios</button>
         </>} />
+      {inv.autoInv && (
+        <div className="card px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3" data-testid="resume">
+          <div className="min-w-0 text-[0.875rem]"><span className="text-ink2">Your autonomous investigation: </span><b className="text-ink">{inv.autoInv.title}</b>
+            <span className="text-ink2"> · {inv.autoInv.terminal ? "finished" : inv.autoInv.state.startsWith("awaiting") ? "waiting for you" : "in progress"}</span></div>
+          <Link to="/investigate" className="btn-primary btn-sm"><RotateCcw size={14} />Resume investigation</Link>
+        </div>
+      )}
+      <ol className="mb-4 grid gap-2 sm:grid-cols-5 text-[0.8125rem]" aria-label="How MissingWorld works">
+        {["Evidence", "AI claim extraction", "Mathematical verification", "Decision analysis", "Verifiable results"].map((t, i, all) => (
+          <li key={t} className="flex items-center gap-2 min-w-0">
+            <span className="flex-1 min-w-0 rounded-md border border-line bg-surface px-3 h-10 flex items-center gap-2">
+              <span className="num text-brand font-semibold">{i + 1}</span><span className="truncate text-ink font-medium">{t}</span></span>
+            {i < all.length - 1 && <ChevronRight size={14} className="hidden sm:block text-muted shrink-0" aria-hidden />}
+          </li>))}
+      </ol>
 
       {!claim && (
         <Card>
@@ -47,7 +60,7 @@ export default function Overview() {
           </Empty>
           <div className="border-t border-line mt-2 pt-3 flex flex-wrap items-center justify-center gap-2 text-[0.8125rem]">
             <span className="text-ink2">Controlled experiments on real public data (CC BY 4.0), with hidden ground truth:</span>
-            <button className="btn-secondary btn-sm" onClick={() => load("uci-mnar")}>Student performance</button>
+            <button className="btn-secondary btn-sm" onClick={() => load("uci-mnar")} aria-label="Load Public Dataset: Student performance">Student performance</button>
             <button className="btn-secondary btn-sm" onClick={() => load("adult-mnar")}>Adult income</button>
             <button className="btn-secondary btn-sm" onClick={() => load("bank-mnar")}>Bank marketing</button>
           </div>

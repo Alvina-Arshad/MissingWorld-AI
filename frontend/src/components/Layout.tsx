@@ -1,5 +1,5 @@
 import { Bot,
-  BookOpen, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileCheck2, FileSearch, FileText, FlaskConical, Microscope, Blocks, GitBranch, Gauge, HelpCircle, Layers, LayoutDashboard,
+  BookOpen, ChevronDown, ChevronsLeft, ChevronsRight, Crosshair, Database, History, Swords, Wrench, FileCheck2, FileSearch, FileText, FlaskConical, Microscope, Blocks, GitBranch, Gauge, HelpCircle, Layers, Loader2, LayoutDashboard,
   Menu, Network, PlayCircle, Route, Scale, Settings as SettingsIcon, ShieldCheck, SlidersHorizontal, Trophy, Users, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -12,10 +12,12 @@ import { useTour } from "./Tour";
 
 interface Item { to: string; label: string; icon: ReactNode }
 const NAV: { section: string; items: Item[] }[] = [
-  { section: "Investigate", items: [
+  { section: "Workspace", items: [
     { to: "/", label: "Overview", icon: <LayoutDashboard size={16} /> },
     { to: "/investigate", label: "Autonomous Investigation", icon: <Bot size={16} /> },
     { to: "/data", label: "Data Workspace", icon: <Database size={16} /> },
+  ] },
+  { section: "Investigate", items: [
     { to: "/investigator", label: "AI Claim Investigator", icon: <FileSearch size={16} /> },
     { to: "/multiclaim", label: "Multi-Claim Reality Engine", icon: <Layers size={16} /> },
     { to: "/graph", label: "Evidence Graph", icon: <Network size={16} /> },
@@ -34,25 +36,60 @@ const NAV: { section: string; items: Item[] }[] = [
     { to: "/optimizer", label: "Evidence Optimizer", icon: <Crosshair size={16} /> },
     { to: "/repair", label: "Evidence Repair Studio", icon: <Wrench size={16} /> },
   ] },
-  { section: "Research", items: [{ to: "/arena", label: "AI Challenge Arena", icon: <Trophy size={16} /> }, { to: "/reliability", label: "AI Reliability Lab", icon: <Microscope size={16} /> }, { to: "/builder", label: "Scenario Builder", icon: <Blocks size={16} /> }] },
+  { section: "Research", items: [
+    { to: "/arena", label: "AI Challenge Arena", icon: <Trophy size={16} /> },
+    { to: "/reliability", label: "AI Reliability Lab", icon: <Microscope size={16} /> },
+    { to: "/builder", label: "Scenario Builder", icon: <Blocks size={16} /> },
+  ] },
   { section: "Verify & export", items: [
     { to: "/reports", label: "Integrity Reports", icon: <FileText size={16} /> },
     { to: "/certificates", label: "Proof Certificates", icon: <FileCheck2 size={16} /> },
     { to: "/replay", label: "Investigation Replay", icon: <History size={16} /> },
+  ] },
+  { section: "Support", items: [
     { to: "/settings", label: "Settings", icon: <SettingsIcon size={16} /> },
     { to: "/methodology", label: "Help & Methodology", icon: <BookOpen size={16} /> },
   ] },
 ];
 const ALL = NAV.flatMap((s) => s.items);
+const matchRoute = (path: string) => ALL.find((i) => (i.to === "/" ? path === "/" : path.startsWith(i.to)));
+const sectionOf = (path: string) => NAV.find((s) => s.items.some((i) => i === matchRoute(path)))?.section;
+
+/** Open/closed state of each sidebar group, remembered in this browser. Workspace starts open. */
+function useGroups() {
+  const [open, setOpen] = useState<Record<string, boolean>>(() => {
+    try { return { Workspace: true, ...JSON.parse(localStorage.getItem("mw.navGroups") ?? "{}") }; } catch { return { Workspace: true }; }
+  });
+  useEffect(() => { try { localStorage.setItem("mw.navGroups", JSON.stringify(open)); } catch { /* storage blocked */ } }, [open]);
+  return [open, setOpen] as const;
+}
 
 function SideNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+  const loc = useLocation();
+  const [open, setOpen] = useGroups();
+  const active = sectionOf(loc.pathname);
+  // The group holding the current page always opens (without closing the others).
+  useEffect(() => { if (active && !open[active]) setOpen((o) => ({ ...o, [active]: true })); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col">
     <nav aria-label="Primary" className="px-2 py-3">
-      {NAV.map((sec) => (
-        <div key={sec.section} className="mb-3 lg:mb-2">
-          {!collapsed && <div className="px-2.5 pb-1 text-[0.6875rem] font-semibold tracking-wider text-muted uppercase">{sec.section}</div>}
-          <ul>
+      {NAV.map((sec, si) => {
+        const id = `nav-${sec.section.replace(/\W+/g, "-").toLowerCase()}`;
+        const isOpen = collapsed || !!open[sec.section];
+        const hasActive = sec.section === active;
+        return (
+        <div key={sec.section} className={collapsed ? (si ? "mt-2 pt-2 border-t border-line" : "") : "mb-1"}>
+          {!collapsed && (
+            <button type="button" aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen((o) => ({ ...o, [sec.section]: !isOpen }))}
+              className={`w-full flex items-center justify-between gap-2 rounded-md px-2.5 h-8 text-[0.6875rem] font-semibold tracking-wider uppercase hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${hasActive ? "text-brand" : "text-muted"}`}>
+              <span>{sec.section}</span>
+              <span className="flex items-center gap-1.5">
+                {!isOpen && hasActive && <span className="w-1.5 h-1.5 rounded-full bg-brand" aria-hidden />}
+                <ChevronDown size={14} aria-hidden className={`transition-transform ${isOpen ? "" : "-rotate-90"}`} />
+              </span>
+            </button>
+          )}
+          <ul id={id} hidden={!isOpen} className={collapsed ? "" : "pb-1"}>
             {sec.items.map((it) => (
               <li key={it.to}>
                 <NavLink to={it.to} end={it.to === "/"} onClick={onNavigate} title={collapsed ? it.label : undefined}
@@ -67,8 +104,8 @@ function SideNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
               </li>
             ))}
           </ul>
-        </div>
-      ))}
+        </div>);
+      })}
     </nav>
     <Workspace collapsed={collapsed} />
     </div>
@@ -76,13 +113,21 @@ function SideNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
 }
 
 function Workspace({ collapsed }: { collapsed: boolean }) {
-  const { demoId, claim } = useInv();
+  const { demoId, claim, autoInv } = useInv();
   if (collapsed) return null;
   return (
-    <div className="mx-3 mt-auto mb-3 rounded-md border border-line bg-subtle px-3 py-2">
-      <div className="label">Workspace</div>
-      <div className="text-[0.75rem] text-ink truncate font-medium">{demoId ? (demoId === "aldermoor" ? "Aldermoor demo (synthetic)" : "UCI controlled experiment") : claim ? "Custom investigation" : "No investigation"}</div>
-      <div className="text-[0.6875rem] text-muted">Session data held in server memory</div>
+    <div className="mx-3 mt-auto mb-3 rounded-md border border-line bg-subtle px-3 py-2 space-y-1.5">
+      <div>
+        <div className="label">Dataset investigation</div>
+        <div className="text-[0.75rem] text-ink truncate font-medium">{demoId ? (demoId === "aldermoor" ? "Aldermoor demo (synthetic)" : "UCI controlled experiment") : claim ? "Custom investigation" : "None loaded"}</div>
+      </div>
+      {autoInv && (
+        <div>
+          <div className="label">Autonomous investigation</div>
+          <NavLink to="/investigate" className="block text-[0.75rem] text-brand truncate font-medium hover:underline" title={autoInv.title}>{autoInv.title}</NavLink>
+        </div>
+      )}
+      <div className="text-[0.6875rem] text-muted">Session data held in server memory for two hours</div>
     </div>
   );
 }
@@ -104,12 +149,22 @@ export default function Layout() {
     window.scrollTo(0, 0);
   }, [loc.pathname]);
 
-  const current = ALL.find((i) => (i.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(i.to)));
-  const section = NAV.find((s) => s.items.includes(current!))?.section;
+  const current = matchRoute(loc.pathname);
+  const section = sectionOf(loc.pathname);
   const obs = inv.datasets.find((d) => d.id === inv.mapping.observed_dataset_id);
   const ai = inv.config?.ai;
   const isDemo = inv.demoId !== null;
-  const selectValue = inv.demoId ?? (inv.claim ? "custom" : "");
+  const selectValue = inv.switching ? "loading" : inv.demoId ?? (inv.claim ? "custom" : "");
+  // Dataset investigation status shown next to the selector: none · loading · ready · unavailable.
+  const invStatus = inv.switching ? "loading" : !inv.claim ? "none" : inv.analysisError ? "unavailable" : inv.analyzing ? "loading" : inv.analysis ? "ready" : "review";
+  const STATUS: Record<string, { text: string; cls: string; tip: string }> = {
+    none: { text: "No investigation", cls: "border-line text-muted bg-subtle", tip: "No dataset investigation is loaded. Pick one from the list, or start the Autonomous Investigation." },
+    loading: { text: "Loading…", cls: "border-line text-ink2 bg-subtle", tip: "Loading the investigation and running the analysis." },
+    ready: { text: "Ready", cls: "border-[#C3DDD3] text-pos bg-[#E7F2EE]", tip: "The claim is confirmed and the analysis is up to date." },
+    review: { text: "Claim to review", cls: "border-[#F1D9B5] text-warn bg-warnbg", tip: "A claim is loaded but not yet confirmed. Open AI Claim Investigator to review it." },
+    unavailable: { text: "Unavailable", cls: "border-[#F1CACA] text-neg bg-critbg", tip: `The analysis could not run: ${inv.analysisError ?? ""}` },
+  };
+  const st = STATUS[invStatus];
 
   const doSwitch = (id: string) => {
     inv.loadDemo(id).then(() => inv.toast("Investigation loaded")).catch((e) => inv.toast(e.message, "error"));
@@ -150,9 +205,11 @@ export default function Layout() {
           </nav>
           <div className="hidden sm:block flex-1" />
           <label className="sr-only" htmlFor="inv-select">Investigation</label>
-          <select id="inv-select" className="select h-8 min-w-0 flex-1 sm:flex-none sm:w-[220px] text-[0.75rem]" value={selectValue}
-            onChange={(e) => { const v = e.target.value; if (!v || v === "custom") return; if (inv.hasUserWork) setSwitchTo(v); else doSwitch(v); }}>
-            <option value="" disabled>Select investigation…</option>
+          <select id="inv-select" className="select h-8 min-w-0 flex-1 sm:flex-none sm:w-[220px] text-[0.75rem]" value={selectValue} disabled={inv.switching}
+            aria-describedby="inv-status" title={st.tip}
+            onChange={(e) => { const v = e.target.value; if (!v || v === "custom" || v === "loading") return; if (inv.hasUserWork) setSwitchTo(v); else doSwitch(v); }}>
+            <option value="" disabled>No investigation loaded…</option>
+            {inv.switching && <option value="loading" disabled>Loading investigation…</option>}
             {inv.claim && !inv.demoId && <option value="custom">Custom investigation</option>}
             <option value="aldermoor">Aldermoor (synthetic)</option>
             <optgroup label="UCI Student Performance (public)">
@@ -168,16 +225,18 @@ export default function Layout() {
               <option value="bank-random">Bank · random</option>
             </optgroup>
           </select>
-          <div className="hidden xl:flex min-w-0 items-center gap-1.5 text-[0.75rem] text-ink2 max-w-[200px]" title={obs ? `Current observed dataset: ${obs.label}` : "Current observed dataset"}>
-            <Database size={14} className="text-muted shrink-0" aria-hidden /><span className="truncate">{obs ? obs.label.replace(/\s*\([^)]*\)\s*$/, "") : "No dataset"}</span>
-          </div>
-          <span className={`hidden md:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded px-2 h-7 text-[0.6875rem] font-medium border ${ai?.configured ? "border-[#C3DDD3] text-pos bg-[#E7F2EE]" : "border-line text-muted bg-subtle"}`}
-            title={ai?.configured ? `Live AI configured: ${ai.provider} ${ai.model}. If its quota is used up the server falls back to: ${(ai.allowed_models ?? []).filter((m) => m !== ai.model).join(", ") || "none"}. Each result shows the model that actually answered.` : "No AI key configured on the server"}>
-            <Gauge size={13} aria-hidden />{ai ? (ai.configured ? <>AI on<span className="hidden xl:inline">&nbsp;· {ai.model}</span></> : "AI offline") : "AI …"}
+          <span id="inv-status" role="status" className={`hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded px-2 h-8 text-[0.6875rem] font-medium border ${st.cls}`} title={st.tip} data-testid="inv-status">
+            {invStatus === "loading" && <Loader2 size={12} className="animate-spin" aria-hidden />}{st.text}
+            {obs && invStatus !== "none" && <span className="hidden 2xl:inline text-ink2 font-normal max-w-[160px] truncate">· {obs.label.replace(/\s*\([^)]*\)\s*$/, "")}</span>}
           </span>
-          <span className={`hidden md:inline-flex shrink-0 whitespace-nowrap items-center rounded px-2 h-7 text-[0.6875rem] font-medium border ${isDemo ? "border-[#F1D9B5] text-warn bg-warnbg" : "border-line text-ink2 bg-subtle"}`}>
-            {isDemo ? (inv.demoId === "aldermoor" ? "Synthetic demo data" : "Public data · controlled mask") : inv.claim ? "Your data" : "No data"}
+          <span className={`hidden md:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded px-2 h-8 text-[0.6875rem] font-medium border ${ai?.configured ? "border-[#C9D9E8] text-brand bg-brand-soft" : "border-line text-muted bg-subtle"}`}
+            data-testid="ai-chip"
+            title={ai?.configured ? `Live AI is configured (${ai.provider} ${ai.model}) but is used only when you start a live-AI action and give consent. Guided cases use saved reference extractions. If the quota runs out the server tries: ${(ai.allowed_models ?? []).filter((m) => m !== ai.model).join(", ") || "nothing else"}. Every result shows whether it came from live AI or a saved extraction.` : "No AI key is configured on the server. Everything mathematical still works; claim extraction uses saved reference extractions."}>
+            <Gauge size={13} aria-hidden />{ai ? (ai.configured ? <>AI configured<span className="hidden xl:inline font-normal">&nbsp;· {ai.model}</span></> : "AI offline") : "AI …"}
           </span>
+          {(isDemo || inv.claim) && <span className={`hidden lg:inline-flex shrink-0 whitespace-nowrap items-center rounded px-2 h-8 text-[0.6875rem] font-medium border ${isDemo ? "border-[#F1D9B5] text-warn bg-warnbg" : "border-line text-ink2 bg-subtle"}`}>
+            {isDemo ? (inv.demoId === "aldermoor" ? "Synthetic demo data" : "Public data · controlled mask") : "Your data"}
+          </span>}
           <button className="btn-secondary btn-sm" onClick={tour.start}><PlayCircle size={15} /><span className="hidden sm:inline">Guided demo</span></button>
           <NavLink to="/methodology" className="btn-ghost btn-sm" aria-label="Help and methodology"><HelpCircle size={16} /></NavLink>
         </header>

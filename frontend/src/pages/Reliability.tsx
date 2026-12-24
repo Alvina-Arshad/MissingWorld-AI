@@ -238,7 +238,7 @@ export default function Reliability() {
 
       <Card title="Live results" subtitle="Saved from a live run. Shown from storage: opening this page makes no AI request."
         actions={ov.saved_runs.length > 1 ? (
-          <select className="input w-auto" aria-label="Saved run" value={runName ?? ""} onChange={(e) => setRunName(e.target.value)}>
+          <select className="select w-auto" aria-label="Saved run" value={runName ?? ""} onChange={(e) => setRunName(e.target.value)}>
             {ov.saved_runs.map((r) => <option key={r.name} value={r.name}>{r.run_started_utc?.slice(0, 16).replace("T", " ")} · {r.split}</option>)}
           </select>) : undefined}>
         {!ov.saved_runs.length && <Empty title="No saved live run on this server">Run <code>benchmarks/run_reliability.py live</code> with an API key to create one.</Empty>}
@@ -296,7 +296,7 @@ export default function Reliability() {
           <div className="grid gap-3">
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
               <label className="grid gap-1 text-sm"><span className="font-medium">Category</span>
-                <select className="input" value={template} onChange={(e) => setTemplate(e.target.value)}>
+                <select className="select" value={template} onChange={(e) => setTemplate(e.target.value)}>
                   {ov.templates.map((t) => <option key={t} value={t}>{TEMPLATE[t] ?? t}</option>)}
                 </select></label>
               <label className="grid gap-1 text-sm"><span className="font-medium">Seed</span>
@@ -309,7 +309,7 @@ export default function Reliability() {
               <>
                 <div className="flex flex-wrap gap-2"><Badge>{gen.split} split</Badge>{gen.injection && <Badge tone="warn">contains an injected instruction</Badge>}</div>
                 <label className="grid gap-1 text-sm"><span className="font-medium">Metamorphic variant</span>
-                  <select className="input" value={variant} onChange={(e) => setVariant(e.target.value)}>
+                  <select className="select" value={variant} onChange={(e) => setVariant(e.target.value)}>
                     <option value="">Original</option>
                     {gen.variants.map((v) => <option key={v.name} value={v.name}>{VARIANT[v.name] ?? v.name} ({v.relation === "invariant" ? "answer unchanged" : "answer recomputed"})</option>)}
                   </select></label>

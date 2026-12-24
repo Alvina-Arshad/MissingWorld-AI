@@ -13,6 +13,11 @@ export async function loadConfirmedDemo(page: Page) {
   await expect(page.getByRole("status").filter({ hasText: "Decision verdict" }).first()).toContainText("Not established by supplied evidence");
 }
 
+/** Click a sidebar link, first opening the collapsed groups if it is hidden — as a user would. */
 export async function nav(page: Page, label: string) {
-  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: label }).click();
+  const primary = page.getByRole("navigation", { name: "Primary" });
+  const link = primary.getByRole("link", { name: label, exact: true });
+  const closed = primary.getByRole("button", { expanded: false });
+  for (let i = 0; i < 8 && !(await link.isVisible()) && (await closed.count()) > 0; i++) await closed.first().click();
+  await link.click();
 }

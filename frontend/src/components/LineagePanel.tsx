@@ -63,7 +63,7 @@ export default function LineagePanel({ refreshKey }: { refreshKey?: string }) {
             <label className="grid gap-1 text-sm"><span className="font-medium">Search</span>
               <input className="input w-56" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Label or detail" /></label>
             <label className="grid gap-1 text-sm"><span className="font-medium">Type</span>
-              <select className="input w-44" value={kind} onChange={(e) => setKind(e.target.value)}>
+              <select className="select w-44" value={kind} onChange={(e) => setKind(e.target.value)}>
                 <option value="">All types</option>
                 {Object.entries(KIND).filter(([k]) => g.nodes.some((n) => n.kind === k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select></label>

@@ -33,8 +33,14 @@ html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0ms !impor
   .btn-secondary { @apply btn bg-surface text-ink border-line hover:bg-subtle; }
   .btn-ghost { @apply btn bg-transparent border-transparent text-ink2 hover:bg-subtle; }
   .btn-sm { @apply h-8 px-2.5 text-[0.75rem]; }
-  .input { @apply h-9 w-full rounded-md border border-line bg-surface px-2.5 text-[0.8125rem] text-ink placeholder:text-muted focus:border-brand; }
-  .select { @apply input pr-8; }
+  .input { @apply h-9 w-full rounded-md border border-line bg-surface px-2.5 text-[0.8125rem] text-ink placeholder:text-muted focus:border-brand disabled:bg-subtle disabled:text-muted disabled:cursor-not-allowed; }
+  /* One chevron for every native select: the browser arrow is removed so the icon, its size, colour and
+     inset are identical everywhere, and long values are cut with an ellipsis before the arrow. */
+  .select { @apply input pr-8 truncate cursor-pointer; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.55rem center; background-size: 1rem 1rem; }
+  .select:hover:not(:disabled) { border-color: var(--c-ink2); }
+  .select:disabled { opacity: 0.7; }
   .tbl { @apply w-full text-[0.8125rem] border-collapse; }
   .tbl th { @apply text-left font-medium text-muted text-[0.75rem] px-3 py-2 border-b border-line bg-subtle whitespace-nowrap; }
   .tbl td { @apply px-3 py-2 border-b border-line align-top; }
